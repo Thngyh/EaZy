@@ -16,6 +16,13 @@ Do not merge without review. Stop after Stage 1; Stage 2 requires fresh approval
 Do not implement wallet funding, ledger postings, Auto Transfers, tariffs, device
 ingestion/control, AI or cloud deployment in this stage.
 
+The Stage 1 review is conditionally accepted. Follow-up explicitly authorizes
+genuine SDK/emulator validation in a suitable environment, Windows PowerShell
+bootstrap, verified-theme parity and bounded validation-only PR Actions. This
+does not authorize merge, deployment, auto-merge or Stage 2. Record actual failed,
+blocked and skipped checks alongside passes; never substitute configuration for
+runtime evidence or fabricate native files/lockfiles.
+
 ## Mandatory boundaries
 
 - Repository `Thngyh/EaZy` must remain PRIVATE. Never change visibility, enable

@@ -4,8 +4,9 @@
 
 Stage 1 local project foundation, authorized 25 October 2026 (Asia/Kuala_Lumpur).
 FastAPI health/identity scaffolding and an emulator-only Firebase foundation are
-implemented. Flutter theme/shell/auth-boundary sources and tests are prepared;
-SDK execution and native Android generation remain blocked in this environment.
+implemented. Review follow-up uses GitHub-hosted validation for the genuine
+Flutter 3.38.5 SDK; generated Android sources, a real dependency lock and canonical
+Dart formatting are now included. Exact pass/failure status is in the report.
 Business modules, financial operations, hardware, AI and cloud deployment are
 not implemented. See [actual results](docs/STAGE_1_REPORT.md).
 

@@ -14,13 +14,15 @@ The project stays PRIVATE. Node.js runs Firebase CLI tooling only.
   The Flutter SDK pin is in [the app](../apps/flutter/.flutter-version).
 - First-time downloads require access to official package registries and
   `storage.googleapis.com`. This execution environment blocks that host, so the
-  full emulator suite and Flutter execution were not verified here. See the
+  local full-suite and Flutter execution remain blocked; the authorized GitHub
+  runner supplies alternative runtime validation. See the
   [actual results](STAGE_1_REPORT.md).
 
 Python dependencies are resolved in [uv.lock](../backend/uv.lock). Use frozen
 installation; update locks deliberately. Flutter direct dependency versions are
-pinned, but a real `pubspec.lock` cannot be generated until Flutter is available;
-no fabricated transitive lockfile is provided.
+pinned; the genuine [pubspec.lock](../apps/flutter/pubspec.lock) was generated with
+Flutter 3.38.5 on the GitHub runner and reviewed with its native Android output.
+Both bootstrap scripts enforce the existing lock; dependency updates are deliberate.
 
 ```bash
 uv sync --project backend --frozen
@@ -36,10 +38,20 @@ through `--dart-define-from-file`; changing `.env` does not configure Flutter.
 The Flutter bootstrap uses the pinned SDK's official Android template in a
 temporary directory, copies only native Android files, installs a debug-only
 loopback HTTP policy and runs `flutter pub get`. It preserves EaZy Dart/test/web
-sources. **Native Android generation, Flutter package resolution, Dart formatting
-and analysis are still pending in this environment.** Review/commit the generated
-Android sources and real package lock in this Stage 1 branch before considering
-the Flutter setup validated. No project-specific native implementation exists yet.
+sources. The reviewed official Android template and real package lock are now
+included; an existing native project is preserved. Local SDK execution is still
+blocked, while CI supplies actual analysis/tests/build evidence. No application-
+specific native business logic is added.
+
+The official template selects Gradle 8.14 (`-all` distribution), Android Gradle
+Plugin 8.11.1 and Kotlin 2.2.20. Java/Kotlin language targets are 17; the documented
+JDK 21 is used to run Gradle and Firebase emulators. Follow Flutter's generated
+ignore rules: SDK-injected `gradlew`, `gradlew.bat`, wrapper JAR, plugin registrant,
+`local.properties`, IDE metadata and caches are not committed. Flutter bootstrap/
+build commands supply the wrappers; avoid invoking bare Gradle before that setup.
+The application ID is a development placeholder, release signing is not configured
+for production, and generated launcher icons are Flutter's development placeholders.
+Use debug/local commands only; no release or deployment is authorized.
 
 ## Start and stop Firebase
 
@@ -57,6 +69,14 @@ reads/writes, including authenticated clients. There are no business collections
 or grants. Auth emulator exposes local administration, so it is loopback-only and
 must never be exposed to an untrusted network. No `firebase login` or service
 account is needed. Do not run deploy commands.
+
+RTDB explicitly binds `database.rules.json` to instance/namespace
+`demo-eazy-local`, matching the Flutter database URL and REST test `ns` parameter.
+The CLI's object-form configuration otherwise targets `demo-eazy-local-default-rtdb`;
+using that form with the app's namespace left the intended namespace unprotected
+in the first real-emulator test. Keep this alignment explicit. Unconfigured
+emulator namespaces are outside this app's configuration; this local emulator
+configuration is not a production access policy.
 
 Stop with Ctrl+C in that terminal. No exports/imports are configured; data is
 ephemeral and test identities must be re-created on restart. `emulators:exec`

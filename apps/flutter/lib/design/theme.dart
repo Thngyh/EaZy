@@ -32,19 +32,25 @@ ThemeData eazyTheme() => ThemeData(
     error: EaZyColors.danger,
   ),
   appBarTheme: const AppBarTheme(
-    backgroundColor: Colors.white, foregroundColor: EaZyColors.ink,
-    elevation: 0, scrolledUnderElevation: 1, surfaceTintColor: Colors.white,
+    backgroundColor: Colors.white,
+    foregroundColor: EaZyColors.ink,
+    elevation: 0,
+    scrolledUnderElevation: 1,
+    surfaceTintColor: Colors.white,
   ),
   cardTheme: const CardThemeData(
-    color: Colors.white, surfaceTintColor: Colors.white,
-    elevation: 0, margin: EdgeInsets.zero,
+    color: Colors.white,
+    surfaceTintColor: Colors.white,
+    elevation: 0,
+    margin: EdgeInsets.zero,
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radius.circular(16)),
       side: BorderSide(color: EaZyColors.border),
     ),
   ),
   inputDecorationTheme: const InputDecorationTheme(
-    filled: true, fillColor: Colors.white,
+    filled: true,
+    fillColor: Colors.white,
     border: OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(12)),
       borderSide: BorderSide(color: EaZyColors.border),
@@ -60,28 +66,39 @@ ThemeData eazyTheme() => ThemeData(
     contentPadding: EdgeInsets.all(14),
   ),
   navigationBarTheme: NavigationBarThemeData(
-    backgroundColor: Colors.white, surfaceTintColor: Colors.white,
-    indicatorColor: EaZyColors.goldSoft, height: 72,
+    backgroundColor: Colors.white,
+    surfaceTintColor: Colors.white,
+    indicatorColor: EaZyColors.goldSoft,
+    height: 72,
     labelTextStyle: WidgetStateProperty.resolveWith(
       (states) => TextStyle(
-        color: states.contains(WidgetState.selected) ? EaZyColors.ink : EaZyColors.muted,
+        color: states.contains(WidgetState.selected)
+            ? EaZyColors.ink
+            : EaZyColors.muted,
         fontSize: 11,
-        fontWeight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+        fontWeight: states.contains(WidgetState.selected)
+            ? FontWeight.w700
+            : FontWeight.w500,
       ),
     ),
   ),
-  filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
-    backgroundColor: EaZyColors.ink, foregroundColor: Colors.white,
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-    textStyle: const TextStyle(fontWeight: FontWeight.w700),
-  )),
-  outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
-    foregroundColor: EaZyColors.ink,
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-    side: const BorderSide(color: EaZyColors.border),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-    textStyle: const TextStyle(fontWeight: FontWeight.w700),
-  )),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(
+      backgroundColor: EaZyColors.ink,
+      foregroundColor: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+    ),
+  ),
+  outlinedButtonTheme: OutlinedButtonThemeData(
+    style: OutlinedButton.styleFrom(
+      foregroundColor: EaZyColors.ink,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+      side: const BorderSide(color: EaZyColors.border),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+    ),
+  ),
   dividerColor: EaZyColors.border,
 );

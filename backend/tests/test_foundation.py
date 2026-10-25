@@ -211,3 +211,18 @@ def test_firebase_sdk_rejects_tokens_from_another_project_before_user_lookup():
         assert error.value.status == 401
     finally:
         adapter.close()
+
+
+def test_rtdb_rules_target_the_namespace_used_by_local_clients():
+    from eazy.config import ROOT
+
+    configuration = json.loads((ROOT / "firebase/firebase.json").read_text())
+    # Object-form config silently selects project-default-rtdb in Firebase CLI.
+    # The app and REST tests deliberately use the demo project ID as namespace.
+    assert isinstance(configuration["database"], list)
+    assert len(configuration["database"]) == 1
+    database = configuration["database"][0]
+    assert database["instance"] == Settings(_env_file=None).project_id
+    rules = json.loads((ROOT / "firebase" / database["rules"]).read_text())
+    assert rules["rules"][".read"] is False
+    assert rules["rules"][".write"] is False

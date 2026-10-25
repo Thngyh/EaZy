@@ -2,8 +2,10 @@
 
 Stage 1 status: foundation shell, local Auth sign-in boundary, API health/identity
 client, common states and theme sources exist. SDK execution, native Android
-generation and widget validation are pending because the SDK cannot be downloaded
-in this environment. The business flows below remain unimplemented proposals.
+generation and widget validation are performed on the authorized GitHub runner
+because SDK downloads remain blocked locally. Genuine generated files and
+formatter output are reviewed before import; exact runtime results are in the
+Stage 1 report. The business flows below remain unimplemented proposals.
 
 ## APPROVED REQUIREMENTS
 

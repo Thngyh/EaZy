@@ -1,6 +1,7 @@
 """Real emulator checks: never considered passed when emulator startup is blocked."""
 
 import uuid
+from dataclasses import dataclass, field
 
 import httpx
 import pytest
@@ -12,6 +13,14 @@ from eazy.firebase_identity import FirebaseIdentityAdapter
 from eazy.main import create_app
 
 pytestmark = pytest.mark.emulator
+
+
+@dataclass
+class LocalIdentity:
+    config: Settings
+    adapter: FirebaseIdentityAdapter = field(repr=False)
+    uid: str
+    token: str = field(repr=False)
 
 
 @pytest.fixture
@@ -31,7 +40,7 @@ def local_identity():
         )
         assert signed_in.status_code == 200
         token = signed_in.json()["idToken"]
-        yield config, adapter, uid, token
+        yield LocalIdentity(config, adapter, uid, token)
     finally:
         auth.delete_user(uid, app=adapter.app)
         adapter.close()
@@ -39,7 +48,8 @@ def local_identity():
 
 @pytest.mark.auth_emulator
 def test_auth_verification_current_role_and_disabled_account(local_identity):
-    config, adapter, uid, token = local_identity
+    config, adapter = local_identity.config, local_identity.adapter
+    uid, token = local_identity.uid, local_identity.token
     headers = {"Authorization": "Bearer " + token}
     with TestClient(create_app(config)) as client:
         assert client.get("/api/v1/me", headers=headers).json() == {"uid": uid, "role": "TENANT"}
@@ -52,7 +62,8 @@ def test_auth_verification_current_role_and_disabled_account(local_identity):
 
 @pytest.mark.data_emulator
 def test_firestore_and_rtdb_deny_unauthenticated_and_authenticated_clients(local_identity):
-    config, adapter, uid, token = local_identity
+    config, adapter = local_identity.config, local_identity.adapter
+    uid, token = local_identity.uid, local_identity.token
     assert adapter.verify(token) == uid  # A genuinely authenticated local identity.
     for identity_headers in ({}, {"Authorization": "Bearer " + token}):
         firestore = (

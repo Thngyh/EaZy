@@ -22,9 +22,14 @@ class ApiClient {
   final IdentityGateway identity;
   final http.Client _client;
 
-  Future<Map<String, Object?>> _get(String path, {bool authenticated = false}) async {
-    final request = http.Request('GET', Uri.parse('${environment.apiBase}/$path'))
-      ..followRedirects = false;
+  Future<Map<String, Object?>> _get(
+    String path, {
+    bool authenticated = false,
+  }) async {
+    final request = http.Request(
+      'GET',
+      Uri.parse('${environment.apiBase}/$path'),
+    )..followRedirects = false;
     if (authenticated) {
       final token = await identity.idToken();
       if (token == null) {
@@ -37,7 +42,9 @@ class ApiClient {
         await _client.send(request).timeout(const Duration(seconds: 10)),
       ).timeout(const Duration(seconds: 10));
       if (response.statusCode != 200) {
-        throw const ApiFailure('Request rejected or local service unavailable.');
+        throw const ApiFailure(
+          'Request rejected or local service unavailable.',
+        );
       }
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
@@ -47,13 +54,16 @@ class ApiClient {
     } on ApiFailure {
       rethrow;
     } on Exception {
-      throw const ApiFailure('Cannot reach the local API. Check development services.');
+      throw const ApiFailure(
+        'Cannot reach the local API. Check development services.',
+      );
     }
   }
 
   Future<String> health() async {
     final value = await _get('health');
-    if (value['status'] != 'ok' || value['firebase_mode'] != 'emulators' ||
+    if (value['status'] != 'ok' ||
+        value['firebase_mode'] != 'emulators' ||
         value['project_id'] != environment.projectId) {
       throw const ApiFailure('Local API configuration does not match.');
     }
@@ -64,7 +74,9 @@ class ApiClient {
     final value = await _get('me', authenticated: true);
     final uid = value['uid'];
     final role = value['role'];
-    if (uid is! String || role is! String || !{'OWNER', 'TENANT'}.contains(role)) {
+    if (uid is! String ||
+        role is! String ||
+        !{'OWNER', 'TENANT'}.contains(role)) {
       throw const ApiFailure('Account has no supported role.');
     }
     return IdentityProfile(uid, role);

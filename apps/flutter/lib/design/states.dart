@@ -4,24 +4,36 @@ class EaZyPanel extends StatelessWidget {
   const EaZyPanel({required this.child, super.key});
   final Widget child;
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) =>
-    SingleChildScrollView(child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: constraints.maxHeight),
-      child: Center(child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: Card(child: Padding(padding: const EdgeInsets.all(24), child: child)),
-      )),
-    )),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => SingleChildScrollView(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: constraints.maxHeight),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: Card(
+              child: Padding(padding: const EdgeInsets.all(24), child: child),
+            ),
+          ),
+        ),
+      ),
+    ),
   );
 }
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
   @override
-  Widget build(BuildContext context) => const Center(child: Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [CircularProgressIndicator(), SizedBox(height: 16), Text('Loading…')],
-  ));
+  Widget build(BuildContext context) => const Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        CircularProgressIndicator(),
+        SizedBox(height: 16),
+        Text('Loading…'),
+      ],
+    ),
+  );
 }
 
 class EmptyView extends StatelessWidget {
@@ -29,11 +41,16 @@ class EmptyView extends StatelessWidget {
   final String title;
   final String message;
   @override
-  Widget build(BuildContext context) => EaZyPanel(child: Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [Text(title, style: Theme.of(context).textTheme.titleLarge),
-      const SizedBox(height: 12), Text(message, textAlign: TextAlign.center)],
-  ));
+  Widget build(BuildContext context) => EaZyPanel(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleLarge),
+        const SizedBox(height: 12),
+        Text(message, textAlign: TextAlign.center),
+      ],
+    ),
+  );
 }
 
 class ErrorView extends StatelessWidget {
@@ -41,10 +58,16 @@ class ErrorView extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
   @override
-  Widget build(BuildContext context) => EaZyPanel(child: Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [Text(message, textAlign: TextAlign.center),
-      if (onRetry != null) ...[const SizedBox(height: 16),
-        OutlinedButton(onPressed: onRetry, child: const Text('Retry'))]],
-  ));
+  Widget build(BuildContext context) => EaZyPanel(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(message, textAlign: TextAlign.center),
+        if (onRetry != null) ...[
+          const SizedBox(height: 16),
+          OutlinedButton(onPressed: onRetry, child: const Text('Retry')),
+        ],
+      ],
+    ),
+  );
 }

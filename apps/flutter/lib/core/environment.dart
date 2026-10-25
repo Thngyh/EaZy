@@ -15,21 +15,28 @@ class LocalEnvironment {
         apiBase.hasQuery ||
         apiBase.hasFragment ||
         apiBase.path != '/api/v1' ||
-        !apiBase.hasPort || apiBase.port < 1 || apiBase.port > 65535) {
-      throw ArgumentError('Stage 1 requires explicit local emulator configuration.');
+        !apiBase.hasPort ||
+        apiBase.port < 1 ||
+        apiBase.port > 65535) {
+      throw ArgumentError(
+        'Stage 1 requires explicit local emulator configuration.',
+      );
     }
   }
 
   factory LocalEnvironment.fromDefines() => LocalEnvironment(
     name: const String.fromEnvironment('EAZY_ENV', defaultValue: 'development'),
     projectId: const String.fromEnvironment(
-      'FIREBASE_PROJECT_ID', defaultValue: 'demo-eazy-local',
+      'FIREBASE_PROJECT_ID',
+      defaultValue: 'demo-eazy-local',
     ),
     emulatorHost: const String.fromEnvironment(
-      'EAZY_EMULATOR_HOST', defaultValue: 'localhost',
+      'EAZY_EMULATOR_HOST',
+      defaultValue: 'localhost',
     ),
     apiUrl: const String.fromEnvironment(
-      'EAZY_API_BASE_URL', defaultValue: 'http://localhost:8000/api/v1',
+      'EAZY_API_BASE_URL',
+      defaultValue: 'http://localhost:8000/api/v1',
     ),
   );
 

@@ -16,28 +16,53 @@ Future<void> main() async {
   try {
     // Validate all destinations before any Firebase app/client is initialized.
     final config = LocalEnvironment.fromDefines();
-    await Firebase.initializeApp(options: FirebaseOptions(
-      apiKey: 'demo-api-key', // Emulator placeholder; not a real Firebase API key.
-      appId: kIsWeb ? '1:000000000000:web:0000000000000000000000'
-        : '1:000000000000:android:0000000000000000',
-      messagingSenderId: '000000000000', projectId: config.projectId,
-      databaseURL: 'http://${config.emulatorHost}:9000?ns=${config.projectId}',
-    ));
-    await FirebaseAuth.instance.useAuthEmulator(config.emulatorHost, 9099,
-      automaticHostMapping: false);
+    await Firebase.initializeApp(
+      options: FirebaseOptions(
+        apiKey:
+            'demo-api-key', // Emulator placeholder; not a real Firebase API key.
+        appId: kIsWeb
+            ? '1:000000000000:web:0000000000000000000000'
+            : '1:000000000000:android:0000000000000000',
+        messagingSenderId: '000000000000',
+        projectId: config.projectId,
+        databaseURL:
+            'http://${config.emulatorHost}:9000?ns=${config.projectId}',
+      ),
+    );
+    await FirebaseAuth.instance.useAuthEmulator(
+      config.emulatorHost,
+      9099,
+      automaticHostMapping: false,
+    );
     if (kIsWeb) {
       await FirebaseAuth.instance.setPersistence(Persistence.NONE);
     }
-    FirebaseFirestore.instance.settings = const Settings(persistenceEnabled: false);
-    FirebaseFirestore.instance.useFirestoreEmulator(config.emulatorHost, 8081,
-      automaticHostMapping: false);
-    FirebaseDatabase.instance.useDatabaseEmulator(config.emulatorHost, 9000,
-      automaticHostMapping: false);
+    FirebaseFirestore.instance.settings = const Settings(
+      persistenceEnabled: false,
+    );
+    FirebaseFirestore.instance.useFirestoreEmulator(
+      config.emulatorHost,
+      8081,
+      automaticHostMapping: false,
+    );
+    FirebaseDatabase.instance.useDatabaseEmulator(
+      config.emulatorHost,
+      9000,
+      automaticHostMapping: false,
+    );
     final identity = FirebaseIdentityGateway(FirebaseAuth.instance);
     runApp(EaZyApp(identity: identity, api: ApiClient(config, identity)));
   } on Exception {
-    runApp(MaterialApp(theme: eazyTheme(), home: const Scaffold(body: ErrorView(
-      message: 'Local startup failed. Check emulator-only configuration and Firebase services.',
-    ))));
+    runApp(
+      MaterialApp(
+        theme: eazyTheme(),
+        home: const Scaffold(
+          body: ErrorView(
+            message:
+                'Local startup failed. Check emulator-only configuration and Firebase services.',
+          ),
+        ),
+      ),
+    );
   }
 }

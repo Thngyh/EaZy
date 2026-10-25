@@ -48,7 +48,8 @@ are recorded in [the Stage 1 report](STAGE_1_REPORT.md). The planned sequence is
    static checks and a private-repository CI proposal with no deployment job.
    Document reproducible emulator commands and evidence. CI is proposed as
    lint/type/unit checks plus SDK/emulator checks after runner provisioning;
-   no workflow or deployment job is configured in this slice.
+   the conditionally accepted review follow-up explicitly authorizes a PR-only
+   validation workflow, with no deployment or automated merge.
 8. Review the slice and unresolved decisions before Stage 2. Approval of a skeleton
    does not authorize real top-ups, production tariff claims or physical control.
 

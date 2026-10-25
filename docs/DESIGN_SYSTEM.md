@@ -1,8 +1,9 @@
 # Shared Flutter design system
 
 Stage 1 sources implement the verified palette, Material 3 theme, shared panels/
-states and a minimal responsive development shell. Font availability and rendered
-accessibility remain unverified because Flutter SDK execution is blocked. No
+states and a minimal responsive development shell. Review follow-up validates the
+SDK, analysis and existing widget tests through GitHub Actions; platform font
+availability and a full accessibility review remain separate unverified work. No
 FYP1 application source/assets or new business UI were imported.
 
 ## APPROVED REQUIREMENTS
