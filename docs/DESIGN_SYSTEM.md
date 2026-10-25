@@ -1,5 +1,11 @@
 # Shared Flutter design system
 
+Stage 1 sources implement the verified palette, Material 3 theme, shared panels/
+states and a minimal responsive development shell. Review follow-up validates the
+SDK, analysis and existing widget tests through GitHub Actions; platform font
+availability and a full accessibility review remain separate unverified work. No
+FYP1 application source/assets or new business UI were imported.
+
 ## APPROVED REQUIREMENTS
 
 Preserve the existing Flutter yellow/white Material 3 design language, Arial,
@@ -42,6 +48,13 @@ are white with Ink foreground. These are verified reference styles, not permissi
 to reuse unrelated FYP1 behaviors or assume every token meets accessibility goals.
 
 ## IMPLEMENTATION PROPOSALS
+
+Stage 1 review follow-up re-fetched the same verified FYP1 theme blob and restored
+all 16 literal color tokens, explicit light scheme, app-bar scrolled elevation,
+surface tints, input border, navigation label selection/weights, filled/outlined
+button configuration and divider color. Literal token parity is checked against
+the read-only reference; runtime/format validation remains reported separately.
+This restores the approved reference design without importing business behavior.
 
 Expose semantic Flutter theme extensions and shared components, avoiding copied
 literal colors in screens. Use a spacing scale of 4/8/12/16/24/32 logical pixels,

@@ -1,5 +1,9 @@
 # Test and acceptance plan
 
+Stage 1 executes foundation/security checks only. Actual passed, blocked and
+unexecuted checks are recorded in [the Stage 1 report](STAGE_1_REPORT.md); the
+business acceptance matrix below remains a future implementation gate.
+
 ## APPROVED REQUIREMENTS
 
 All 24 [traceability groups](DECISION_LOG.md) must be represented in specifications

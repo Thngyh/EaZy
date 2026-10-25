@@ -1,5 +1,9 @@
 # Product requirements
 
+Stage 1 foundation is explicitly approved. The Stage 0 scope statements below
+describe that historical baseline; current implementation/check status is in
+[the Stage 1 report](STAGE_1_REPORT.md). Approved business requirements are unchanged.
+
 Status: authoritative initial FYP2 baseline, 25 October 2026, Asia/Kuala_Lumpur.
 Read with the [decision register](DECISION_LOG.md). The approved requirements
 below come from the Stage 0 brief; proposed designs live in the linked specs.

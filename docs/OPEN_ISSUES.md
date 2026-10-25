@@ -1,5 +1,15 @@
 # Open issues and validation register
 
+Stage 1 update: local tooling versions, module layout and emulator ports are
+implemented and recorded in [local development](LOCAL_DEVELOPMENT.md). OI-20 is
+partially addressed; review follow-up obtains a genuine Flutter package lock and
+native Android sources from an authorized GitHub runner. Arial validation and
+Windows desktop execution remain unverified; exact SDK/database runtime outcomes
+are in the Stage 1 report. OI-19 has real emulator identity and
+current-role verification, but no tenancy/stream/provisioning policy is resolved.
+All financial, control, tariff and AI issues remain open. Stage 1 authorization
+does not authorize these later implementations.
+
 ## APPROVED REQUIREMENTS
 
 The Stage 0 prompt is the authoritative initial baseline. Unknown details must

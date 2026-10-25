@@ -1,0 +1,6 @@
+{
+  "EAZY_ENV": "development",
+  "FIREBASE_PROJECT_ID": "demo-eazy-local",
+  "EAZY_EMULATOR_HOST": "10.0.2.2",
+  "EAZY_API_BASE_URL": "http://10.0.2.2:8000/api/v1"
+}

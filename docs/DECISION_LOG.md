@@ -62,6 +62,15 @@ financial, authorization and control invariants.
 
 ## IMPLEMENTATION PROPOSALS
 
+25 October 2026: user approved Stage 0 and explicitly authorized Stage 1 Foundation
+on `feat/stage-1-foundation`, based on `253dafd847d948024a9d169af6db7769354cd920`.
+This authorizes engineering bootstrap only, with no Stage 2 work, merge or cloud
+deployment. Technical choices: Python 3.12/uv lock, pinned Firebase CLI tooling,
+Flutter 3.38.5/direct dependencies, native-template bootstrap where SDK execution
+is unavailable, Firebase emulator Auth roles as local fixtures, and deny-all
+resource access pending real tenancy persistence. No financial/control policy
+or production provisioning decision is promoted to approved by this implementation.
+
 Proposal register: Firestore transactions with durable outbox; deterministic
 operation keys; decimal strings over API; server-controlled point and membership
 versions; device epochs; disjoint coverage report sets; proposed tariff rounding

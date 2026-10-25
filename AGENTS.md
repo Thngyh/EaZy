@@ -8,9 +8,20 @@ the [decision register](docs/DECISION_LOG.md). Historical FYP1 material never
 overrides it. Preserve `Thngyh/eazy-local` and its branches; do not import its Git
 history, backend, security defects or financial behavior.
 
-Stage 0 delivers documentation and repository safeguards only. **Do not implement
-Flutter screens, FastAPI business logic, Firebase collections/rules or hardware
-code until the user approves Stage 1.** A development plan is not that approval.
+Stage 0 is approved. The user explicitly authorized **Stage 1 Project Foundation**
+on 25 October 2026: local monorepo/bootstrap, FastAPI health and identity boundary,
+emulator configuration/default-deny rules, Flutter theme/shell/auth boundary,
+tests and development documentation. Work only on `feat/stage-1-foundation`.
+Do not merge without review. Stop after Stage 1; Stage 2 requires fresh approval.
+Do not implement wallet funding, ledger postings, Auto Transfers, tariffs, device
+ingestion/control, AI or cloud deployment in this stage.
+
+The Stage 1 review is conditionally accepted. Follow-up explicitly authorizes
+genuine SDK/emulator validation in a suitable environment, Windows PowerShell
+bootstrap, verified-theme parity and bounded validation-only PR Actions. This
+does not authorize merge, deployment, auto-merge or Stage 2. Record actual failed,
+blocked and skipped checks alongside passes; never substitute configuration for
+runtime evidence or fabricate native files/lockfiles.
 
 ## Mandatory boundaries
 

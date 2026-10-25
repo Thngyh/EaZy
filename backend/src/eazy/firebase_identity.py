@@ -1,0 +1,78 @@
+"""Explicit emulator Firebase adapter; never uses application default credentials."""
+
+import os
+from typing import Any
+from uuid import uuid4
+
+import firebase_admin
+from firebase_admin import auth, credentials
+from google.auth.credentials import AnonymousCredentials
+
+from eazy.config import Settings
+from eazy.domain import AppError, Role
+
+
+class EmulatorCredential(credentials.Base):  # type: ignore[misc]  # Firebase SDK is untyped.
+    def get_credential(self) -> AnonymousCredentials:
+        return AnonymousCredentials()  # type: ignore[no-untyped-call]  # Vendor constructor.
+
+
+class FirebaseIdentityAdapter:
+    def __init__(self, settings: Settings) -> None:
+        # Firebase Auth reads this standard SDK variable; validate before installing it.
+        os.environ["FIREBASE_AUTH_EMULATOR_HOST"] = settings.auth_host
+        self.auth_host = settings.auth_host
+        self.app = firebase_admin.initialize_app(
+            credential=EmulatorCredential(),
+            options={"projectId": settings.project_id, "httpTimeout": 5},
+            name="eazy-local-" + uuid4().hex,
+        )
+
+    def close(self) -> None:
+        firebase_admin.delete_app(self.app)
+
+    def _assert_emulator(self) -> None:
+        if os.environ.get("FIREBASE_AUTH_EMULATOR_HOST") != self.auth_host:
+            raise AppError(
+                "EMULATOR_CONFIGURATION_CHANGED", "Local identity configuration changed.", 503
+            )
+
+    def verify(self, token: str) -> str:
+        self._assert_emulator()
+        try:
+            claims: dict[str, Any] = auth.verify_id_token(token, app=self.app, check_revoked=True)
+            uid = claims.get("uid")
+            if not isinstance(uid, str) or not uid:
+                raise ValueError("Missing UID")
+            return uid
+        except (
+            ValueError,
+            auth.InvalidIdTokenError,
+            auth.RevokedIdTokenError,
+            auth.UserDisabledError,
+        ):
+            raise AppError(
+                "INVALID_IDENTITY", "Firebase identity is invalid or expired.", 401
+            ) from None
+        except Exception:
+            # SDK/network exceptions may contain tokens/URLs; never surface their text.
+            raise AppError(
+                "IDENTITY_UNAVAILABLE", "Local identity service is unavailable.", 503, True
+            ) from None
+
+    def current_role(self, uid: str) -> Role | None:
+        self._assert_emulator()
+        try:
+            user = auth.get_user(uid, app=self.app)
+            if user.disabled:
+                raise AppError("INVALID_IDENTITY", "Account is disabled.", 401)
+            role = (user.custom_claims or {}).get("eazy_role")
+            return Role(role) if isinstance(role, str) and role in {"OWNER", "TENANT"} else None
+        except auth.UserNotFoundError:
+            raise AppError("INVALID_IDENTITY", "Firebase identity is invalid.", 401) from None
+        except AppError:
+            raise
+        except Exception:
+            raise AppError(
+                "IDENTITY_UNAVAILABLE", "Local identity service is unavailable.", 503, True
+            ) from None

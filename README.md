@@ -2,17 +2,20 @@
 
 **IoT-Based Smart Prepaid Electricity Monitoring and Management System**
 
-Stage 0 development foundation, dated 25 October 2026 (Asia/Kuala_Lumpur).
-This repository contains specifications and safe configuration examples only.
-No Flutter application, backend, Firebase data model deployment, AI model or
-hardware implementation exists here yet. Stage 1 requires user approval.
+Stage 1 local project foundation, authorized 25 October 2026 (Asia/Kuala_Lumpur).
+FastAPI health/identity scaffolding and an emulator-only Firebase foundation are
+implemented. Review follow-up uses GitHub-hosted validation for the genuine
+Flutter 3.38.5 SDK; generated Android sources, a real dependency lock and canonical
+Dart formatting are now included. Exact pass/failure status is in the report.
+Business modules, financial operations, hardware, AI and cloud deployment are
+not implemented. See [actual results](docs/STAGE_1_REPORT.md).
 
 ## Repository and project identity
 
 Target: [Thngyh/EaZy](https://github.com/Thngyh/EaZy), PRIVATE, stable branch `main`.
 A local remote URL does not establish remote existence or privacy; see the
-[verification record](docs/STAGE_0_VERIFICATION.md) for observed status.
-Future development should use `feat/stage-1-foundation` or another isolated branch.
+[verification record](docs/STAGE_1_REPORT.md) for observed status.
+Stage 1 work uses `feat/stage-1-foundation`; `main` remains the reviewed baseline.
 No automatic public deployment is configured.
 
 FYP1 remains separately at [Thngyh/eazy-local](https://github.com/Thngyh/eazy-local),
@@ -29,7 +32,7 @@ FCM notifications and the Emulator Suite local integration. Firebase Hosting is
 the intended Flutter Web host and Cloud Run the FastAPI runtime, with separate
 Development, Staging and Production configurations and identical business logic.
 
-Python/scikit-learn supports usage/cost prediction, anomaly detection and
+The planned Python/scikit-learn module covers usage/cost prediction, anomaly detection and
 energy-saving insights. ESP32 EaZy Core with PZEM measurement is the hardware
 direction; physical control uses an optional Control Module and requires safe
 controlled-load validation before real installation.
@@ -54,6 +57,8 @@ controlled-load validation before real installation.
 | [Development plan](docs/DEVELOPMENT_PLAN.md) | Approval-gated implementation sequence |
 | [Open issues](docs/OPEN_ISSUES.md) | Unresolved policies and validation work |
 | [Stage 0 verification](docs/STAGE_0_VERIFICATION.md) | Executed documentation/repository checks and limits |
+| [Local development](docs/LOCAL_DEVELOPMENT.md) | Exact install, startup, shutdown and check commands |
+| [Stage 1 report](docs/STAGE_1_REPORT.md) | Functional/scaffold boundaries, actual results and full changed-file list |
 
 ## Reading status correctly
 
@@ -67,8 +72,10 @@ reproduce unavailable historical numbering.
 
 ## Local configuration
 
-[.env.example](.env.example) contains placeholders only; it is not a runnable
-setup. After Stage 1 is approved, copy it to an ignored `.env` and configure
-emulators with a Firebase `demo-` project ID. Do not put credentials in source,
-Flutter compile-time values or shared emulator exports. Production secret
-provisioning and deploy commands are intentionally not configured in Stage 0.
+Follow [local development](docs/LOCAL_DEVELOPMENT.md). Copy [.env.example](.env.example)
+to ignored `.env` for backend defaults; Flutter takes local Dart defines separately.
+The Firebase project is `demo-eazy-local`. Staging/Production settings and cloud
+destinations fail closed at Stage 1. No real keys, service accounts or shared
+emulator exports are needed. Local Auth fixtures generate passwords into an
+ignored owner-readable file. Stage 2 remains unapproved; no merge or deployment
+is automatic.
