@@ -1,13 +1,11 @@
 # Open issues and validation register
 
-Stage 2 implements current Firestore tenancy authorization, explicit unit/point
-scope, minimal own-request evidence and local logical-device provisioning. These
-address the local portions of OI-16/19/22; production account provisioning,
-retention, settlement, device credentials and future RTDB stream revocation remain
-open. OI-20 has genuine SDK/native/lock evidence and responsive widgets; Arial,
-Windows desktop and physical Android execution remain unverified. See
-[actual results](STAGE_2_REPORT.md). Financial, control, tariff and AI issues remain
-open; approval of Stage 2 does not authorize their implementation.
+Stage 3 is explicitly authorized following merged Stages 0–2. Local simulator
+telemetry, durable evidence, RTDB recovery and per-point observed usage are
+implemented; production credentials/calibration, reset reconciliation, complete
+period allocation, verified coverage and scaling remain open. Stage 4 and all
+financial/control/deployment implementation require separate approval. See
+[Stage 3 policies](STAGE_3_TELEMETRY.md) and [actual results](STAGE_3_REPORT.md).
 
 ## APPROVED REQUIREMENTS
 
@@ -91,9 +89,27 @@ trained model, production security certification or physically commissioned devi
   search/filter UX. Current Flutter selectors cap auto-pagination near 5,000 rows.
   UID labels are deliberate minimal identity references; production display-name
   and tenant invitation consent rules need review.
-- **UNVERIFIED TECHNICAL ASSUMPTION:** a binding's energy_epoch isolates replacement
-  identity, but no telemetry baseline/counter validation exists yet. Stage 3 must
-  resolve reset/overlap/late-reading policies without resetting point history.
+- **IMPLEMENTATION PROPOSAL:** Stage 3 uses first-observation baselines, latches
+  decreasing counters as quarantined, rejects out-of-order data and keeps boundary
+  deltas unallocated. Physical reset/rollover and correction policy remain open.
 - **FUTURE DEPLOYMENT VALIDATION:** Windows desktop execution, Android device UI
   runtime, font licensing/availability and human usability/accessibility review
   remain separate from CI compile/widget evidence. Owner Android stays planned.
+
+## Stage 3 remaining decisions
+
+| ID | Remaining decision / implemented safe subset | Needed before |
+| --- | --- | --- |
+| OI-23 | Production device credentials, proof of possession, enrollment/rotation/revocation and ownership transfer. Only local emulator operator ingestion exists; HTTP device routes absent | Physical/public ingestion |
+| OI-24 | Actual sensor revisions, calibration/reference evidence, numerical precision/ranges, counter persistence/rollover, reverse energy and trusted time. Local bounds are software proposals only | Physical measurement claims |
+| OI-25 | Reset/late-data reconciliation and immutable correction revision policy. Epoch is blocked on decrease; no automatic rebaseline/backfill | Complete usage and later Billing |
+| OI-26 | Allocation across calendar/installation boundaries and outages. Exact retained deltas stay unallocated where crossing bins; all periods partial | Period assessments and close |
+| OI-27 | Verified physical coverage topology and overlap exclusion. Per-point only; no Property total or additivity claim | Multi-point reporting/charging |
+| OI-28 | Durable production projection worker, contention/cost/load sizing, batching, IAM and index review. Local bounded operator recovery and RTDB CAS only | Cloud scaling |
+| OI-29 | 90-day detail TTL rollout, exact long-term checkpoints/replay/aggregate/issue retention, backups, privacy and correction evidence. Eligibility metadata only; deletion disabled | Irreversible expiry/deployment |
+
+OI-12/19 remain unresolved for direct RTDB streams: deny-all clients and per-request
+backend authorization are the Stage 3 solution; no claim of a revocable production
+stream exists. Polling/UI evidence is separate from physical Android/browser E2E,
+accessibility and human calibration checks. Historical Git transport limitations
+above describe Stage 0/2, not a newly verified current authorization failure.

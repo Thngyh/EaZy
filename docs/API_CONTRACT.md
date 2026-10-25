@@ -1,5 +1,11 @@
 # Versioned REST API contract
 
+Stage 3 now implements scoped `GET /api/v1/monitoring-points/{id}/live` and
+`GET .../{id}/usage`. See [precise inputs, responses, quality and pagination](STAGE_3_TELEMETRY.md)
+and generated OpenAPI. Device/HTTP simulator POST routes remain absent/fail closed.
+This supersedes earlier statements that all live/usage endpoints are future
+proposals. Stage 2 management contracts below remain implemented.
+
 Stage 2 management routes are implemented as listed in the **Stage 2 actual API
 contract** section below. Stage 1 health/me/auth verification remain. Earlier
 candidate financial/live/control routes are future proposals, not live endpoints.

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/api_client.dart';
+import '../monitoring/monitoring.dart';
 import '../design/states.dart';
 
 typedef Data = Map<String, Object?>;
@@ -1250,8 +1251,17 @@ class _ResourceDetailState extends State<ResourceDetail> {
                     ),
                   ),
             if (widget.kind == 'monitoring-points') ...[
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(builder: (_) => MonitoringPage(
+                    api: widget.api, pointId: widget.resourceId,
+                  )),
+                ),
+                icon: const Icon(Icons.monitor_heart_outlined),
+                label: const Text('Live monitoring / usage'),
+              ),
               const Text(
-                'Coverage unverified. No readings, billing or power control are available.',
+                'Coverage unverified. Per-point simulation monitoring is available.',
               ),
               recordCard(
                 'Current logical device',

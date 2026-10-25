@@ -1,5 +1,11 @@
 # Permissions, tenancy and protected operations
 
+Stage 3 live and usage APIs reuse Stage 2 transactional current point grants.
+No client RTDB/Firestore subscription is enabled. Local simulator ingestion is an
+emulator operator process with administrative access, never an Owner/Tenant token
+accepted as a physical-device credential. Current binding/Owner/epoch checks still
+apply. See [trust boundary and revocation details](STAGE_3_TELEMETRY.md).
+
 ## APPROVED REQUIREMENTS
 
 Only Owner and Tenant are application roles. Users requiring both use separate

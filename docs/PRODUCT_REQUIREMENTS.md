@@ -1,6 +1,12 @@
 # Product requirements
 
-Stage 0/1 are approved and Stage 2 management is explicitly authorized. The
+Stages 0–2 are approved and merged; Stage 3 telemetry/simulation/aggregation is
+explicitly authorized. Approved D01–D24 remain unchanged. The original Stage 0
+statements below are historical context, not current authorization limits.
+Current Stage 3 implementation proposals and their limits are recorded in
+[telemetry policies](STAGE_3_TELEMETRY.md) and [report](STAGE_3_REPORT.md).
+
+Historical Stage 2 status: Stage 0/1 were approved and Stage 2 explicitly authorized. The
 Stage 0 scope statements below describe that historical baseline; current
 implementation/check status is in [the Stage 2 report](STAGE_2_REPORT.md).
 Approved business requirements D01–D24 are unchanged.
