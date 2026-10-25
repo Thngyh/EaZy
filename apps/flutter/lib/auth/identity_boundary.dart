@@ -146,7 +146,9 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
               await widget.identity.signOut();
             } on Exception {
               if (mounted) {
-                setState(() => profile = widget.api.me());
+                setState(() {
+                  profile = widget.api.me();
+                });
               }
             }
           },
@@ -161,7 +163,9 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
               return ErrorView(
                 message:
                     'Backend identity verification unavailable or account not provisioned.',
-                onRetry: () => setState(() => profile = widget.api.me()),
+                onRetry: () => setState(() {
+                  profile = widget.api.me();
+                }),
               );
             }
             if (!snapshot.hasData) {

@@ -160,14 +160,16 @@ class ManagementService:
         return self.repository.run(apply)
 
     @staticmethod
-    def entity(p: Principal, key: str, now: str, fields: Record) -> Record:
+    def entity(
+        p: Principal, key: str, now: str, fields: Record, *, owner_uid: str | None = None
+    ) -> Record:
         return {
+            **fields,
             "id": key,
-            "owner_uid": p.uid,
+            "owner_uid": owner_uid or p.uid,
             "version": 1,
             "created_at": now,
             "updated_at": now,
-            **fields,
         }
 
     @staticmethod
@@ -199,6 +201,8 @@ class ManagementService:
 
     def create_property(self, p: Principal, fields: Record) -> Record:
         self.owner(p)
+        if not fields.keys() <= {"name", "address", "description"}:
+            fail("INVALID_REQUEST", "Fields cannot be created.", 422)
 
         def create(tx: UnitOfWork, now: str, key: str) -> Record:
             value = self.entity(p, key, now, {**fields, "timezone": "Asia/Kuala_Lumpur"})
@@ -220,6 +224,11 @@ class ManagementService:
 
     def create_child(self, p: Principal, property_id: str, kind: str, fields: Record) -> Record:
         self.owner(p)
+        allowed = {"name", "description"}
+        if kind == "monitoring_point":
+            allowed |= {"unit_id", "prepaid_enabled"}
+        if kind not in {"unit", "monitoring_point"} or not fields.keys() <= allowed:
+            fail("INVALID_REQUEST", "Fields cannot be created.", 422)
 
         def create(tx: UnitOfWork, now: str, key: str) -> Record:
             self.property(tx, p, property_id)
@@ -389,13 +398,13 @@ class ManagementService:
                 key,
                 now,
                 {
-                    "owner_uid": prop["owner_uid"],
                     "property_id": prop["id"],
                     "tenant_uid": p.uid,
                     "status": "PENDING",
                     "tenancy_id": None,
                     "invitation_id": code_id,
                 },
+                owner_uid=prop["owner_uid"],
             )
             tx.put("joinRequests", key, value)
             tx.put("tenancyAccess", guard_id, {**guard, "pending_request_id": key})

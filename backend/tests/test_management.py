@@ -339,3 +339,89 @@ def test_pagination_is_owned_and_mutations_leave_atomic_audit(system):
     with pytest.raises(AppError):
         service.edit(Principal("owner-b", Role.OWNER), "property", ids[0], {"name": "No"}, 1)
     assert repo.records == before
+
+
+def test_unit_scope_does_not_imply_point_or_other_tenant_access(system):
+    _, client, service = system
+    prop, unit, point, device = setup_scope(client, service)
+    _, request = join(client, prop)
+    create(client, f"join-requests/{request['id']}/approve", {"unit_ids": [unit["id"]]})
+    assert client.get(f"/api/v1/units/{unit['id']}", headers=headers("tenant-a")).status_code == 200
+    for path in [
+        f"monitoring-points/{point['id']}",
+        f"devices/{device['id']}",
+        f"units/{unit['id']}/tenancies",
+    ]:
+        assert client.get("/api/v1/" + path, headers=headers("tenant-a")).status_code in {403, 404}
+    points = client.get(
+        f"/api/v1/properties/{prop['id']}/monitoring-points", headers=headers("tenant-a")
+    ).json()
+    assert points["items"] == []
+
+
+def test_invalid_scope_decision_is_atomic_and_conflicting_replay_is_rejected(system):
+    repo, client, service = system
+    prop, unit, point, _ = setup_scope(client, service)
+    foreign_prop = create(client, "properties", {"name": "Another property"}, "owner-b")
+    foreign_unit = create(
+        client, f"properties/{foreign_prop['id']}/units", {"name": "Other"}, "owner-b"
+    )
+    _, request = join(client, prop)
+    invalid = client.post(
+        f"/api/v1/join-requests/{request['id']}/approve",
+        headers=headers("owner-a"),
+        json={"unit_ids": [foreign_unit["id"]]},
+    )
+    assert invalid.status_code == 422
+    assert repo.records["joinRequests", request["id"]]["status"] == "PENDING"
+    assert not any(c == "tenancies" for c, _ in repo.records)
+    lease = create(client, f"join-requests/{request['id']}/approve", {"unit_ids": [unit["id"]]})
+    conflict = client.post(
+        f"/api/v1/join-requests/{request['id']}/approve",
+        headers=headers("owner-a"),
+        json={"monitoring_point_ids": [point["id"]]},
+    )
+    assert conflict.status_code == 409
+    assert (
+        client.post(
+            f"/api/v1/tenancies/{lease['id']}/end",
+            headers=headers("tenant-a"),
+            json={"expected_version": 1},
+        ).status_code
+        == 403
+    )
+    create(client, f"tenancies/{lease['id']}/end", {"expected_version": 1})
+    assert (
+        client.post(
+            f"/api/v1/join-requests/{request['id']}/approve",
+            headers=headers("owner-a"),
+            json={"unit_ids": [unit["id"]]},
+        ).status_code
+        == 409
+    )
+
+
+def test_firestore_adapter_fails_closed_if_emulator_host_changes(monkeypatch):
+    from eazy.management.firestore import FirestoreManagementRepository
+
+    repository = FirestoreManagementRepository(Settings(_env_file=None, EAZY_ENV="test"))
+    try:
+        monkeypatch.setenv("FIRESTORE_EMULATOR_HOST", "cloud.example:443")
+        with pytest.raises(AppError) as error:
+            repository.run(lambda tx: tx.get("properties", uuid4().hex))
+        assert error.value.status == 503
+        assert error.value.code == "EMULATOR_CONFIGURATION_CHANGED"
+    finally:
+        repository.close()
+
+
+def test_service_creation_cannot_override_server_ownership_or_financial_fields(system):
+    _, _, service = system
+    p = Principal("owner-a", Role.OWNER)
+    for injected in ({"owner_uid": "owner-b"}, {"balance": 1000}):
+        with pytest.raises(AppError) as error:
+            service.create_property(p, {"name": "Unsafe", **injected})
+        assert error.value.status == 422
+    prop = service.create_property(p, {"name": "Safe", "address": "", "description": ""})
+    with pytest.raises(AppError):
+        service.create_child(p, prop["id"], "unit", {"name": "Unsafe", "owner_uid": "owner-b"})

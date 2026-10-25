@@ -208,7 +208,7 @@ Future cloud adapters/configurations need a later approved stage and separate
 identities/projects. No service-account JSON, real API key, FCM delivery, tariff
 calculation, financial posting, device ingestion/control, AI or deploy job is added.
 Arial remains declared without a bundled font; platform availability/licensing
-and actual Flutter rendering remain unresolved.
+and visual review on Windows/physical Android remain unresolved.
 
 ## Windows PowerShell setup
 
@@ -309,7 +309,7 @@ flutter build apk --debug --dart-define-from-file=config/development.android.jso
 
 CI is configured to run the PowerShell bootstrap on Linux with a genuine SDK; this does not
 substitute for a Windows desktop execution result. Actual results and remaining
-platform limitations are tracked in [the Stage 1 report](STAGE_1_REPORT.md).
+platform limitations are tracked in [the Stage 2 report](STAGE_2_REPORT.md).
 
 ## Pull-request validation proposal
 

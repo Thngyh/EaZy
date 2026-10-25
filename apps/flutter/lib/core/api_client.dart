@@ -25,12 +25,15 @@ class ApiClient {
   final http.Client _client;
 
   Future<Map<String, Object?>> request(
-    String method, String path, {
+    String method,
+    String path, {
     Map<String, Object?>? body,
     Map<String, String>? query,
     bool authenticated = true,
   }) async {
-    final uri = Uri.parse('${environment.apiBase}/$path').replace(queryParameters: query);
+    final uri = Uri.parse(
+      '${environment.apiBase}/$path',
+    ).replace(queryParameters: query);
     final request = http.Request(method, uri)..followRedirects = false;
     if (authenticated) {
       final token = await identity.idToken();
@@ -59,7 +62,11 @@ class ApiClient {
           429 => 'Too many join attempts. Try again later.',
           _ => 'Local service unavailable. Check development services.',
         };
-        throw ApiFailure(message, status: response.statusCode, code: code is String ? code : null);
+        throw ApiFailure(
+          message,
+          status: response.statusCode,
+          code: code is String ? code : null,
+        );
       }
       if (decoded is! Map<String, dynamic>) {
         throw const ApiFailure('Unexpected local service response.');
@@ -68,20 +75,27 @@ class ApiClient {
     } on ApiFailure {
       rethrow;
     } on Exception {
-      throw const ApiFailure('Cannot reach the local API. Check development services.');
+      throw const ApiFailure(
+        'Cannot reach the local API. Check development services.',
+      );
     }
   }
 
   Future<RecordPage> page(String path, {String? cursor}) async {
-    final value = await request('GET', path, query: {
-      'limit': '50', if (cursor != null) 'cursor': cursor,
-    });
+    final value = await request(
+      'GET',
+      path,
+      query: {'limit': '50', 'cursor': ?cursor},
+    );
     final items = value['items'];
     final next = value['next_cursor'];
     if (items is! List || (next != null && next is! String)) {
       throw const ApiFailure('Unexpected page response.');
     }
-    return RecordPage(items.map((item) => Map<String, Object?>.from(item as Map)).toList(), next as String?);
+    return RecordPage(
+      items.map((item) => Map<String, Object?>.from(item as Map)).toList(),
+      next as String?,
+    );
   }
 
   Future<List<Map<String, Object?>>> records(String path) async {
@@ -93,7 +107,9 @@ class ApiClient {
       result.addAll(value.items);
       cursor = value.nextCursor;
       if (cursor != null && (!visited.add(cursor) || visited.length > 100)) {
-        throw const ApiFailure('Too many records. Narrow the workspace before continuing.');
+        throw const ApiFailure(
+          'Too many records. Narrow the workspace before continuing.',
+        );
       }
     } while (cursor != null);
     return result;

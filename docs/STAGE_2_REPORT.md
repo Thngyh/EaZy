@@ -43,9 +43,9 @@ Device fixtures are local identities, not production enrollment shortcuts.
 
 ## Test evidence at initial implementation checkpoint
 
-Local Python: 34 passed, 4 real-emulator tests deselected in the explicit unit
+Local Python: 38 passed, 5 real-emulator tests deselected in the explicit unit
 command; formatting/lint and strict typing passed for 15 source files. Stage 1
-26 unit tests remain included. Starlette emits an upstream httpx deprecation
+26 unit tests remain included. Local real Auth emulator check: 1 passed. Starlette emits an upstream httpx deprecation
 warning. Genuine local Flutter and full data-emulator execution remain blocked
 by this environment's storage.googleapis.com access. PR Actions will execute
 those checks; results must be recorded here before completion. This checkpoint
@@ -59,3 +59,60 @@ credentials, late/invalid reading policies and aggregation invariants. The curre
 binding epoch is an identity boundary only and does not supply a fictitious kWh
 reading. Production validation and unresolved policy choices remain listed in
 [open issues](OPEN_ISSUES.md).
+
+## Execution evidence in progress
+
+First PR run [40198975959](https://github.com/Thngyh/EaZy/actions/runs/40198975959)
+at source `687bbc5d7d037f3f5a446cff14a0e6ee619483ed` passed Python validation,
+4 real-emulator tests (the fifth operator-CLI integration case was added later), both genuine Flutter bootstrap scripts and Web build.
+Its Dart formatting and static analysis failed (missing braces, async-context
+guard, null-aware collection style and two untyped empty test lists). Flutter
+tests reported 8 passed / 5 failed: refresh setState callbacks returned assigned
+Futures, triggering framework assertions. Fixed those callbacks to return void,
+including inherited identity/health retry paths. Android debug APK also built
+successfully. Corrections require a fresh run; initial failures remain recorded. Generated source artifact SHA-256
+`113258070906ccfaa8b43049049490cf3e6e3636646c4b566d9b16e1c13d7aaf` verified;
+reviewed genuine lock and native files are unchanged. These are interim results.
+Local full-suite attempt failed downloading Firestore emulator 1.22.0 from
+storage.googleapis.com; no local database-security pass is claimed. No Flutter
+SDK is installed locally. CI is the authorized alternative runtime environment.
+
+## File manifest (against approved main)
+
+`A` = created; `M` = changed. No files deleted. Baseline is the approved main
+commit above; this manifest includes the report itself.
+
+```text
+M	.github/workflows/validate.yml
+M	AGENTS.md
+M	README.md
+M	apps/flutter/lib/app.dart
+M	apps/flutter/lib/auth/identity_boundary.dart
+M	apps/flutter/lib/core/api_client.dart
+A	apps/flutter/lib/management/management.dart
+A	apps/flutter/test/management_test.dart
+A	backend/scripts/seed_devices.py
+M	backend/src/eazy/main.py
+A	backend/src/eazy/management/__init__.py
+A	backend/src/eazy/management/api.py
+A	backend/src/eazy/management/firestore.py
+A	backend/src/eazy/management/models.py
+A	backend/src/eazy/management/ports.py
+A	backend/src/eazy/management/service.py
+A	backend/tests/management_support.py
+A	backend/tests/test_management.py
+A	backend/tests/test_management_emulators.py
+M	docs/API_CONTRACT.md
+M	docs/DATABASE_SCHEMA.md
+M	docs/DEVELOPMENT_PLAN.md
+M	docs/FRONTEND_SCREEN_FLOW.md
+M	docs/LOCAL_DEVELOPMENT.md
+M	docs/OPEN_ISSUES.md
+M	docs/PERMISSIONS_AND_TENANCY.md
+M	docs/PRODUCT_REQUIREMENTS.md
+A	docs/STAGE_2_REPORT.md
+M	docs/SYSTEM_ARCHITECTURE.md
+M	docs/TEST_PLAN.md
+M	firebase/firebase.json
+A	firebase/firestore.indexes.json
+```

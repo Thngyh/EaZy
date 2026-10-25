@@ -10,8 +10,9 @@ Monitoring Point owns one Home Wallet. Device replacement preserves point histor
 
 ## IMPLEMENTATION PROPOSALS
 
-This is a logical schema, not created Firebase collections, indexes or rules.
-Collection names and fields below require implementation review. Use opaque IDs,
+The following Stage 0 logical schema is a proposal for future modules. The
+Stage 2 implemented local schema at the end records actual current collections,
+indexes and invariants; that section takes precedence for the management slice. Use opaque IDs,
 server timestamps in UTC, explicit `Asia/Kuala_Lumpur` period derivation, integer
 versions for concurrency, decimal strings for energy/rates and integer sen for
 ledger values. Never store money as binary floating point. Bound integer fields

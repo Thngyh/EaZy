@@ -1,11 +1,10 @@
 # Frontend screen and interaction flows
 
-Stage 1 status: foundation shell, local Auth sign-in boundary, API health/identity
-client, common states and theme sources exist. SDK execution, native Android
-generation and widget validation are performed on the authorized GitHub runner
-because SDK downloads remain blocked locally. Genuine generated files and
-formatter output are reviewed before import; exact runtime results are in the
-Stage 1 report. The business flows below remain unimplemented proposals.
+Stage 2 management is implemented as described in the final section: authenticated
+Owner/Tenant property workspaces, units, requests/approval, tenancies, monitoring
+point configuration and logical devices. Earlier financial/live/control/AI flows
+remain future proposals. [Stage 2 results](STAGE_2_REPORT.md) distinguish runtime
+evidence from unimplemented behavior; [Stage 1](STAGE_1_REPORT.md) remains historical.
 
 ## APPROVED REQUIREMENTS
 

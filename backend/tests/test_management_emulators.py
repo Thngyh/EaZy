@@ -1,6 +1,9 @@
 """Stage 2 integration: real Firebase identities and persistent Firestore transactions."""
 
+import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from uuid import uuid4
 
 import httpx
@@ -215,3 +218,44 @@ def test_real_firestore_concurrent_approval_edits_and_assignment(live):
     )
     assert len(bindings) == 1 and bindings[0].to_dict()["status"] == "ACTIVE"
     assert service.read(p, "device", device["id"])["active_binding_id"] == bindings[0].id
+
+
+def test_operator_device_fixture_is_idempotent_and_rejects_tenant(live):
+    _, repository, actors = live
+    script = Path(__file__).resolve().parents[1] / "scripts" / "seed_devices.py"
+    command = [
+        sys.executable,
+        str(script),
+        "--owner-uid",
+        actors["owner"][0],
+        "--name",
+        "Operator test identity",
+    ]
+    for _ in range(2):
+        result = subprocess.run(command, capture_output=True, text=True, timeout=30)
+        assert result.returncode == 0, "Local device provisioning failed"
+    documents = list(
+        repository.client.collection("devices")
+        .where("owner_uid", "==", actors["owner"][0])
+        .stream()
+    )
+    assert len(documents) == 1
+    assert documents[0].to_dict()["control_capable"] is False
+    denied = subprocess.run(
+        [
+            sys.executable,
+            str(script),
+            "--owner-uid",
+            actors["tenant"][0],
+            "--name",
+            "Denied identity",
+        ],
+        capture_output=True,
+        timeout=30,
+    )
+    assert denied.returncode != 0
+    assert not list(
+        repository.client.collection("devices")
+        .where("owner_uid", "==", actors["tenant"][0])
+        .stream()
+    )
