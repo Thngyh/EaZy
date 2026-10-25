@@ -89,7 +89,7 @@ energy, alternate units and OFFLINE-as-a-measurement are unsupported. Zero W
 online is accepted; it never proves disconnected supply.
 
 Server UTC received_at is allocated once before transaction retries. Device time
-is evidence, not a trusted clock. Future readings, pre-binding time and age>90-days
+is evidence, not a trusted clock. Future readings, pre-binding time and age > 90 days
 are rejected. Within an epoch sequence and measured time must both advance.
 Delayed monotonic readings can be accepted with STALE; late/out-of-order readings
 are rejected without backfill or historical correction. Missing sequences or
@@ -176,7 +176,7 @@ Names and unit associations never establish disjoint measurement coverage.
 Usage queries use start/end timezone-aware ISO timestamps, interval hour/day/month,
 limit 1..50 and a timestamp cursor. Start rounds down to its calendar bin; rows are
 full intersecting bins (not a prorated exact subrange). End is exclusive for bin
-selection. Defaults: prior 1 day/30 days/365 days through the current bin. Range cap
+selection. Defaults: prior 1 day/30 days/365 days through the current bin. Calendar years 1970–9998 are supported. Range cap
 3660 days; at most 50 deterministic document lookups per page, including unknown
 bins. A page may be empty and still have next_cursor; it means continue scanning
 unknown bins, not end of history. Cursor must be a calendar start inside range.
@@ -216,11 +216,11 @@ values, readable history cards/table, Hourly/Daily/Monthly selection and bounded
 More intervals are implemented. Failed refresh clears all protected values/history;
 401/403/404 cancels automatic polling and shows the denial. No persistent resource
 cache or direct database listener exists. Offscreen/background device runtime,
-accessibility, browser-to-emulator E 2E and physical Android UI still need validation.
+accessibility, browser-to-emulator E2E and physical Android UI still need validation.
 
 ## Retention and later-stage dependencies
 
-Detailed telemetry has detail_retention_eligible_at=received_at+90-days. No TTL
+Detailed telemetry has detail_retention_eligible_at=received_at + 90 days. No TTL
 field policy, deletion worker or irreversible deletion is enabled. energyCheckpoints,
 epoch identities, replay guards, issues, aggregate/projection recovery evidence
 have separate retention and are not subject to detail expiration. Raw deletion

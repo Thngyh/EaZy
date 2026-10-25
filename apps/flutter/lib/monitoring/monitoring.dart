@@ -60,7 +60,9 @@ class _MonitoringPageState extends State<MonitoringPage>
     if (!more) {
       windowEnd = DateTime.now().toUtc();
     }
-    final previous = more ? List<Map<String, Object?>>.of(rows) : <Map<String, Object?>>[];
+    final previous = more
+        ? List<Map<String, Object?>>.of(rows)
+        : <Map<String, Object?>>[];
     final next = more ? cursor : null;
     setState(() {
       busy = true;
@@ -70,23 +72,31 @@ class _MonitoringPageState extends State<MonitoringPage>
       rows = [];
       cursor = null;
     });
-    final start = windowEnd.subtract(Duration(days: switch (interval) {
-      'hour' => 1,
-      'day' => 30,
-      _ => 365,
-    }));
+    final start = windowEnd.subtract(
+      Duration(
+        days: switch (interval) {
+          'hour' => 1,
+          'day' => 30,
+          _ => 365,
+        },
+      ),
+    );
     try {
       final path = 'monitoring-points/${widget.pointId}';
       final values = await Future.wait([
         widget.api.request('GET', '$path/live'),
-        widget.api.request('GET', '$path/usage', query: {
-          'interval': interval,
-          'start': start.toIso8601String(),
-          // Include the current bin; the service returns only partial observations.
-          'end': windowEnd.add(const Duration(seconds: 1)).toIso8601String(),
-          'limit': '50',
-          'cursor': ?next,
-        }),
+        widget.api.request(
+          'GET',
+          '$path/usage',
+          query: {
+            'interval': interval,
+            'start': start.toIso8601String(),
+            // Include the current bin; the service returns only partial observations.
+            'end': windowEnd.add(const Duration(seconds: 1)).toIso8601String(),
+            'limit': '50',
+            'cursor': ?next,
+          },
+        ),
       ]);
       if (!mounted) {
         return;
@@ -95,7 +105,10 @@ class _MonitoringPageState extends State<MonitoringPage>
       setState(() {
         live = values[0];
         usage = values[1];
-        rows = [...previous, ...items.map((row) => Map<String, Object?>.from(row as Map))];
+        rows = [
+          ...previous,
+          ...items.map((row) => Map<String, Object?>.from(row as Map)),
+        ];
         cursor = values[1]['next_cursor'] as String?;
         busy = false;
       });
@@ -108,7 +121,9 @@ class _MonitoringPageState extends State<MonitoringPage>
       }
       setState(() {
         busy = false;
-        error = failure is ApiFailure ? failure.message : 'Monitoring data unavailable.';
+        error = failure is ApiFailure
+            ? failure.message
+            : 'Monitoring data unavailable.';
         // Both live and history were cleared before the request; denial keeps them cleared.
       });
     }
@@ -123,89 +138,158 @@ class _MonitoringPageState extends State<MonitoringPage>
     return '${local.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} MYT';
   }
 
-  Widget metric(String label, Object? value, String unit, double width) => SizedBox(
-    width: width,
-    child: Card(child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label),
-        Text('${value ?? 'Unknown'} $unit', style: Theme.of(context).textTheme.titleLarge),
-      ]),
-    )),
-  );
+  Widget metric(String label, Object? value, String unit, double width) =>
+      SizedBox(
+        width: width,
+        child: Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label),
+                Text(
+                  '${value ?? 'Unknown'} $unit',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Electricity monitoring'), actions: [
-      IconButton(
-        onPressed: busy ? null : () => unawaited(load()),
-        icon: const Icon(Icons.refresh), tooltip: 'Refresh monitoring',
-      ),
-    ]),
-    body: busy ? const LoadingView() : error != null
-      ? ErrorView(message: error!, onRetry: () => unawaited(load()))
-      : live == null ? const LoadingView() : content(context),
+    appBar: AppBar(
+      title: const Text('Electricity monitoring'),
+      actions: [
+        IconButton(
+          onPressed: busy ? null : () => unawaited(load()),
+          icon: const Icon(Icons.refresh),
+          tooltip: 'Refresh monitoring',
+        ),
+      ],
+    ),
+    body: busy
+        ? const LoadingView()
+        : error != null
+        ? ErrorView(message: error!, onRetry: () => unawaited(load()))
+        : live == null
+        ? const LoadingView()
+        : content(context),
   );
 
   Widget content(BuildContext context) {
     final latest = live!['latest'];
-    final reading = latest is Map ? Map<String, Object?>.from(latest) : <String, Object?>{};
-    return ListView(padding: const EdgeInsets.all(16), children: [
-      Text(live!['name']?.toString() ?? 'Monitoring point', style: Theme.of(context).textTheme.headlineSmall),
-      const Text('SIMULATION · Test data, not verified physical measurements'),
-      Text('Reporting: ${live!['freshness']} · Quality: ${live!['quality']}'),
-      Text('Device: ${live!['device_label'] ?? 'No assigned device'}'),
-      Text('Last observation: ${time(reading['measured_at'])}'),
-      Text('Server received: ${time(reading['received_at'])}'),
-      Text('Live projection: ${live!['projection_status']}'),
-      if (live!['quality'] == 'QUARANTINED')
-        const Text('Counter continuity is unknown. This epoch requires reconciliation; last accepted values are shown.'),
-      const SizedBox(height: 12),
-      if (reading.isEmpty)
-        const Text('No accepted readings for the current assignment. Values and connection are unknown.'),
-      LayoutBuilder(builder: (context, constraints) {
-        final width = (constraints.maxWidth - 16) / (constraints.maxWidth >= 800 ? 4 : 2) - 4;
-        return Wrap(spacing: 8, runSpacing: 8, children: [
-          metric('Voltage', reading['voltage_v'], 'V', width),
-          metric('Current', reading['current_a'], 'A', width),
-          metric('Active power', reading['power_w'], 'W', width),
-          metric('Raw cumulative energy', reading['cumulative_kwh'], 'kWh', width),
-        ]);
-      }),
-      const Text('Cumulative counter includes its installation baseline. Zero watts and stale reporting do not establish supply state. Supply: UNKNOWN.'),
-      const SizedBox(height: 24),
-      Text('Observed usage history', style: Theme.of(context).textTheme.titleLarge),
-      const Text('Asia/Kuala_Lumpur · Partial observed kWh only. Missing periods are unknown, not zero. Coverage is unverified; points cannot safely be added into a property total.'),
-      if (usage?['has_quarantined_epochs'] == true)
-        const Text('This point has quarantined counter evidence. Some usage remains unknown.'),
-      const SizedBox(height: 12),
-      SegmentedButton<String>(
-        segments: const [
-          ButtonSegment(value: 'hour', label: Text('Hourly')),
-          ButtonSegment(value: 'day', label: Text('Daily')),
-          ButtonSegment(value: 'month', label: Text('Monthly')),
-        ],
-        selected: {interval},
-        onSelectionChanged: (selection) {
-          setState(() => interval = selection.single);
-          unawaited(load());
-        },
-      ),
-      const SizedBox(height: 12),
-      if (rows.isEmpty) const Text('No observed usage in these intervals. Coverage: UNKNOWN.'),
-      ...rows.map((row) => Card(child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('${row['local_label']} · ${row['observed_kwh']} kWh'),
-          Text('PARTIAL · revision ${row['revision']}'),
-          if (row['has_unallocated'] == true)
-            const Text('Boundary-spanning energy is unallocated; this period total is unknown.'),
-          if (row['has_gaps'] == true) const Text('Reporting gaps present.'),
-        ]),
-      ))),
-      if (cursor != null) OutlinedButton(
-        onPressed: () => unawaited(load(more: true)), child: const Text('More intervals'),
-      ),
-    ]);
+    final reading = latest is Map
+        ? Map<String, Object?>.from(latest)
+        : <String, Object?>{};
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Text(
+          live!['name']?.toString() ?? 'Monitoring point',
+          style: Theme.of(context).textTheme.headlineSmall,
+        ),
+        const Text(
+          'SIMULATION · Test data, not verified physical measurements',
+        ),
+        Text('Reporting: ${live!['freshness']} · Quality: ${live!['quality']}'),
+        Text('Device: ${live!['device_label'] ?? 'No assigned device'}'),
+        Text('Last observation: ${time(reading['measured_at'])}'),
+        Text('Server received: ${time(reading['received_at'])}'),
+        Text('Live projection: ${live!['projection_status']}'),
+        if (live!['quality'] == 'QUARANTINED')
+          const Text(
+            'Counter continuity is unknown. This epoch requires reconciliation; last accepted values are shown.',
+          ),
+        const SizedBox(height: 12),
+        if (reading.isEmpty)
+          const Text(
+            'No accepted readings for the current assignment. Values and connection are unknown.',
+          ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final width =
+                (constraints.maxWidth - 16) /
+                    (constraints.maxWidth >= 800 ? 4 : 2) -
+                4;
+            return Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                metric('Voltage', reading['voltage_v'], 'V', width),
+                metric('Current', reading['current_a'], 'A', width),
+                metric('Active power', reading['power_w'], 'W', width),
+                metric(
+                  'Raw cumulative energy',
+                  reading['cumulative_kwh'],
+                  'kWh',
+                  width,
+                ),
+              ],
+            );
+          },
+        ),
+        const Text(
+          'Cumulative counter includes its installation baseline. Zero watts and stale reporting do not establish supply state. Supply: UNKNOWN.',
+        ),
+        const SizedBox(height: 24),
+        Text(
+          'Observed usage history',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const Text(
+          'Asia/Kuala_Lumpur · Partial observed kWh only. Missing periods are unknown, not zero. Coverage is unverified; points cannot safely be added into a property total.',
+        ),
+        if (usage?['has_quarantined_epochs'] == true)
+          const Text(
+            'This point has quarantined counter evidence. Some usage remains unknown.',
+          ),
+        const SizedBox(height: 12),
+        SegmentedButton<String>(
+          segments: const [
+            ButtonSegment(value: 'hour', label: Text('Hourly')),
+            ButtonSegment(value: 'day', label: Text('Daily')),
+            ButtonSegment(value: 'month', label: Text('Monthly')),
+          ],
+          selected: {interval},
+          onSelectionChanged: (selection) {
+            setState(() => interval = selection.single);
+            unawaited(load());
+          },
+        ),
+        const SizedBox(height: 12),
+        if (rows.isEmpty)
+          const Text(
+            'No observed usage in these intervals. Coverage: UNKNOWN.',
+          ),
+        ...rows.map(
+          (row) => Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${row['local_label']} · ${row['observed_kwh']} kWh'),
+                  Text('PARTIAL · revision ${row['revision']}'),
+                  if (row['has_unallocated'] == true)
+                    const Text(
+                      'Boundary-spanning energy is unallocated; this period total is unknown.',
+                    ),
+                  if (row['has_gaps'] == true)
+                    const Text('Reporting gaps present.'),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (cursor != null)
+          OutlinedButton(
+            onPressed: () => unawaited(load(more: true)),
+            child: const Text('More intervals'),
+          ),
+      ],
+    );
   }
 }

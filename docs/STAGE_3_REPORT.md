@@ -73,7 +73,7 @@ Local execution so far:
 | Frozen Python install | PASS, Python 3.12.14 and existing uv lock |
 | Python Ruff formatting/lint | PASS |
 | Strict mypy backend + simulator | PASS, 27 source files |
-| Python unit/API | PASS, 70 tests; 8 emulator tests deselected, not counted as passed |
+| Python unit/API | PASS, 71 tests; 8 emulator tests deselected, not counted as passed |
 | Local full Firebase emulator attempt | BLOCKED downloading Firestore 1.22.0 from storage.googleapis.com |
 | Local Flutter analysis/tests/Web/Android | UNAVAILABLE, no local Flutter/Dart SDK |
 | Real emulator + Flutter validation-only CI | PENDING; actual run evidence will be recorded before completion |
@@ -83,6 +83,20 @@ that integration tests passed. No skipped check is counted as a pass. Genuine
 runner validation is required before reporting Stage 3 complete. Historical
 Stage 1/2 tests remain in the suite. Repository links/secrets/diff and final
 inspection results will be recorded with the final source identity.
+
+First runner attempt [40208646569](https://github.com/Thngyh/EaZy/actions/runs/40208646569),
+source `2acf83f5ec029fb91edfb06e9c469910dff1a28f`: Python 70 passed;
+real emulators 7 passed/1 failed on a concurrent projection acknowledgement retry
+exhaustion after acceptance. Acceptance is now preserved as PENDING if the
+post-commit acknowledgement fails, and already-synced intents avoid redundant
+writes. A targeted synthetic acknowledgement-failure regression was added.
+Flutter analyze and Web build passed; widgets 17 passed/1 failed because the
+loading test advanced 30 s past the API 10 s timeout. The loading test now observes
+before that timeout; denial assertions remain unchanged. Committed formatting
+failed and genuine canonical output was adopted from artifact 12604597390,
+SHA-256 `9c91fc166e00b71880d5d09f53f6e35f70d2d3b0ba20a81972ba771ec4a30260`.
+Native Android files and pubspec.lock were verified unchanged. Android build was
+SKIPPED due to the failing widgets, not counted as passed. The retry run is pending.
 
 ## Security evidence and limits
 
@@ -118,7 +132,7 @@ Stage 3 and leave the PR Draft and unmerged.
 The manifest below includes this report and all implementation/config/test/docs
 changes. Historical reports and Firebase client deny rules are unchanged.
 
-37 files (A added, M modified), no deletions.
+38 files (A added, M modified), no deletions.
 
 ```text
 M	.github/workflows/validate.yml
@@ -139,6 +153,7 @@ A	backend/src/eazy/telemetry/rtdb.py
 A	backend/src/eazy/telemetry/service.py
 A	backend/src/eazy/telemetry/validation.py
 A	backend/tests/telemetry_support.py
+M	backend/tests/test_management_emulators.py
 A	backend/tests/test_telemetry.py
 A	backend/tests/test_telemetry_emulators.py
 M	docs/API_CONTRACT.md

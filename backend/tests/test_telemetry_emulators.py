@@ -30,7 +30,7 @@ def test_real_acceptance_concurrency_restart_and_projection_recovery(live):  # n
         repository,
         FailOnceProjection(projection),
         uid=actors["owner"][0],
-        at=datetime.now(UTC) - timedelta(minutes=1),
+        at=datetime.now(UTC).replace(second=0, microsecond=0) - timedelta(minutes=1),
     )
     row = rig.row()
     # First write commits to Firestore, then synthetic network failure leaves PENDING.
@@ -52,6 +52,7 @@ def test_real_acceptance_concurrency_restart_and_projection_recovery(live):  # n
             "DUPLICATE",
             "DUPLICATE",
         ]
+        restarted.recover()  # Also drain a concurrently lost acknowledgement.
         accepted = repository.run(
             lambda tx: tx.find(
                 "acceptedReadings", {"monitoring_point_id": rig.point["id"]}, limit=10

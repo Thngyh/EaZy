@@ -311,8 +311,41 @@ def test_usage_bounded_pagination_and_invalid_range_inputs(rig):
     for start, until, cursor in (
         (rig.initial, rig.initial, None),
         (rig.initial.replace(tzinfo=None), end, None),
+        (datetime.max.replace(tzinfo=UTC), end, None),
         (rig.initial, end, rig.initial - timedelta(hours=1)),
         (rig.initial, end, rig.initial + timedelta(seconds=1)),
     ):
         with pytest.raises(AppError):
             rig.telemetry.usage(rig.owner, rig.point["id"], "hour", start, until, 2, cursor)
+
+
+def test_projection_acknowledgement_failure_keeps_durable_acceptance_pending():
+    class FaultRepository(MemoryRepository):
+        fail_next = False
+
+        def run(self, operation):
+            if self.fail_next:
+                self.fail_next = False
+                raise AppError(
+                    "DATABASE_UNAVAILABLE", "Synthetic acknowledgement failure", 503, True
+                )
+            return super().run(operation)
+
+    repository = FaultRepository()
+
+    class AckFailureProjection(MemoryProjection):
+        first = True
+
+        def advance(self, reading):
+            super().advance(reading)
+            if self.first:
+                self.first = False
+                repository.fail_next = True
+
+    rig = Rig(repository, AckFailureProjection())
+    result = rig.accept(rig.row())
+    assert result["quality"] == "ACCEPTED" and result["projection_status"] == "PENDING"
+    assert rig.records("telemetryProjections")[0]["status"] == "PENDING"
+    assert rig.telemetry.recover()["items"][0]["status"] == "SYNCED"
+    assert len(rig.records("energyCheckpoints")) == 1
+    assert all(row["revision"] == 1 for row in rig.records("usageAggregates"))

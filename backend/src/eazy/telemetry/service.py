@@ -188,25 +188,41 @@ class TelemetryService:
                 return None
             point = tx.get("monitoringPoints", state["monitoring_point_id"])
             if not point or point["active_binding_id"] != binding_id:
-                tx.put("telemetryProjections", binding_id, {**state, "status": "OBSOLETE"})
-                return None
+                obsolete = {**state, "status": "OBSOLETE"}
+                tx.put("telemetryProjections", binding_id, obsolete)
+                return obsolete
             return state
 
-        state = self.repository.run(intent)
+        try:
+            state = self.repository.run(intent)
+        except AppError as error:
+            if error.status == 503:
+                return "PENDING"
+            raise
         if not state:
             return "SYNCED"
+        if state["status"] == "OBSOLETE":
+            return "OBSOLETE"
         try:
             self.projection.advance(state["reading"])  # External side effect AFTER commit.
         except Exception:
             return "PENDING"  # Durable intent survives failure/restart.
 
-        def acknowledge(tx: UnitOfWork) -> None:
+        def acknowledge(tx: UnitOfWork) -> bool:
             current = tx.get("telemetryProjections", binding_id)
-            if current and current["reading"]["id"] == state["reading"]["id"]:
+            if not current or current["reading"]["id"] != state["reading"]["id"]:
+                return False  # A newer durable intent must remain pending.
+            if current["status"] == "PENDING":
                 tx.put("telemetryProjections", binding_id, {**current, "status": "SYNCED"})
+            return current["status"] in {"PENDING", "SYNCED"}
 
-        self.repository.run(acknowledge)
-        return "SYNCED"
+        try:
+            return "SYNCED" if self.repository.run(acknowledge) else "PENDING"
+        except AppError as error:
+            if error.status == 503:
+                # Acceptance already committed. A lost acknowledgement is safe to retry.
+                return "PENDING"
+            raise
 
     def recover(self, limit: int = 50, after: str | None = None) -> Record:
         if not 1 <= limit <= 50:
@@ -281,12 +297,17 @@ class TelemetryService:
         cursor: datetime | None,
     ) -> Record:
         now = self.clock().astimezone(UTC)
+        if any(
+            value and (value.tzinfo is None or not 1970 <= value.year <= 9998)
+            for value in (start, end, cursor)
+        ):
+            raise AppError(
+                "INVALID_RANGE", "Use timezone-aware timestamps in supported calendar years.", 422
+            )
         first = bounds(
             start or now - timedelta(days={"hour": 1, "day": 30, "month": 365}[interval]), interval
         )[0]
         until = end or bounds(now, interval)[1]
-        if any(value and value.tzinfo is None for value in (start, end, cursor)):
-            raise AppError("INVALID_RANGE", "Use timezone-aware timestamps.", 422)
         if not 1 <= limit <= 50 or until <= first or until - first > timedelta(days=3660):
             raise AppError("INVALID_RANGE", "Use a positive range of at most ten years.", 422)
         current = cursor or first

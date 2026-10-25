@@ -1253,9 +1253,12 @@ class _ResourceDetailState extends State<ResourceDetail> {
             if (widget.kind == 'monitoring-points') ...[
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).push<void>(
-                  MaterialPageRoute(builder: (_) => MonitoringPage(
-                    api: widget.api, pointId: widget.resourceId,
-                  )),
+                  MaterialPageRoute(
+                    builder: (_) => MonitoringPage(
+                      api: widget.api,
+                      pointId: widget.resourceId,
+                    ),
+                  ),
                 ),
                 icon: const Icon(Icons.monitor_heart_outlined),
                 label: const Text('Live monitoring / usage'),
