@@ -205,3 +205,15 @@ Meet the [test plan](TEST_PLAN.md), verify official tariffs, security rules,
 operational identities and physical control hardware before deployment. No claim
 of production correctness, real payment integration or certified installation is
 made at Stage 0. Track unresolved details in [open issues](OPEN_ISSUES.md).
+
+## Stage 2 clarification (implementation proposal for review)
+
+The approved baseline and 24 decision groups remain unchanged. The authorized
+management slice represents a tenancy as one active Tenant/property relationship
+with multiple explicitly approved unit/point IDs; multiple tenants may share units.
+A unit is a business entity and does not imply meter coverage or point permissions.
+`prepaid_enabled` records approved configuration only; no financial accounts are
+created yet. Local operator-provisioned logical devices have no control capability
+and establish no real installation/authentication claim. Production signup, device
+credentials and scope amendment UX remain open, as recorded in
+[open issues](OPEN_ISSUES.md). See [Stage 2 report](STAGE_2_REPORT.md).

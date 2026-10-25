@@ -1,4 +1,4 @@
-name: Stage 1 validation
+name: EaZy validation
 
 on:
   pull_request:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: eazy-stage1-${{ github.event.pull_request.number }}
+  group: eazy-validation-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -57,6 +57,12 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Real Auth, Firestore and RTDB security tests
         run: npm run test:emulators
+      - name: Release unused runner disk space
+        if: ${{ !cancelled() }}
+        run: |
+          # Stage 1 measured only 70 MB free during Android build. These SDKs are unused.
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h /
       - name: Install genuine Flutter SDK
         id: flutter
         if: ${{ !cancelled() }}
@@ -96,7 +102,7 @@ jobs:
         if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: stage1-generated-${{ github.run_id }}-${{ github.run_attempt }}
+          name: stage2-generated-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 1
           include-hidden-files: true
           if-no-files-found: error

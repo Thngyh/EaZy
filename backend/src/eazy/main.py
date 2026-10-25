@@ -23,6 +23,9 @@ from eazy.config import Settings, load_settings
 from eazy.domain import AppError, IdentityRepository, Principal, ScopeRepository, TokenVerifier
 from eazy.firebase_identity import FirebaseIdentityAdapter
 from eazy.logging import configure_logging
+from eazy.management.api import router as management_router
+from eazy.management.firestore import FirestoreManagementRepository, FirestoreScopeRepository
+from eazy.management.ports import ManagementRepository
 from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
 
@@ -33,6 +36,7 @@ def create_app(
     verifier: TokenVerifier | None = None,
     identities: IdentityRepository | None = None,
     scopes: ScopeRepository | None = None,
+    management_repository: ManagementRepository | None = None,
 ) -> FastAPI:
     config = settings or load_settings()
     logger = configure_logging()
@@ -47,24 +51,35 @@ def create_app(
             app.state.authentication = AuthenticationService(adapter, adapter)
         else:
             app.state.authentication = AuthenticationService(verifier, identities)
-        app.state.authorization = AuthorizationService(scopes or DenyAllScopeRepository())
+        database = None
+        if management_repository is None:
+            database = FirestoreManagementRepository(config)
+        app.state.management_repository = management_repository or database
+        default_scopes: ScopeRepository = (
+            FirestoreScopeRepository(database) if database else DenyAllScopeRepository()
+        )
+        app.state.authorization = AuthorizationService(scopes or default_scopes)
         try:
             yield
         finally:
             if adapter is not None:
                 adapter.close()
+            if database is not None:
+                database.close()
 
     app = FastAPI(
-        title="EaZy Foundation",
-        version="0.1.0",
+        title="EaZy Local API",
+        version="0.2.0",
         lifespan=lifespan,
-        responses={status: {"model": ErrorResponse} for status in (401, 403, 404, 422, 500, 503)},
+        responses={
+            status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 429, 500, 503)
+        },
     )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=config.origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST"],
+        allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["X-Request-ID"],
     )
@@ -139,4 +154,5 @@ def create_app(
         # Platform is diagnostic context only, never role selection or authorization.
         return IdentityResponse(uid=principal.uid, role=principal.role)
 
+    app.include_router(management_router, prefix=config.api_prefix)
     return app

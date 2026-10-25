@@ -4,8 +4,10 @@ import '../auth/identity_gateway.dart';
 import 'environment.dart';
 
 class ApiFailure implements Exception {
-  const ApiFailure(this.message);
+  const ApiFailure(this.message, {this.status = 0, this.code});
   final String message;
+  final int status;
+  final String? code;
 }
 
 class IdentityProfile {
@@ -22,31 +24,43 @@ class ApiClient {
   final IdentityGateway identity;
   final http.Client _client;
 
-  Future<Map<String, Object?>> _get(
-    String path, {
-    bool authenticated = false,
+  Future<Map<String, Object?>> request(
+    String method, String path, {
+    Map<String, Object?>? body,
+    Map<String, String>? query,
+    bool authenticated = true,
   }) async {
-    final request = http.Request(
-      'GET',
-      Uri.parse('${environment.apiBase}/$path'),
-    )..followRedirects = false;
+    final uri = Uri.parse('${environment.apiBase}/$path').replace(queryParameters: query);
+    final request = http.Request(method, uri)..followRedirects = false;
     if (authenticated) {
       final token = await identity.idToken();
       if (token == null) {
-        throw const ApiFailure('Sign in to a local test account.');
+        throw const ApiFailure('Sign in to a local test account.', status: 401);
       }
       request.headers['Authorization'] = 'Bearer $token';
+    }
+    if (body != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(body);
     }
     try {
       final response = await http.Response.fromStream(
         await _client.send(request).timeout(const Duration(seconds: 10)),
       ).timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) {
-        throw const ApiFailure(
-          'Request rejected or local service unavailable.',
-        );
-      }
       final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        final detail = decoded is Map ? decoded['error'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        final message = switch (response.statusCode) {
+          401 => 'Sign in again. Identity could not be verified.',
+          403 || 404 => 'Access denied or resource no longer available.',
+          409 => 'This record changed. Refresh before trying again.',
+          422 => 'Check the fields, invitation or related resources.',
+          429 => 'Too many join attempts. Try again later.',
+          _ => 'Local service unavailable. Check development services.',
+        };
+        throw ApiFailure(message, status: response.statusCode, code: code is String ? code : null);
+      }
       if (decoded is! Map<String, dynamic>) {
         throw const ApiFailure('Unexpected local service response.');
       }
@@ -54,14 +68,39 @@ class ApiClient {
     } on ApiFailure {
       rethrow;
     } on Exception {
-      throw const ApiFailure(
-        'Cannot reach the local API. Check development services.',
-      );
+      throw const ApiFailure('Cannot reach the local API. Check development services.');
     }
   }
 
+  Future<RecordPage> page(String path, {String? cursor}) async {
+    final value = await request('GET', path, query: {
+      'limit': '50', if (cursor != null) 'cursor': cursor,
+    });
+    final items = value['items'];
+    final next = value['next_cursor'];
+    if (items is! List || (next != null && next is! String)) {
+      throw const ApiFailure('Unexpected page response.');
+    }
+    return RecordPage(items.map((item) => Map<String, Object?>.from(item as Map)).toList(), next as String?);
+  }
+
+  Future<List<Map<String, Object?>>> records(String path) async {
+    final result = <Map<String, Object?>>[];
+    final visited = <String>{};
+    String? cursor;
+    do {
+      final value = await page(path, cursor: cursor);
+      result.addAll(value.items);
+      cursor = value.nextCursor;
+      if (cursor != null && (!visited.add(cursor) || visited.length > 100)) {
+        throw const ApiFailure('Too many records. Narrow the workspace before continuing.');
+      }
+    } while (cursor != null);
+    return result;
+  }
+
   Future<String> health() async {
-    final value = await _get('health');
+    final value = await request('GET', 'health', authenticated: false);
     if (value['status'] != 'ok' ||
         value['firebase_mode'] != 'emulators' ||
         value['project_id'] != environment.projectId) {
@@ -71,7 +110,7 @@ class ApiClient {
   }
 
   Future<IdentityProfile> me() async {
-    final value = await _get('me', authenticated: true);
+    final value = await request('GET', 'me');
     final uid = value['uid'];
     final role = value['role'];
     if (uid is! String ||
@@ -83,4 +122,10 @@ class ApiClient {
   }
 
   void close() => _client.close();
+}
+
+class RecordPage {
+  const RecordPage(this.items, this.nextCursor);
+  final List<Map<String, Object?>> items;
+  final String? nextCursor;
 }

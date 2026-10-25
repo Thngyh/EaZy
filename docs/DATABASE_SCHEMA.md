@@ -126,3 +126,60 @@ client rules; positive grants and business persistence remain unimplemented.
 Emulator authorization/concurrency tests, production deny-rule review, retention
 dry run, backup/restore replay tests and expected-load sizing are required before
 cloud release. See [test plan](TEST_PLAN.md) and [open issues](OPEN_ISSUES.md).
+
+## Stage 2 implemented local schema
+
+**IMPLEMENTATION PROPOSALS, implemented for review:** the following supersedes
+Stage 0 candidate names for Stage 2 only. Domain JSON fields use `snake_case`,
+including approved `prepaidEnabled` as `prepaid_enabled`. Later financial/telemetry
+entities above remain unimplemented. Firestore is the source of truth. SDK
+transactions use explicit anonymous emulator credentials, loopback validation and
+no cloud fallback. Direct client rules remain deny-all.
+
+All business entities have stable 32-character random hex `id`, `owner_uid`,
+`version` (starts 1), `created_at`, `updated_at` (server UTC ISO-8601 strings).
+Invitation IDs are 64-character SHA-256 hashes. Timestamps are application-clock
+values allocated before retry, never client inputs; production time source and
+index deployment need later validation. No financial ordering relies on these
+Stage 2 timestamps.
+
+| Collection | Actual additional fields / invariant |
+| --- | --- |
+| `users/{sha256(uid)}` | uid, current role reference, source, created/updated timestamps; written on first mutation or role change; Firebase Auth remains authority |
+| `properties/{id}` | name, address, description, immutable timezone Asia/Kuala_Lumpur; immutable Owner |
+| `units/{id}` | property_id, name, description; parent immutable, same Owner |
+| `monitoringPoints/{id}` | property_id, optional unit_id, free name, description, prepaid_enabled, coverage_status UNVERIFIED, nullable active_binding_id; no wallet/balance/circuit classification |
+| `joinCodes/{hash}` | property_id, status ACTIVE/REVOKED, expires_at; raw code returned once and never stored |
+| `joinRequests/{id}` | property_id, tenant_uid, invitation_id hash, PENDING/APPROVED/REJECTED, nullable tenancy_id; immutable ancestry |
+| `tenancies/{id}` | property_id, tenant_uid, unit_ids[], monitoring_point_ids[], ACTIVE/ENDED, auth_version, join_request_id, ended_at, optional ended_reason |
+| `tenancyAccess/{sha256(property:uid)}` | property_id, tenant_uid, nullable active_tenancy_id and pending_request_id; transaction guard, not a cached permission grant |
+| `joinAttempts/{sha256(uid)}` | count and window_at; transactional per-account five attempts per ten minutes, including invalid codes |
+| `devices/{id}` | name, LOCAL_TEST_ONLY provisioning_status, control_capable=false, nullable active_binding_id; immutable Owner, local operator fixture only |
+| `deviceBindings/{id}` | property_id, monitoring_point_id, device_id, ACTIVE/ENDED, valid_from/to, energy_epoch=binding ID; no kWh reset/baseline invented |
+| `auditEvents/{operationId}` | actor_uid/role, action, target_id, property_id where applicable, request_id, created_at; server-written in the same mutation transaction |
+
+`users`, guards, attempts and audit have their own field sets rather than the
+common business-entity response schema. Account references are not login records.
+Audit endpoints are not exposed. Backend transaction writes use replacement of
+server-composed documents only; API input forbids unknown/server-controlled fields.
+
+One active tenancy per Tenant/property contains up to 50 explicit units and 50
+explicit points; multiple tenants may share any unit. This is an implementation
+choice, not a new product restriction on the number of tenants. Multiple units
+are represented inside that one tenancy. Scope changes currently require ending
+and re-approving a new request. Point access does not derive from unit association.
+
+Atomic boundaries: approval writes request+tenancy+guard+audit; termination writes
+ended tenancy+cleared guard+audit; replacement closes old binding, clears old
+device, writes new binding/device and point pointers+audit together. Every
+protected read/mutation rechecks property/current tenancy inside the transaction.
+Read buffering permits all Firestore reads before queued writes. Transaction
+retries have no external side effects; exhaustion gives sanitized retryable 503.
+
+[Indexes](../firebase/firestore.indexes.json) cover active Tenant/property listing
+and per-unit tenancy lookup; the Firestore emulator does not prove production
+index requirements/performance. Owner lists use scoped equality plus document-ID
+order. Query pagination returns at most 50 and a last-document cursor. Financial,
+control and billing evidence retention requirements stay unchanged; no Stage 2
+record deletion/TTL is introduced. Detailed telemetry's 90-day retention does not
+apply to tenancy/assignment/audit history.

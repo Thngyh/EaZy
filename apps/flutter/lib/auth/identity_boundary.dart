@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../design/states.dart';
+import '../management/management.dart';
 import 'identity_gateway.dart';
 
 class IdentityBoundary extends StatelessWidget {
@@ -87,7 +88,7 @@ class _LocalSignInState extends State<_LocalSignIn> {
         Text('Emulator sign-in', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         const Text(
-          'Development accounts only. Property, wallet and control features are not yet implemented.',
+          'Development accounts only. Property management uses the local API. Wallet and control features are not yet implemented.',
         ),
         const SizedBox(height: 16),
         TextField(
@@ -166,11 +167,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
             if (!snapshot.hasData) {
               return const LoadingView();
             }
-            return EmptyView(
-              title: '${snapshot.data!.role} foundation',
-              message:
-                  'Identity verified. Resource access is denied by default. Business features are not yet implemented.',
-            );
+            return ManagementHome(api: widget.api, profile: snapshot.data!);
           },
         ),
       ),
