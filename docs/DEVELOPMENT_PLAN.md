@@ -59,7 +59,7 @@ denied; shared theme/shell renders; no committed secrets; no cloud deployment.
 Financial and hardware behavior remains unimplemented until its specification
 blockers are resolved and its stage is approved.
 
-### Stage 2 — Property, tenancy and monitoring management (authorized)
+### Stage 2 — Property, tenancy and monitoring management (implemented for review)
 
 Baseline: merged Stage 1 PR #1 at `2a24c787071e4e01cc7033a82177d5ac61b35651`.
 The user explicitly authorizes `feat/stage-2-property-tenancy` and a Draft PR,

@@ -108,11 +108,11 @@ screen. See [API contract](API_CONTRACT.md) for consistent envelopes.
 
 ## UNVERIFIED TECHNICAL ASSUMPTIONS
 
-Identity provisioning, role immutability process, detailed scope granularity,
-RTDB/Web stream revocation, account deletion and verifier trust policy require
-review. Stage 1 adds emulator-only Firebase identity verification, current-role
-lookup and deny-all client rules/resource repository. No tenancy grants, streams
-or financial-verifier workflow are implemented. See [report](STAGE_1_REPORT.md).
+Production identity provisioning, role immutability process, RTDB/Web stream
+revocation, account deletion and financial-verifier trust policy require review.
+Stage 2 implements local explicit tenancy grants and current transactional lookup
+as described below. Direct client rules remain deny-all; live streams and the
+financial-verifier workflow are unimplemented. See [report](STAGE_2_REPORT.md).
 
 ## FUTURE DEPLOYMENT VALIDATION
 

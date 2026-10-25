@@ -1,14 +1,13 @@
 # Open issues and validation register
 
-Stage 1 update: local tooling versions, module layout and emulator ports are
-implemented and recorded in [local development](LOCAL_DEVELOPMENT.md). OI-20 is
-partially addressed; review follow-up obtains a genuine Flutter package lock and
-native Android sources from an authorized GitHub runner. Arial validation and
-Windows desktop execution remain unverified; exact SDK/database runtime outcomes
-are in the Stage 1 report. OI-19 has real emulator identity and
-current-role verification, but no tenancy/stream/provisioning policy is resolved.
-All financial, control, tariff and AI issues remain open. Stage 1 authorization
-does not authorize these later implementations.
+Stage 2 implements current Firestore tenancy authorization, explicit unit/point
+scope, minimal own-request evidence and local logical-device provisioning. These
+address the local portions of OI-16/19/22; production account provisioning,
+retention, settlement, device credentials and future RTDB stream revocation remain
+open. OI-20 has genuine SDK/native/lock evidence and responsive widgets; Arial,
+Windows desktop and physical Android execution remain unverified. See
+[actual results](STAGE_2_REPORT.md). Financial, control, tariff and AI issues remain
+open; approval of Stage 2 does not authorize their implementation.
 
 ## APPROVED REQUIREMENTS
 

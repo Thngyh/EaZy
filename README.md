@@ -47,8 +47,8 @@ controlled-load validation before real installation.
 | [Decision register](docs/DECISION_LOG.md) | 24 locally indexed decision groups and FYP1 reconciliation |
 | [System architecture](docs/SYSTEM_ARCHITECTURE.md) | Modules, dependencies and transaction ownership |
 | [Design system](docs/DESIGN_SYSTEM.md) | Verified theme and proposed reusable components |
-| [Database schema](docs/DATABASE_SCHEMA.md) | Proposed logical records, constraints and retention |
-| [API contract](docs/API_CONTRACT.md) | Proposed versioned endpoints, validation and errors |
+| [Database schema](docs/DATABASE_SCHEMA.md) | Implemented Stage 2 records and future schema/retention proposals |
+| [API contract](docs/API_CONTRACT.md) | Actual management endpoints and future proposals |
 | [Billing](docs/BILLING_SPECIFICATION.md) | Assessment, tariffs, Decimal arithmetic and arrears |
 | [Wallets and transfers](docs/WALLET_AND_AUTO_TRANSFER_SPECIFICATION.md) | Ledger, refills, thresholds and concurrency |
 | [Power control](docs/POWER_CONTROL_SPECIFICATION.md) | Locks, commands and physical confirmation |

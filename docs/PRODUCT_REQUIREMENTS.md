@@ -1,8 +1,9 @@
 # Product requirements
 
-Stage 1 foundation is explicitly approved. The Stage 0 scope statements below
-describe that historical baseline; current implementation/check status is in
-[the Stage 1 report](STAGE_1_REPORT.md). Approved business requirements are unchanged.
+Stage 0/1 are approved and Stage 2 management is explicitly authorized. The
+Stage 0 scope statements below describe that historical baseline; current
+implementation/check status is in [the Stage 2 report](STAGE_2_REPORT.md).
+Approved business requirements D01–D24 are unchanged.
 
 Status: authoritative initial FYP2 baseline, 25 October 2026, Asia/Kuala_Lumpur.
 Read with the [decision register](DECISION_LOG.md). The approved requirements
