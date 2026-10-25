@@ -1,5 +1,11 @@
 # Versioned REST API contract
 
+Stage 1 implementation status: `GET /api/v1/health` (liveness), `GET /api/v1/me`
+and `POST /api/v1/auth/verify` exist. The last route accepts diagnostic platform
+context only and returns the same verified identity; it creates no session,
+role or business access. Errors use the envelope below. All other listed routes
+remain proposals. See [local development](LOCAL_DEVELOPMENT.md).
+
 ## APPROVED REQUIREMENTS
 
 Python FastAPI and Pydantic expose `/api/v1/...`; Services and Repositories enforce

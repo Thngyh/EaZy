@@ -118,7 +118,8 @@ outbox state and checkpoint continuity to prevent replayed deductions.
 Firestore ingestion cost, write contention, record limits, required indexes, TTL
 support and RTDB rules-based immediate revocation have not been tested. Numeric
 precision/scaling and energy-reset behavior require hardware evidence. No
-collections or security rules have been created.
+business collections have been created. Stage 1 adds deny-all Firestore/RTDB
+client rules; positive grants and business persistence remain unimplemented.
 
 ## FUTURE DEPLOYMENT VALIDATION
 

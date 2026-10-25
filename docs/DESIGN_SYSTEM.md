@@ -1,5 +1,10 @@
 # Shared Flutter design system
 
+Stage 1 sources implement the verified palette, Material 3 theme, shared panels/
+states and a minimal responsive development shell. Font availability and rendered
+accessibility remain unverified because Flutter SDK execution is blocked. No
+FYP1 application source/assets or new business UI were imported.
+
 ## APPROVED REQUIREMENTS
 
 Preserve the existing Flutter yellow/white Material 3 design language, Arial,

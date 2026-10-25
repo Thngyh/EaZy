@@ -1,5 +1,11 @@
 # System architecture
 
+Stage 1 status: API transport/models in `backend/src/eazy/api.py` and `main.py`,
+Services in `services.py`, domain values/ports in `domain.py`, Firebase identity
+adapter in `firebase_identity.py` and deny-all scope repository in `repositories.py`.
+Firestore/RTDB have only emulator configuration and deny rules, with no business
+collections/adapters yet. The remaining module architecture below is a proposal.
+
 ## APPROVED REQUIREMENTS
 
 Flutter/Dart provides responsive Owner Web, planned Owner Android and Tenant

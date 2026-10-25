@@ -9,7 +9,7 @@ repository privacy; configure no automatic public deployment.
 
 ## IMPLEMENTATION PROPOSALS
 
-### Stage 0 — Foundation (current scope)
+### Stage 0 — Foundation (completed and approved)
 
 Check authenticated GitHub identity, repository existence/contents and Private
 visibility. Establish independent local repository/remote. Record all requirements,
@@ -20,14 +20,17 @@ authenticated mechanism and verify actual remote state. Record limitations
 honestly; the user created the repository through GitHub when CLI creation was
 blocked. See [verification](STAGE_0_VERIFICATION.md).
 
-### Proposed Stage 1 — Development skeleton and identity boundary
+### Stage 1 — Development skeleton and identity boundary (authorized)
 
-After explicit user approval:
+The user explicitly approved this slice on 25 October 2026, based on
+`253dafd847d948024a9d169af6db7769354cd920`. Actual implementation and tool blockers
+are recorded in [the Stage 1 report](STAGE_1_REPORT.md). The planned sequence is:
 
 1. Create `feat/stage-1-foundation` from verified `main`; keep FYP1 read-only.
 2. Confirm supported Python/Flutter/Firebase tooling versions and lock dependency
    versions. Propose a new layout: `apps/flutter/`, `backend/`, `firebase/`,
-   `tests/`, `docs/`. Do not import old project history/source architecture.
+   `docs/` and tooling scripts. Tests live beside the Python and Flutter projects
+   to use their native tooling. Do not import old history/source architecture.
 3. Add the minimal FastAPI `/api/v1` application skeleton, settings, health endpoint,
    error envelope, Service/Repository interfaces and emulator-only adapters.
    No billing, wallet posting or device switching business behavior in this slice.
@@ -43,7 +46,9 @@ After explicit user approval:
    availability/licensing and proposed routing/state packages before selection.
 7. Add meaningful smoke/negative-auth/environment-isolation checks, formatting/
    static checks and a private-repository CI proposal with no deployment job.
-   Document reproducible emulator commands and evidence.
+   Document reproducible emulator commands and evidence. CI is proposed as
+   lint/type/unit checks plus SDK/emulator checks after runner provisioning;
+   no workflow or deployment job is configured in this slice.
 8. Review the slice and unresolved decisions before Stage 2. Approval of a skeleton
    does not authorize real top-ups, production tariff claims or physical control.
 
