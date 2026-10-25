@@ -1,0 +1,94 @@
+# Approval-gated development plan
+
+## APPROVED REQUIREMENTS
+
+Stage 0 ends after repository creation, documentation, validation and initial
+documentation commit. User approval is required before Stage 1. Use stable `main`
+and isolated future feature branches. Preserve the approved stack, FYP1 and
+repository privacy; configure no automatic public deployment.
+
+## IMPLEMENTATION PROPOSALS
+
+### Stage 0 — Foundation (current scope)
+
+Check authenticated GitHub identity, repository existence/contents and Private
+visibility. Establish independent local repository/remote. Record all requirements,
+module boundaries, financial/control invariants, design provenance, contracts,
+tests and open issues. Validate Markdown links, 24-group coverage, secret
+safeguards and absence of application implementation. Commit/publish through an
+authenticated mechanism and verify actual remote state. Record limitations
+honestly; the user created the repository through GitHub when CLI creation was
+blocked. See [verification](STAGE_0_VERIFICATION.md).
+
+### Proposed Stage 1 — Development skeleton and identity boundary
+
+After explicit user approval:
+
+1. Create `feat/stage-1-foundation` from verified `main`; keep FYP1 read-only.
+2. Confirm supported Python/Flutter/Firebase tooling versions and lock dependency
+   versions. Propose a new layout: `apps/flutter/`, `backend/`, `firebase/`,
+   `tests/`, `docs/`. Do not import old project history/source architecture.
+3. Add the minimal FastAPI `/api/v1` application skeleton, settings, health endpoint,
+   error envelope, Service/Repository interfaces and emulator-only adapters.
+   No billing, wallet posting or device switching business behavior in this slice.
+4. Configure Emulator Suite with a `demo-` project, default-deny security posture,
+   explicit environment checks and no automatic cloud fallback. Define IAM/rules
+   design before adding any direct client data access.
+5. Establish Firebase token verification and single-role/current-scope authorization
+   interfaces with controlled test identities. Resolve role provisioning, verifier
+   separation and immediate live-stream revocation design before enabling them.
+6. Initialize Flutter shared theme/application shell using the verified yellow/
+   white tokens and truthful development labels. Owner Web and Tenant Android
+   are the initial validation targets; Owner Android stays planned. Confirm font
+   availability/licensing and proposed routing/state packages before selection.
+7. Add meaningful smoke/negative-auth/environment-isolation checks, formatting/
+   static checks and a private-repository CI proposal with no deployment job.
+   Document reproducible emulator commands and evidence.
+8. Review the slice and unresolved decisions before Stage 2. Approval of a skeleton
+   does not authorize real top-ups, production tariff claims or physical control.
+
+Exit criteria: reproducible emulator-only startup; same Python logic through
+local adapters; no cross-environment fallback; invalid/unauthorized identities
+denied; shared theme/shell renders; no committed secrets; no cloud deployment.
+Financial and hardware behavior remains unimplemented until its specification
+blockers are resolved and its stage is approved.
+
+### Subsequent proposed dependency sequence
+
+| Stage | Deliverable | Prerequisite / gate |
+| --- | --- | --- |
+| 2 | Property/unit/tenancy, join approval, monitoring point and device identity | Scope model, revocation strategy and negative authorization tests |
+| 3 | Validated telemetry simulator/ingestion, device epochs, usage aggregates | Counter validation and overlap/boundary policies; no physical switching |
+| 4 | Ledger, Personal/Home wallet and protected FYP test verification | Reviewed account mapping, amount limits, verifier policy, conservation/replay tests |
+| 5 | Versioned Custom/TNB pricing, one-minute billing, month close/corrections | Official tariff package plus rounding/effective-date/late-data decisions |
+| 6 | Manual/Auto Transfers, cycles/thresholds and notifications | Arrears semantics, trigger re-arm/order and warning policy resolved; concurrency tests |
+| 7 | Lock/control state machine and device simulator | Transfer-before-cutoff integration, retry/expiry and physical evidence protocol |
+| 8 | Reports and evaluated Python/scikit-learn AI | Quality history, disjoint coverage, validated datasets/models/metrics; no control authority |
+| 9 | Staging integration and appropriate controlled-load hardware validation | Security, backup/replay, tariff evidence and validated physical design |
+| 10 | Production readiness / real-installation review | Separate authorization, operational/safety evidence and environment configuration |
+
+The sequence is a proposal rather than permission to execute all stages. UI
+features accompany their verified backend capabilities; no mock financial or
+physical success should be presented as real. Deployment is separately reviewed
+and never changes repository visibility.
+
+### Review and change management
+
+For each slice, update specifications and decision provenance, implement only
+approved scope, run relevant checks, inspect diffs/secrets and create a reviewable
+change. Avoid speculative abstractions or importing FYP1 behavior to fill gaps.
+Record proposed policy changes for approval before they alter charging, access or
+control semantics. Merge to stable `main` only after the slice meets its gate.
+
+## UNVERIFIED TECHNICAL ASSUMPTIONS
+
+Tooling versions, package choices, CI availability, Firebase projects/IAM, scheduler
+runtime, command transport and production budget are not established. Exact Stage
+1 contents may be adjusted by user approval without treating later stages as
+automatically authorized.
+
+## FUTURE DEPLOYMENT VALIDATION
+
+No Stage 0 deploy commands, workflows, project provisioning or credentials are
+created. Staging/Production deployment requires validated configuration and an
+explicitly authorized deployment step after implementation and checks.
