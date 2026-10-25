@@ -87,8 +87,8 @@ OpenAPI inspection passed: 27 paths, 41 schemas, no ingestion route. Actionlint
 133 local Markdown links and secret patterns. D01–D24, the reserved financial/
 control specs, historical reports and direct-client deny rules are unchanged.
 
-Runner [40209305239](https://github.com/Thngyh/EaZy/actions/runs/40209305239) validates
-source `d034dae56cdad0568511037ae60c65d3bf61e36d`:
+Final-source runner [40210354062](https://github.com/Thngyh/EaZy/actions/runs/40210354062) validates
+source `be0b0bee781fc55bf4d4102eb114f95dfc29e616`; the complete job concluded SUCCESS:
 
 | Check | Actual result |
 | --- | --- |
@@ -100,11 +100,15 @@ source `d034dae56cdad0568511037ae60c65d3bf61e36d`:
 | Flutter Web local-configuration build | PASS |
 | Android debug local-configuration build | PASS, genuine app-debug.apk built |
 
-Final requirement review changed the history-card presentation to an actual
-responsive usage table and added a widget assertion for its columns. A follow-up
-validation run for this UI change is pending; the successful source above is
-retained as pipeline/platform evidence. Final publication will identify the
-validated final source; documentation-only updates do not repeat SDK builds. CI is a single standard Ubuntu job,
+The previous corrected run [40209305239](https://github.com/Thngyh/EaZy/actions/runs/40209305239)
+at `d034dae56cdad0568511037ae60c65d3bf61e36d` passed all checks, including a genuine
+Android APK. Final requirement review then replaced history cards with an actual
+responsive usage table and added widget assertions for its columns; the final
+source is validated separately above.
+
+The final documentation commit changes no runtime/config/test blobs relative to
+that final validated source. Blob identity is checked before publication;
+documentation-only updates do not repeat SDK builds. CI is a single standard Ubuntu job,
 20-minute cap, read-only contents, pinned actions, no persisted Git credentials,
 no Firebase production credentials and no deployment/auto-merge. No larger runner
 or additional parallel agent run is used. Account Actions minutes/storage limits
@@ -145,6 +149,9 @@ Flutter widgets use an injected HTTP test adapter; Python integration tests use
 real emulators. Full browser-to-emulator E2E, physical Android UI/hardware,
 Windows desktop, accessibility/keyboard/text-scaling, fonts and production-load/
 backup/expiry operational checks remain unexecuted. CI compiles do not imply them.
+
+All required Stage 3 technical checks passed in the final-source run; no unresolved
+CI failure remains. Draft PR #3 is ready for review and remains unmerged.
 
 ## Stage 4 dependencies and stop boundary
 
