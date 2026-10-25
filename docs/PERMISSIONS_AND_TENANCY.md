@@ -108,11 +108,11 @@ screen. See [API contract](API_CONTRACT.md) for consistent envelopes.
 
 ## UNVERIFIED TECHNICAL ASSUMPTIONS
 
-Identity provisioning, role immutability process, detailed scope granularity,
-RTDB/Web stream revocation, account deletion and verifier trust policy require
-review. Stage 1 adds emulator-only Firebase identity verification, current-role
-lookup and deny-all client rules/resource repository. No tenancy grants, streams
-or financial-verifier workflow are implemented. See [report](STAGE_1_REPORT.md).
+Production identity provisioning, role immutability process, RTDB/Web stream
+revocation, account deletion and financial-verifier trust policy require review.
+Stage 2 implements local explicit tenancy grants and current transactional lookup
+as described below. Direct client rules remain deny-all; live streams and the
+financial-verifier workflow are unimplemented. See [report](STAGE_2_REPORT.md).
 
 ## FUTURE DEPLOYMENT VALIDATION
 
@@ -120,3 +120,57 @@ Prove API and Firebase denial behavior independently, including direct REST call
 guessed IDs, stale tokens, active streams, multi-property users and termination
 concurrent with transfers. Review IAM, token revocation/account-disable behavior,
 join-code abuse resistance, privacy exports and cross-environment isolation.
+
+## Stage 2 implemented authorization
+
+**APPROVED REQUIREMENTS:** exactly Owner/Tenant; a join code grants no access;
+current ownership and ACTIVE tenancy govern every backend operation. Termination
+revokes all associated resource access immediately. Other tenants' private data
+is never made readable by sharing a unit.
+
+**IMPLEMENTATION PROPOSALS, implemented for review:** Firebase verification reads
+the current server-controlled role on every request. No role switch, Both role,
+public role assignment or production signup is added. Business Services re-read
+ownership and `tenancyAccess` plus the referenced ACTIVE tenancy within the same
+Firestore transaction as reads/writes. The Stage 1 ScopeRepository is backed by
+this same service. No positive permission cache or token membership claim exists.
+Unknown/non-owned resources return scoped 404; wrong-role mutations return 403.
+
+Owner can create/edit own property/unit/point, manage own invitations/requests,
+view property/unit tenant histories, end tenancy, rename owned local devices and
+assign/unassign/replace them. Tenant sees property metadata, exact approved units
+and points, and the current logical device attached to an approved point. Tenant
+cannot enumerate devices, other members, invitations, Owner history or audit.
+One active tenancy per property/Tenant may hold multiple units/points; many
+Tenants can share a unit. Empty explicit scopes grant property metadata only.
+
+Tenant can list own join-request status, including rejected/approved status after
+termination. This receipt contains only identifiers/status/timestamps, no property
+name/address/device information; it is not an active tenancy or property grant.
+Tenant tenancy APIs expose current ACTIVE records only. Ended records stay Owner-
+readable for evidence. Existing tokens become insufficient immediately when a
+termination transaction commits; an in-flight authorized snapshot that preceded
+that commit is not retroactively erased. UI refresh is convenience, never authority.
+
+Invitation policy: 256-bit random URL-safe secret, SHA-256 only at rest, default
+24h lifetime (API 1–168h), explicit revoke, five submitted attempts per account per
+10-minute fixed window including invalid attempts. Account creation/abuse policy
+and network-level rate limiting remain future deployment validation. Approval
+validates all exact parent relations. Pending/active deterministic guard prevents
+duplicate membership. Same approved request+scope returns the same active tenancy;
+conflicting/already-ended replays return 409. Rejections are replay-safe.
+
+Device enrollment is local operator-only pending reviewed production credentials.
+No Tenant can self-register or claim another Owner's identity. Device capability
+is a separate immutable false flag; a name does not establish physical coverage
+or control. Historical assignments are Owner-only; Tenant sees current binding.
+
+Future Auto Transfer processing must re-read ACTIVE tenancy in the same financial
+transaction; cleanup alone is insufficient. Stage 2 has no rules to disable and
+implements no financial/background worker. Ending tenancy preserves all history;
+remaining Home credit settlement requirements remain reserved for that later stage.
+
+Invitation expiry/revocation blocks new submissions. Already-PENDING requests
+remain separately decidable by the correct Owner; reject them separately when
+withdrawing an invitation. Submitted attempts with a syntactically valid code
+count toward the per-account limit; malformed bodies fail validation first.

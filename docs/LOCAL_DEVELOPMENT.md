@@ -1,7 +1,7 @@
-# Stage 1 local development
+# EaZy local development
 
-Stage 1 is authorized; later business modules and cloud deployment remain outside
-scope. All commands below run from the repository root unless a `cd` is shown.
+Stage 2 management is authorized; financial, telemetry, hardware, AI and cloud
+deployment remain outside scope. All commands below run from the repository root unless a `cd` is shown.
 The project stays PRIVATE. Node.js runs Firebase CLI tooling only.
 
 ## Prerequisites and locked dependencies
@@ -65,8 +65,8 @@ This explicitly selects `demo-eazy-local` and
 [the local configuration](../firebase/firebase.json), starting Auth at
 `127.0.0.1:9099`, Firestore at `127.0.0.1:8081` and RTDB at `127.0.0.1:9000`.
 Hub/logging ports are 4400/4500; UI is disabled. Firestore and RTDB deny all client
-reads/writes, including authenticated clients. There are no business collections
-or grants. Auth emulator exposes local administration, so it is loopback-only and
+reads/writes, including authenticated clients. Business records are accessed only by the authenticated backend; the Admin
+Firestore adapter must enforce current ownership/tenancy in every transaction. Auth emulator exposes local administration, so it is loopback-only and
 must never be exposed to an untrusted network. No `firebase login` or service
 account is needed. Do not run deploy commands.
 
@@ -101,8 +101,8 @@ curl -i http://127.0.0.1:8000/api/v1/me
 
 Health is liveness only, even if emulators are stopped. The second request must
 return 401 without a Firebase ID token. OpenAPI is available at
-[localhost docs](http://127.0.0.1:8000/docs) while the API runs. Only health, `/me`
-and `POST /api/v1/auth/verify` are implemented. The latter accepts a diagnostic
+[localhost docs](http://127.0.0.1:8000/docs) while the API runs. Implemented management routes are listed in [the API contract](API_CONTRACT.md).
+`POST /api/v1/auth/verify` accepts a diagnostic
 `platform` of `OWNER_WEB`, `TENANT_ANDROID` or `OWNER_ANDROID`; it never selects or
 changes a role. It uses the same Bearer-token verification as `/me`.
 
@@ -125,8 +125,9 @@ development form. Do not paste tokens/passwords into issues, logs or screenshots
 These fixtures are not production signup, tenancy provisioning or a protected
 financial verifier. The API verifies the Firebase ID token, checks disabled/
 revoked status and reads the current role from Auth instead of trusting old token
-role claims. Resource authorization has a separate fresh-lookup interface with a
-deny-all implementation; no fixture grants property/monitoring/wallet access.
+role claims. Resource authorization reads current Firestore ownership and tenancy in the same
+transaction as the protected operation. Auth fixtures alone grant no property
+access; an Owner must approve explicit Tenant scopes.
 
 ## Run Flutter Web
 
@@ -140,8 +141,9 @@ flutter run -d chrome --web-hostname localhost --web-port 8080 \
 
 Open [EaZy local Web](http://localhost:8080). CORS permits this exact local origin.
 Use `q` in the Flutter terminal to stop. The shell checks API liveness, supports
-emulator sign-in and shows a verified Owner/Tenant foundation label. Other routes
-say “Not yet implemented”; there are no mock balance, transfer or switch actions.
+emulator sign-in and opens the management workspace under Identity after backend role verification.
+The Foundation tab retains Stage 1 diagnostics. Planned financial/control routes
+remain labelled “Not yet implemented”.
 Web Auth persistence and Firestore offline persistence are disabled in this slice.
 
 ## Run Flutter Android
@@ -194,7 +196,7 @@ simulation is enabled.
 
 Before committing, review `git status --short` and `git diff --cached --check`.
 Use this feature branch and a reviewable PR; do not merge until review and the
-outstanding SDK/data-emulator checks are complete.
+Stage 2 checks and review are complete.
 
 ## Environment and future boundary
 
@@ -206,7 +208,7 @@ Future cloud adapters/configurations need a later approved stage and separate
 identities/projects. No service-account JSON, real API key, FCM delivery, tariff
 calculation, financial posting, device ingestion/control, AI or deploy job is added.
 Arial remains declared without a bundled font; platform availability/licensing
-and actual Flutter rendering remain unresolved.
+and visual review on Windows/physical Android remain unresolved.
 
 ## Windows PowerShell setup
 
@@ -231,7 +233,7 @@ git clone https://github.com/Thngyh/EaZy.git C:\src\EaZy
 
 ```powershell
 Set-Location C:\src\EaZy
-git switch feat/stage-1-foundation
+git switch feat/stage-2-property-tenancy
 uv sync --project backend --frozen
 npm ci --ignore-scripts --no-audit --no-fund
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -307,7 +309,7 @@ flutter build apk --debug --dart-define-from-file=config/development.android.jso
 
 CI is configured to run the PowerShell bootstrap on Linux with a genuine SDK; this does not
 substitute for a Windows desktop execution result. Actual results and remaining
-platform limitations are tracked in [the Stage 1 report](STAGE_1_REPORT.md).
+platform limitations are tracked in [the Stage 2 report](STAGE_2_REPORT.md).
 
 ## Pull-request validation proposal
 
@@ -328,3 +330,44 @@ source, genuine lockfile and canonical Dart formatting are exported for review
 before committing. A download/startup failure fails the job; tests cannot pass
 because services are absent. See the report for whether a run actually started
 and completed; the workflow's presence alone is not execution evidence.
+
+## Stage 2 reproducible local exercise
+
+Start all emulators and the API before business operations. In an additional
+terminal at the root (Bash and PowerShell use the same command):
+
+```text
+uv run --project backend python backend/scripts/seed_devices.py --owner-uid local-owner --name "Local Core A"
+uv run --project backend python backend/scripts/seed_devices.py --owner-uid local-owner --name "Local Core B"
+```
+
+This operator-only script verifies the current Owner role in the Auth emulator,
+uses deterministic local device IDs and writes `LOCAL_TEST_ONLY`,
+`control_capable=false` identities. It creates no credentials, readings or
+hardware claims. It is not a public registration endpoint or third app role.
+Reruns preserve existing device identities and assignments. Production hardware
+provisioning remains blocked on a reviewed credential/ownership policy.
+
+1. Sign in as the seeded Owner in Flutter's Identity tab; create a property,
+   units and freely named monitoring points. `prepaid_enabled` is configuration
+   only; no wallet is created. Assign/replace a provisioned logical device.
+2. Create an invitation; copy the raw code shown once. It expires in 24 hours by
+   default and can be revoked. Do not put it in logs or Git.
+3. Sign out and sign in as Tenant (or use another browser session). Submit the
+   invitation. Verify PENDING status and no property access.
+4. Sign in as Owner and approve the request with each unit/point explicitly
+   selected. Empty selections grant property metadata only; a unit grants no
+   implicit monitoring scope. Refresh the Tenant's property list after approval.
+5. End tenancy as Owner. Every subsequent Tenant resource request is denied even
+   using the same token. Open workspace/detail screens refresh every 30 seconds
+   and expose Refresh; backend revocation does not depend on polling. Previously
+   displayed information cannot be erased from a user's memory or screenshots.
+
+Owner property/unit tenant lists show UID references, not another account's email,
+password or private wallet data. Completed join-request status remains visible to
+its requester as minimal own-request evidence after termination; property, unit,
+point, device and ended-tenancy records are no longer readable by that Tenant.
+Emulator data is persistent across requests, not across a restart unless an
+operator deliberately exports it to ignored local storage. No exports are checked
+in or enabled automatically. See [Stage 2 report](STAGE_2_REPORT.md) for runtime
+results and [schema](DATABASE_SCHEMA.md) for current collections.

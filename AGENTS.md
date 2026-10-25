@@ -8,28 +8,32 @@ the [decision register](docs/DECISION_LOG.md). Historical FYP1 material never
 overrides it. Preserve `Thngyh/eazy-local` and its branches; do not import its Git
 history, backend, security defects or financial behavior.
 
-Stage 0 is approved. The user explicitly authorized **Stage 1 Project Foundation**
-on 25 October 2026: local monorepo/bootstrap, FastAPI health and identity boundary,
-emulator configuration/default-deny rules, Flutter theme/shell/auth boundary,
-tests and development documentation. Work only on `feat/stage-1-foundation`.
-Do not merge without review. Stop after Stage 1; Stage 2 requires fresh approval.
-Do not implement wallet funding, ledger postings, Auto Transfers, tariffs, device
-ingestion/control, AI or cloud deployment in this stage.
+Stage 0 and Stage 1 are approved. PR #1 was merged into main at
+`2a24c787071e4e01cc7033a82177d5ac61b35651`. The user authorized **Stage 2 Property,
+Tenancy and Monitoring Point Management** on 25 October 2026 (Asia/Kuala_Lumpur).
+Work only on `feat/stage-2-property-tenancy`; create a Draft PR targeting `main`.
+Do not merge or start Stage 3 without review and explicit approval.
 
-The Stage 1 review is conditionally accepted. Follow-up explicitly authorizes
-genuine SDK/emulator validation in a suitable environment, Windows PowerShell
-bootstrap, verified-theme parity and bounded validation-only PR Actions. This
-does not authorize merge, deployment, auto-merge or Stage 2. Record actual failed,
-blocked and skipped checks alongside passes; never substitute configuration for
-runtime evidence or fabricate native files/lockfiles.
+Stage 2 includes real local Firestore-backed properties, units, controlled join
+approval, tenancies and immediate revocation, monitoring-point configuration,
+logical device identities/assignment history, authenticated Flutter UI and tests.
+Production signup, role assignment and hardware credential provisioning remain
+unresolved: use only the documented emulator operator fixtures. Preserve all
+approved financial/control requirements without implementing those later modules.
+No wallet/ledger postings, tariffs, Auto Transfer, credit percentages, telemetry,
+firmware, power switching, AI or cloud deployment in this stage.
+
+Record actual failed, blocked and skipped checks alongside passes. Use genuine
+SDK/emulator execution locally or through bounded validation-only GitHub Actions;
+never fabricate native files, lockfiles or results. No deployment or auto-merge.
 
 ## Mandatory boundaries
 
 - Repository `Thngyh/EaZy` must remain PRIVATE. Never change visibility, enable
   public deployment or commit credentials. An inaccessible repository is not proof
   of absence; inspect an existing repository before any write.
-- Keep `main` stable. After Stage 1 approval, use an isolated feature branch such
-  as `feat/stage-1-foundation` and review changes before merging.
+- Keep `main` stable. Use the authorized isolated feature branch
+  `feat/stage-2-property-tenancy` and review changes before merging.
 - Flutter/Dart; Python/FastAPI/Pydantic; modular monolith with Service and
   Repository layers; `/api/v1`; Firebase Auth, Firestore, RTDB, Emulators and FCM.
   Use Firebase Hosting and Cloud Run only at an authorized deployment stage.

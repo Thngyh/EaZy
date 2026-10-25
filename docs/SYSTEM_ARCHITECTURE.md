@@ -1,10 +1,13 @@
 # System architecture
 
-Stage 1 status: API transport/models in `backend/src/eazy/api.py` and `main.py`,
-Services in `services.py`, domain values/ports in `domain.py`, Firebase identity
-adapter in `firebase_identity.py` and deny-all scope repository in `repositories.py`.
-Firestore/RTDB have only emulator configuration and deny rules, with no business
-collections/adapters yet. The remaining module architecture below is a proposal.
+Stage 2 status: `backend/src/eazy/management/api.py` owns transport/Pydantic
+models (`models.py`); `service.py` owns domain rules, current scope and atomic
+transitions; `ports.py` defines Repository/UnitOfWork protocols; `firestore.py`
+implements the emulator-only SDK adapter and current ScopeRepository. Stage 1
+identity/settings/logging remain shared. Flutter management calls authenticated
+REST only; direct Firestore/RTDB rules stay deny-all. See
+[actual schema](DATABASE_SCHEMA.md) and [report](STAGE_2_REPORT.md). Later modules
+below remain architectural proposals, with no hidden background workers.
 
 ## APPROVED REQUIREMENTS
 

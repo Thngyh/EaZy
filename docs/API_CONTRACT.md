@@ -1,10 +1,9 @@
 # Versioned REST API contract
 
-Stage 1 implementation status: `GET /api/v1/health` (liveness), `GET /api/v1/me`
-and `POST /api/v1/auth/verify` exist. The last route accepts diagnostic platform
-context only and returns the same verified identity; it creates no session,
-role or business access. Errors use the envelope below. All other listed routes
-remain proposals. See [local development](LOCAL_DEVELOPMENT.md).
+Stage 2 management routes are implemented as listed in the **Stage 2 actual API
+contract** section below. Stage 1 health/me/auth verification remain. Earlier
+candidate financial/live/control routes are future proposals, not live endpoints.
+See [local development](LOCAL_DEVELOPMENT.md) and [actual results](STAGE_2_REPORT.md).
 
 ## APPROVED REQUIREMENTS
 
@@ -176,3 +175,100 @@ Run negative authorization, strict numeric validation, version conflicts, financ
 replay, cross-environment token and resource-enumeration tests. Verify generated
 OpenAPI and SDK clients preserve integer sen and decimal strings without float
 round trips or secret exposure.
+
+## Stage 2 actual API contract
+
+**IMPLEMENTATION PROPOSALS, implemented for review:** this section supersedes the
+Stage 0 candidate routes for the management slice; later wallet/live/control/AI
+routes above remain unimplemented. Generated `/openapi.json` is the precise typed
+contract. Every route below requires Firebase Bearer identity/current role and
+transactional current scope. All paths relative to `/api/v1`.
+
+| Method and path | Response / caller |
+| --- | --- |
+| GET /properties | Page<Property>, Owner own / Tenant ACTIVE permitted properties |
+| POST /properties | 201 Property, Owner only |
+| GET, PATCH /properties/{id} | Property, scoped read / Owner edit |
+| GET, POST /properties/{id}/units | Page<Unit> / 201 Unit |
+| GET, PATCH /units/{id} | Unit |
+| GET /units/{id}/tenancies | Page<Tenancy>, Owner only incl. history |
+| GET, POST /properties/{id}/monitoring-points | Page<Point> / 201 Point |
+| GET, PATCH /monitoring-points/{id} | Point |
+| GET, POST /properties/{id}/join-codes | Page<Invite metadata> / 201 Invite + one-time code, Owner |
+| POST /properties/{id}/join-codes/{id}/revoke | Invite metadata, Owner |
+| GET, POST /join-requests | Page<own JoinRequest> / 200 PENDING request, Tenant |
+| GET /join-requests/{id} | Own request status or scoped Owner view |
+| GET /properties/{id}/join-requests | Page<JoinRequest>, Owner |
+| POST /join-requests/{id}/approve | 200 Tenancy, correct Owner |
+| POST /join-requests/{id}/reject | 200 JoinRequest, correct Owner |
+| GET /properties/{id}/tenancies | Page<Tenancy>, Owner history |
+| GET /tenancies | Page<own ACTIVE Tenancy>, Tenant |
+| GET /tenancies/{id} | Tenancy, Owner or own active Tenant |
+| POST /tenancies/{id}/end | 200 ended Tenancy, correct Owner |
+| GET /devices | Page<Device>, Owner catalog only |
+| GET, PATCH /devices/{id} | Device, scoped read / Owner rename |
+| GET, POST /monitoring-points/{id}/device-bindings | Page<Binding> / updated Point, Owner mutation |
+| POST /monitoring-points/{id}/device-bindings/end | Updated Point, Owner |
+
+No DELETE, user role assignment, public device registration, telemetry, wallet or
+power endpoint is implemented. Logical device creation is a documented local
+operator script only. Tenant binding list returns current assignment only; Owner
+gets history. Parent list routes return only current authorized children.
+
+### Mutation inputs
+
+Unknown fields are forbidden, control characters rejected, name trimmed 1–120,
+address/description/reason trimmed up to 500. IDs are 32 lowercase hex (64 allowed
+for hashes); malformed paths/cursors are 422. Bools are strict. Critical owner,
+parent, status, capability and version/timestamps are server-controlled.
+
+```json
+{"name":"Example property","address":"Optional","description":"Optional"}
+```
+
+Unit create: `name`, optional `description`. Point create adds optional `unit_id`
+(null allowed) and strict boolean `prepaid_enabled` (default false). Names are
+always free text. PATCH requires `name` and `expected_version` (strict integer≥1);
+other editable fields are optional and omitted values are preserved. Device PATCH
+accepts only `name` and `expected_version`. No Owner/parent/balance patch exists.
+
+Invitation create `{}` or `{"valid_hours":24}` (1–168); revoke
+`{"expected_version":1}`. Join create `{"code":"private-once-shared-code"}` (32–64
+characters). Submit rate limit is 5 per account/10 minutes including invalid codes.
+Approve `{"unit_ids":[],"monitoring_point_ids":[]}` (unique arrays up to 50 each);
+reject `{}`. End `{"expected_version":1,"reason":"optional"}`. Bind
+`{"device_id":"32-lowercase-hex","expected_version":1}`; unbind
+`{"expected_version":1}`. Assignment/replacement is logical only.
+
+### Responses, versions and pagination
+
+Entity responses contain id, owner_uid, version, created_at/updated_at UTC ISO
+strings. Property adds name/address/description/timezone. Unit adds property_id,
+name/description. Point adds unit_id, prepaid_enabled, coverage_status=UNVERIFIED,
+active_binding_id. Device adds name, provisioning_status=LOCAL_TEST_ONLY,
+control_capable=false, active_binding_id. Binding adds property_id,
+monitoring_point_id/device_id, ACTIVE/ENDED, valid_from/to and energy_epoch.
+JoinRequest adds property_id, tenant_uid, PENDING/APPROVED/REJECTED and tenancy_id;
+no invitation secret/hash response. Tenancy adds property_id, tenant_uid,
+unit_ids/monitoring_point_ids, ACTIVE/ENDED, auth_version, ended_at. Invite metadata
+adds property_id, ACTIVE/REVOKED, expires_at; only create returns `code`.
+
+GET list inputs: limit default20, 1–50, cursor nullable document-ID string. Response
+`{"items":[],"next_cursor":null}`. Owner lists order document IDs; Tenant property
+cursor references its tenancy ID. Cursors grant no authority. Null means end.
+
+All results include X-Request-ID; errors use implemented `{error:{code,message,
+request_id,retryable}}` (no `details` field yet). 401 missing/invalid identity;
+403 wrong role; scoped 404 absent/unauthorized/inactive; 409 stale version or
+membership/assignment conflict; 422 invalid input/parent/invitation; 429 excessive
+join attempts; 503 retryable local database failure. No raw secrets/SDK error is
+returned. Version guards are transactional. Approval replay with same scopes
+returns the existing ACTIVE tenancy; different scope/ended request returns 409.
+Ordinary create retries can create duplicates after ambiguous network failures;
+financial idempotency is not implemented or implied. Refresh before retrying an
+uncertain create. No external side effect runs inside a transaction retry.
+
+Invitation expiry/revocation blocks new submissions. Already-PENDING requests
+remain separately decidable by the correct Owner; reject them separately when
+withdrawing an invitation. Submitted attempts with a syntactically valid code
+count toward the per-account limit; malformed bodies fail validation first.

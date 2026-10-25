@@ -1,4 +1,14 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+
+// A fast local response can fail before the next frame attaches FutureBuilder.
+// Observe that interval without changing the original future or hiding its error.
+Future<T> observeRequest<T>(Future<T> request) {
+  unawaited(
+    request.then<void>((_) {}, onError: (Object error, StackTrace stack) {}),
+  );
+  return request;
+}
 
 class EaZyPanel extends StatelessWidget {
   const EaZyPanel({required this.child, super.key});

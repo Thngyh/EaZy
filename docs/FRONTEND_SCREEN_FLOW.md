@@ -1,11 +1,10 @@
 # Frontend screen and interaction flows
 
-Stage 1 status: foundation shell, local Auth sign-in boundary, API health/identity
-client, common states and theme sources exist. SDK execution, native Android
-generation and widget validation are performed on the authorized GitHub runner
-because SDK downloads remain blocked locally. Genuine generated files and
-formatter output are reviewed before import; exact runtime results are in the
-Stage 1 report. The business flows below remain unimplemented proposals.
+Stage 2 management is implemented as described in the final section: authenticated
+Owner/Tenant property workspaces, units, requests/approval, tenancies, monitoring
+point configuration and logical devices. Earlier financial/live/control/AI flows
+remain future proposals. [Stage 2 results](STAGE_2_REPORT.md) distinguish runtime
+evidence from unimplemented behavior; [Stage 1](STAGE_1_REPORT.md) remains historical.
 
 ## APPROVED REQUIREMENTS
 
@@ -101,3 +100,35 @@ Exercise Owner Web and Tenant Android end-to-end with slow/retried requests,
 stale telemetry, failed commands, multiple active scopes and revocation while a
 screen is open. Verify keyboard/screen-reader access, text scaling and no private
 Personal data exposure in shared views. Owner Android remains a planned platform.
+
+## Stage 2 implemented flow
+
+**IMPLEMENTATION PROPOSALS, implemented for review:** the Foundation diagnostic
+and Planned tabs remain from Stage 1. Identity signs in through Firebase Auth;
+`/me` verifies current role before displaying management. No selectable role.
+
+Owner: My properties → Create / property workspace → Edit property, Units
+(create/edit/details and per-unit Tenant list), Monitoring points (free text,
+optional unit, prepaid config only), Requests (approve explicit scopes/reject),
+Tenancies (active/history/end with optional reason), Invitations (show secret once,
+copy/revoke). Owner Devices lists/renames local logical identities provisioned
+through the operator script. Point details show current device and preserved
+assignment history; assign/replace/unassign operates through the API.
+
+Tenant: Authorized properties → workspace with only approved Units/Points →
+resource details/current associated logical device. Join property / requests
+submits a private code and shows server status. Refresh properties after approval.
+Pending/rejected requests never show property metadata or fabricated membership.
+
+All forms use shared verified EaZy Material 3 yellow/white theme. Actions wrap on
+narrow screens; tab bars and content scroll. Loading, empty, API failure and
+access-denied views are real async states. A refresh discards prior content while
+waiting or denied. Open workspace/details refresh every 30 seconds; every API
+call authorizes independently, including before the next refresh. No resource data
+is persisted locally. Requests carry Firebase ID tokens, not client role fields.
+
+Server page size is 50. Current workspace selectors fetch bounded pages (at most
+101 cursors / about 5,000 records); very large-property search/filter UX remains
+future work. Owner Android reuses the app but remains a planned support target.
+No balance cards, payments, fake usage, switch actions or hardware success states
+are introduced. Physical coverage is labelled unverified and devices local-only.

@@ -102,3 +102,32 @@ Release gates include negative security/rules tests, ledger reconciliation,
 restore/replay checks, official tariff review, environment isolation, FCM behavior,
 responsive accessibility checks and physical commissioning evidence where control
 is enabled. No current application test pass or production safety claim is implied.
+
+## Stage 2 implemented verification matrix
+
+See [actual executed evidence](STAGE_2_REPORT.md); this plan is not itself a pass.
+
+- Unit/API matrix: property/unit/point CRUD, forbidden server fields and balances,
+  wrong Owner and Tenant mutations, invalid IDs/parents, version conflicts,
+  pagination, no financial records, invitation expiry/revoke/attempt limits.
+- Membership: pending/rejected denied, exact independent scopes, Owner approval,
+  same-request concurrent/repeated approval has one active tenancy; many tenants
+  share units. Ending preserves records and denies property/unit/point/device/
+  current-binding/tenancy APIs using the same identity/token.
+- Devices: own local provisioning, immutable false control capability, no cross-
+  Owner assignment, one active binding, replacement closes old history/pointers,
+  no energy counter or physical claims.
+- Real emulators: Firebase password login and current-role verification,
+  persistent Firestore workflow, fresh API authorization and same-token revocation,
+  concurrent approvals, concurrent stale edits and conflicting assignments.
+  Run with `npm run test:emulators`; startup failures fail the job. Stage 1 real
+  authenticated/anonymous database denial tests are retained without weaker rules.
+- Flutter: Stage 1 regression; API mutation payload/token/error and cursor checks;
+  actual property-form HTTP call, independent approval checkboxes, PENDING join,
+  390/1100px layouts, no Owner buttons for Tenant, denial clears prior content.
+  HTTP in widget tests is explicitly injected; emulator/API integration is covered
+  in Python. A full browser end-to-end user session is not claimed.
+- Genuine Flutter format/analyze/test/Web and Android debug build through bounded
+  same-repo PR Actions where SDK access exists. No docs-only repeated SDK builds.
+- Repository: Markdown links, diff whitespace, secret patterns, explicit file
+  manifest and no forbidden future modules or production deployment.

@@ -1,14 +1,13 @@
 # Open issues and validation register
 
-Stage 1 update: local tooling versions, module layout and emulator ports are
-implemented and recorded in [local development](LOCAL_DEVELOPMENT.md). OI-20 is
-partially addressed; review follow-up obtains a genuine Flutter package lock and
-native Android sources from an authorized GitHub runner. Arial validation and
-Windows desktop execution remain unverified; exact SDK/database runtime outcomes
-are in the Stage 1 report. OI-19 has real emulator identity and
-current-role verification, but no tenancy/stream/provisioning policy is resolved.
-All financial, control, tariff and AI issues remain open. Stage 1 authorization
-does not authorize these later implementations.
+Stage 2 implements current Firestore tenancy authorization, explicit unit/point
+scope, minimal own-request evidence and local logical-device provisioning. These
+address the local portions of OI-16/19/22; production account provisioning,
+retention, settlement, device credentials and future RTDB stream revocation remain
+open. OI-20 has genuine SDK/native/lock evidence and responsive widgets; Arial,
+Windows desktop and physical Android execution remain unverified. See
+[actual results](STAGE_2_REPORT.md). Financial, control, tariff and AI issues remain
+open; approval of Stage 2 does not authorize their implementation.
 
 ## APPROVED REQUIREMENTS
 
@@ -72,3 +71,29 @@ evaluated AI outputs; and safe controlled-load switching with appropriate hardwa
 Real rental-property deployment requires separate safety/installation validation
 and authorization. Stage 0 asserts no payment integration, validated tariff,
 trained model, production security certification or physically commissioned device.
+
+## Stage 2 review and deployment dependencies
+
+- **IMPLEMENTATION PROPOSAL:** one active Tenant/property tenancy with up to 50
+  units and 50 points, explicit independent grants. Scope amendments currently
+  require end + new request/approval. Review larger scopes/amendment UX before
+  broad deployment; multi-tenant units are supported now.
+- **UNVERIFIED TECHNICAL ASSUMPTION:** production signup/account recovery,
+  server-controlled role assignment and device proof-of-possession/credentials/
+  ownership transfer remain unresolved. Only emulator operator fixtures exist.
+- **FUTURE DEPLOYMENT VALIDATION:** Firestore indexes and transaction contention,
+  source-of-time guarantees, quotas, scoped auditing/retention, join-code abuse
+  across accounts/IPs, availability/backup and cloud adapter isolation.
+- **IMPLEMENTATION PROPOSAL:** invitations default 24h (1–168h API range), 5 attempts
+  per account per ten minutes; security limits are implementation choices for
+  review, not newly approved product decisions. Codes are hashed and revocable.
+- **FUTURE DEPLOYMENT VALIDATION:** query-heavy large properties need server-side
+  search/filter UX. Current Flutter selectors cap auto-pagination near 5,000 rows.
+  UID labels are deliberate minimal identity references; production display-name
+  and tenant invitation consent rules need review.
+- **UNVERIFIED TECHNICAL ASSUMPTION:** a binding's energy_epoch isolates replacement
+  identity, but no telemetry baseline/counter validation exists yet. Stage 3 must
+  resolve reset/overlap/late-reading policies without resetting point history.
+- **FUTURE DEPLOYMENT VALIDATION:** Windows desktop execution, Android device UI
+  runtime, font licensing/availability and human usability/accessibility review
+  remain separate from CI compile/widget evidence. Owner Android stays planned.

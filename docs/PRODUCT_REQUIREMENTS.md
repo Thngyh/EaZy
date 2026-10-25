@@ -1,8 +1,9 @@
 # Product requirements
 
-Stage 1 foundation is explicitly approved. The Stage 0 scope statements below
-describe that historical baseline; current implementation/check status is in
-[the Stage 1 report](STAGE_1_REPORT.md). Approved business requirements are unchanged.
+Stage 0/1 are approved and Stage 2 management is explicitly authorized. The
+Stage 0 scope statements below describe that historical baseline; current
+implementation/check status is in [the Stage 2 report](STAGE_2_REPORT.md).
+Approved business requirements D01–D24 are unchanged.
 
 Status: authoritative initial FYP2 baseline, 25 October 2026, Asia/Kuala_Lumpur.
 Read with the [decision register](DECISION_LOG.md). The approved requirements
@@ -205,3 +206,15 @@ Meet the [test plan](TEST_PLAN.md), verify official tariffs, security rules,
 operational identities and physical control hardware before deployment. No claim
 of production correctness, real payment integration or certified installation is
 made at Stage 0. Track unresolved details in [open issues](OPEN_ISSUES.md).
+
+## Stage 2 clarification (implementation proposal for review)
+
+The approved baseline and 24 decision groups remain unchanged. The authorized
+management slice represents a tenancy as one active Tenant/property relationship
+with multiple explicitly approved unit/point IDs; multiple tenants may share units.
+A unit is a business entity and does not imply meter coverage or point permissions.
+`prepaid_enabled` records approved configuration only; no financial accounts are
+created yet. Local operator-provisioned logical devices have no control capability
+and establish no real installation/authentication claim. Production signup, device
+credentials and scope amendment UX remain open, as recorded in
+[open issues](OPEN_ISSUES.md). See [Stage 2 report](STAGE_2_REPORT.md).

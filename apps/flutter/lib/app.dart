@@ -31,7 +31,7 @@ class _FoundationShellState extends State<_FoundationShell> {
   @override
   void initState() {
     super.initState();
-    health = widget.api.health();
+    health = observeRequest(widget.api.health());
   }
 
   @override
@@ -44,7 +44,9 @@ class _FoundationShellState extends State<_FoundationShell> {
           if (snapshot.hasError) {
             return ErrorView(
               message: 'Local API unavailable.',
-              onRetry: () => setState(() => health = widget.api.health()),
+              onRetry: () => setState(() {
+                health = observeRequest(widget.api.health());
+              }),
             );
           }
           if (!snapshot.hasData) {
@@ -53,7 +55,7 @@ class _FoundationShellState extends State<_FoundationShell> {
           return EmptyView(
             title: 'Stage 1 · local foundation',
             message:
-                '${snapshot.data}\n${widget.api.environment.projectId}\nBusiness features are not yet implemented.',
+                '${snapshot.data}\n${widget.api.environment.projectId}\nProperty and tenancy management is available after sign-in in Identity.',
           );
         },
       ),
@@ -61,7 +63,7 @@ class _FoundationShellState extends State<_FoundationShell> {
       const EmptyView(
         title: 'Not yet implemented',
         message:
-            'Properties, tenancy, monitoring, wallets, billing, Auto Transfer, power control and AI belong to later stages.',
+            'Live telemetry, wallets, billing, Auto Transfer, power control and AI belong to later stages.',
       ),
     ];
     return Scaffold(

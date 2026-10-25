@@ -20,7 +20,7 @@ authenticated mechanism and verify actual remote state. Record limitations
 honestly; the user created the repository through GitHub when CLI creation was
 blocked. See [verification](STAGE_0_VERIFICATION.md).
 
-### Stage 1 — Development skeleton and identity boundary (authorized)
+### Stage 1 — Development skeleton and identity boundary (approved and merged)
 
 The user explicitly approved this slice on 25 October 2026, based on
 `253dafd847d948024a9d169af6db7769354cd920`. Actual implementation and tool blockers
@@ -58,6 +58,25 @@ local adapters; no cross-environment fallback; invalid/unauthorized identities
 denied; shared theme/shell renders; no committed secrets; no cloud deployment.
 Financial and hardware behavior remains unimplemented until its specification
 blockers are resolved and its stage is approved.
+
+### Stage 2 — Property, tenancy and monitoring management (implemented for review)
+
+Baseline: merged Stage 1 PR #1 at `2a24c787071e4e01cc7033a82177d5ac61b35651`.
+The user explicitly authorizes `feat/stage-2-property-tenancy` and a Draft PR,
+without merge or Stage 3. Implement local persistent Firestore services/repository,
+strict API contracts, current scoped authorization and real Flutter forms.
+
+Dependency order: identity/current role → property ownership → units/points →
+hashed invitation and pending request → atomic explicit-scope approval → live
+membership checks and termination → logical device assignment/history → responsive
+UI and negative/concurrent integration tests. No direct client database grants.
+
+Exit criteria: real Auth+Firestore+RTDB integration, no cross-owner reads/writes,
+no access pending/rejected/ended, concurrent decisions/assignments safe, stale
+updates rejected, Stage 1 tests retained, genuine Flutter analysis/tests/builds,
+updated contracts/evidence and a reviewable draft. Local operator device fixtures
+are the implemented provisioning boundary; production enrollment remains open.
+See [implementation and actual checks](STAGE_2_REPORT.md).
 
 ### Subsequent proposed dependency sequence
 
