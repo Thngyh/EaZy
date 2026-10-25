@@ -24,9 +24,15 @@ run is called a successful overall validation.
 Canonical formatter output and genuine generated files were imported after
 review. The RTDB configuration is corrected to explicitly target the app's
 namespace. A new regression check brings local unit tests to 26 passing tests;
-strict typing/lint/format checks pass. A second CI run is required to verify the
-committed source and corrected security configuration before merge readiness can
-be assessed. Nothing is merged, deployed or advanced to Stage 2.
+strict typing/lint/format checks pass. The
+[second CI run](https://github.com/Thngyh/EaZy/actions/runs/40190627031), on code
+commit `c879a6450c66af60143df9832f94079560d18c78`, completed successfully: all
+requested automated validation, including both database security matrices and
+both platform builds, passed. The final follow-up commit changes documentation
+only; application, configuration, workflow and test blobs remain exactly those
+validated by that successful run. No redundant SDK run is triggered for the
+documentation-only evidence update. Nothing is merged, deployed or advanced to
+Stage 2.
 
 ## Functional foundation
 
@@ -44,8 +50,9 @@ be assessed. Nothing is merged, deployed or advanced to Stage 2.
   ports; deny-all Firestore/RTDB client rules. No business collections or production
   Firebase services are created. Emulator Auth and fixture creation actually ran.
 - Auth fixture script creates fixed test-account identifiers with generated
-  passwords in ignored `.local-data/auth-identities.json`, restricted to owner
-  access. It implements no production provisioning or financial administrator.
+  passwords in ignored `.local-data/auth-identities.json`; POSIX mode is 0600 and
+  Windows inherits the user's private-folder ACLs. It implements no production
+  provisioning or financial administrator.
 - Python dependency lock, reproducible commands and a dependency-free repository
   check for local Markdown links, selected-file secrets and environment-file guards.
 
@@ -93,21 +100,29 @@ unverified. Production font and accessible rendering claims are not made.
 | Firebase tooling installation | PASS: Firebase CLI 15.34.1 on Node 24.19.0; Java 21 available |
 | Ruff formatting / lint | PASS locally and in CI on backend and repository-check script |
 | Strict mypy | PASS on all nine Python source files; narrow vendor-SDK typing exceptions are documented inline |
-| Foundation tests | PASS: 26 local tests; original CI run passed 25 before the new namespace regression test; two emulator tests excluded from each unit run |
+| Foundation tests | PASS: 26 locally and in successful CI, including namespace regression; two emulator tests deliberately excluded from unit invocation and run separately |
 | Auth-only emulator integration | PASS: one real-emulator test for sign-in token, fresh role lookup, unsupported Both role and disabled-account rejection |
-| Auth fixtures | PASS: script ran against Auth emulator, generated ignored credentials and shut down cleanly |
-| Live localhost API | PASS: HTTP health 200 and unauthenticated `/me` 401 on port 8000 |
-| Full emulator suite | Local download BLOCKED; CI started all three real emulators and returned one passing Auth test and one failing RTDB denial test; correction awaiting rerun |
-| Firestore read/write denials | Initial CI observed actual PERMISSION_DENIED responses for unauthenticated requests before reaching the RTDB failure; full matrix awaits corrected rerun |
-| RTDB read/write denials | First CI FAILED with HTTP 200 in the intended app namespace; explicit instance binding fixes the configuration, not the assertions; awaiting rerun |
+| Auth fixtures | Original Stage 1 PASS retained: script generated ignored credentials against real Auth emulator; not counted as a newly repeated fixture-seed check |
+| Live localhost API | Original Stage 1 network smoke PASS retained: health 200 and unauthenticated `/me` 401; current health/rejection behavior also covered by repeated unit tests |
+| Full emulator suite | PASS on successful CI: Auth, Firestore and RTDB start; 2 integration tests pass, with 26 unit tests excluded from integration invocation; local JAR download remains BLOCKED |
+| Firestore read/write denials | PASS: authenticated and unauthenticated GET/PATCH requests return actual PERMISSION_DENIED against running emulator |
+| RTDB read/write denials | PASS after explicit namespace binding: authenticated and unauthenticated GET/PUT requests return permission-denied responses against running emulator; initial HTTP 200 failure is preserved in history |
 | Flutter dependency resolution / native Android generation | PASS on GitHub runner; genuine lock/template reviewed and imported |
 | PowerShell bootstrap | PASS on GitHub Ubuntu with genuine SDK; local PowerShell 7.4.7 parser and missing-SDK rejection PASS; native Windows desktop execution not performed |
-| Dart formatting | First committed-format check FAILED; genuine canonical output imported; clean committed check awaiting rerun |
-| Flutter analysis / five tests | PASS on first GitHub run |
-| Flutter Web build | PASS on first GitHub run, local configuration only |
-| Android debug build | PASS on first GitHub run; physical-device/Windows desktop execution not performed |
+| Dart formatting | PASS on committed rerun: 10 files, 0 changed; clean Git diff check. Initial formatting failure fixed using genuine SDK formatter output |
+| Flutter analysis / five tests | PASS on both GitHub runs; successful rerun reports no analysis issues and 5 passed tests |
+| Flutter Web build | PASS on both GitHub runs, local configuration only |
+| Android debug build | PASS on both GitHub runs, including committed official native files and EaZy launcher label; no physical-device/Windows desktop execution |
 | Workflow validation | PASS: actionlint 1.7.7; pinned actions and read-only contents permission |
 | Repository links / secret-pattern / Git whitespace checks | PASS before publication; no real credentials or emulator exports selected |
+
+New follow-up runtime execution is the two linked GitHub runs, local Python/
+Auth regression checks and PowerShell parser/missing-SDK guard checks. There are
+no remaining failed checks in the successful code-validation run. Unexecuted or
+blocked items remain explicit: local Flutter/full database-emulator downloads,
+native Windows desktop execution, physical-device/live UI sign-in smoke tests
+and full visual/font/accessibility validation. Build and widget success are not
+claims that those manual end-to-end checks ran.
 
 The RTDB failure was a real namespace mismatch: object-form Firebase CLI config
 applied deny rules to `demo-eazy-local-default-rtdb`, while Flutter and REST clients
@@ -121,6 +136,12 @@ Firebase MOTD fetch, upstream tooling deprecations and a Web icon-font tree-shak
 warning. No real credentials are supplied. Do not run emulator suites concurrently
 on the same ports.
 
+The successful runner also warned about low disk space (70 MB remaining near the
+end) and Node-20-targeted action revisions being forced onto Node 24. The job and
+Android build completed successfully. These are recorded CI maintenance limits;
+no runner upgrade, extra paid capacity or unrelated action-version change was
+silently introduced to suppress them.
+
 ## Windows and validation-only Actions
 
 [PowerShell bootstrap and full Windows instructions](LOCAL_DEVELOPMENT.md) cover
@@ -133,7 +154,9 @@ The PR workflow uses one standard Ubuntu job with a 20-minute timeout, same-repo
 source-change filters, cancellation of obsolete runs and `contents: read` only.
 It has no production credentials, deployment, payments, device control or merge
 automation. Caches are disabled; small source artifacts expire in one day. The
-first run took about 10 minutes 17 seconds. Private-repository included minutes,
+two runs took about 10 minutes 17 seconds and 10 minutes 33 seconds (about 20 minutes
+50 seconds combined observed elapsed time, not an invoice calculation).
+Private-repository included minutes,
 billing and settings are not readable through the connector; actual invoice cost
 cannot be verified. No spending setting, runner plan or repository visibility is
 changed. Documentation-only result updates do not trigger redundant SDK builds.
@@ -160,10 +183,19 @@ future Services must enforce scope regardless of rules.
 There are no real top-ups, ledger postings, transfers, tariffs, billing scheduler,
 device ingestion, physical switching, AI models or cloud deployments. FYP1 is
 unchanged and no history/source architecture is imported. Stage 2 is not started.
-No merge is authorized. Current blockers are a successful corrected full-emulator
-run and a clean committed-format/full validation rerun. Windows desktop behavior,
-physical-device execution, Arial availability/licensing and a full accessibility
-review remain explicitly unverified; no production readiness is claimed.
+## Remaining merge blockers and limitations
+
+The original automated blockers are resolved: the genuine lock/native output is
+committed, formatting is clean, the corrected full-emulator matrix passes, and
+Flutter analysis/tests/Web/Android debug builds pass. The branch is ready for the
+user's Stage 1 review; **merge remains blocked on explicit review/approval** and
+PR #1 remains a draft. No merge or Stage 2 is authorized by a green CI run.
+
+Windows desktop/live-device execution, live Flutter sign-in, Arial availability/
+licensing and full visual/accessibility verification remain unexecuted manual
+checks. CI disk headroom and upstream action/runtime warnings remain maintenance
+limitations. They are not described as failing automated checks or production
+readiness. All later business modules and cloud deployment remain outside scope.
 
 ## Created and changed files
 

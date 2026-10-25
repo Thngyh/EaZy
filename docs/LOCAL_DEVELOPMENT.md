@@ -222,6 +222,13 @@ required by this workflow.
 
 From the repository root (substitute your own checkout directory):
 
+For a new Windows checkout, authenticate GitHub through Git Credential Manager
+or your existing Git setup, then clone the private repository first:
+
+```powershell
+git clone https://github.com/Thngyh/EaZy.git C:\src\EaZy
+```
+
 ```powershell
 Set-Location C:\src\EaZy
 git switch feat/stage-1-foundation
