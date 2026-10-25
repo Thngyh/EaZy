@@ -48,6 +48,13 @@ to reuse unrelated FYP1 behaviors or assume every token meets accessibility goal
 
 ## IMPLEMENTATION PROPOSALS
 
+Stage 1 review follow-up re-fetched the same verified FYP1 theme blob and restored
+all 16 literal color tokens, explicit light scheme, app-bar scrolled elevation,
+surface tints, input border, navigation label selection/weights, filled/outlined
+button configuration and divider color. Literal token parity is checked against
+the read-only reference; runtime/format validation remains reported separately.
+This restores the approved reference design without importing business behavior.
+
 Expose semantic Flutter theme extensions and shared components, avoiding copied
 literal colors in screens. Use a spacing scale of 4/8/12/16/24/32 logical pixels,
 subject to responsive review. Propose phone bottom navigation, wider navigation

@@ -22,5 +22,9 @@ mkdir -p "$eazy_root/apps/flutter/android/app/src/debug/res/xml"
 cp "$eazy_root/apps/flutter/platform_templates/AndroidManifest.debug.xml" "$eazy_root/apps/flutter/android/app/src/debug/AndroidManifest.xml"
 cp "$eazy_root/apps/flutter/platform_templates/eazy_local_network.xml" "$eazy_root/apps/flutter/android/app/src/debug/res/xml/eazy_local_network.xml"
 cd "$eazy_root/apps/flutter"
-flutter pub get
+if [ -f pubspec.lock ]; then
+  flutter pub get --enforce-lockfile
+else
+  flutter pub get
+fi
 echo 'Native Android template and package lock generated. Review them before committing.'

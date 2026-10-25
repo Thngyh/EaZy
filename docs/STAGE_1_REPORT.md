@@ -6,6 +6,24 @@ Repository: [Thngyh/EaZy](https://github.com/Thngyh/EaZy), PRIVATE, default `mai
 Work branch: `feat/stage-1-foundation`. Main is not developed on or merged into.
 The final completion message/PR identifies the actual published commit SHA.
 
+## Conditional review follow-up
+
+The user conditionally accepted the foundation and requested validation follow-up
+on PR #1. The review started from clean `970bd215668c5aaadafad08227a2d743a09aad1c`;
+main still matched the approved baseline. Do not merge or begin Stage 2.
+
+Current local evidence: the official Flutter download host still returns proxy
+HTTP 403. Python lint, formatting, strict typing and all 25 unit tests pass again.
+The restored theme matches all 16 literal color tokens in the verified FYP1 blob
+`1e66bc1871d4f93e27d959d156121473a610eb0c`; missing component settings are restored.
+PowerShell bootstrap and Windows instructions are added; official PowerShell 7.4.7
+on Linux passes syntax parsing and correctly exits 1 when the real Flutter SDK
+is absent. That is a guard test, not a successful Flutter bootstrap. The PR-only workflow
+passes actionlint and is being submitted as the authorized alternative runtime;
+its execution, generated files and database-emulator results are still pending.
+No pending CI check is counted as passing. The historical results below remain
+evidence of the original Stage 1 submission until the follow-up table is finalized.
+
 ## Functional foundation
 
 - FastAPI factory with `/api/v1/health`, `/api/v1/me` and

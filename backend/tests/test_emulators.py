@@ -53,19 +53,26 @@ def test_auth_verification_current_role_and_disabled_account(local_identity):
 @pytest.mark.data_emulator
 def test_firestore_and_rtdb_deny_unauthenticated_and_authenticated_clients(local_identity):
     config, adapter, uid, token = local_identity
+    assert adapter.verify(token) == uid  # A genuinely authenticated local identity.
     for identity_headers in ({}, {"Authorization": "Bearer " + token}):
         firestore = (
             f"http://{config.firestore_host}/v1/projects/{config.project_id}"
             "/databases/(default)/documents/foundation-check/item"
         )
-        assert httpx.get(firestore, headers=identity_headers, timeout=10).status_code == 403
-        assert (
-            httpx.patch(firestore, headers=identity_headers, json={}, timeout=10).status_code == 403
-        )
+        for response in (
+            httpx.get(firestore, headers=identity_headers, timeout=10),
+            httpx.patch(firestore, headers=identity_headers, json={}, timeout=10),
+        ):
+            assert response.status_code == 403
+            assert response.json()["error"]["status"] == "PERMISSION_DENIED"
         database = f"http://{config.database_host}/foundation-check.json"
         # RTDB REST uses a query token; never print the requested URL.
         params = {"ns": config.project_id}
         if identity_headers:
             params["auth"] = token
-        assert httpx.get(database, params=params, timeout=10).status_code in {401, 403}
-        assert httpx.put(database, params=params, json={}, timeout=10).status_code in {401, 403}
+        for response in (
+            httpx.get(database, params=params, timeout=10),
+            httpx.put(database, params=params, json={}, timeout=10),
+        ):
+            assert response.status_code in {401, 403}
+            assert response.json()["error"].strip().lower() == "permission denied"
