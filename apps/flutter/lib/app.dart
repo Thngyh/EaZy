@@ -31,7 +31,7 @@ class _FoundationShellState extends State<_FoundationShell> {
   @override
   void initState() {
     super.initState();
-    health = widget.api.health();
+    health = observeRequest(widget.api.health());
   }
 
   @override
@@ -45,7 +45,7 @@ class _FoundationShellState extends State<_FoundationShell> {
             return ErrorView(
               message: 'Local API unavailable.',
               onRetry: () => setState(() {
-                health = widget.api.health();
+                health = observeRequest(widget.api.health());
               }),
             );
           }

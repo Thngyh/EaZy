@@ -77,6 +77,17 @@ Local full-suite attempt failed downloading Firestore emulator 1.22.0 from
 storage.googleapis.com; no local database-security pass is claimed. No Flutter
 SDK is installed locally. CI is the authorized alternative runtime environment.
 
+Second run [40199961734](https://github.com/Thngyh/EaZy/actions/runs/40199961734)
+at `74b459fae620b1cb330a3fccf6bc3a51ca92d166`: 38 Python unit/API tests,
+5 real-emulator tests, genuine SDK bootstraps, formatting, analysis, Web and
+Android debug builds passed. Flutter widgets: 11 passed / 2 failed. Both failures
+were immediate denial responses arriving before the next frame attached the new
+FutureBuilder. The shared request observer now attaches an early error listener
+without changing the original future/error delivered to the UI. Existing denied-
+refresh tests at 390/1100px remain unchanged and must pass in the next run.
+Android build is now gated on widget success to avoid repeating lengthy SDK/Gradle
+work for a known failed UI run. No paid runner or deployment is introduced.
+
 ## File manifest (against approved main)
 
 `A` = created; `M` = changed. No files deleted. Baseline is the approved main

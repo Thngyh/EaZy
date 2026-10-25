@@ -169,3 +169,8 @@ Future Auto Transfer processing must re-read ACTIVE tenancy in the same financia
 transaction; cleanup alone is insufficient. Stage 2 has no rules to disable and
 implements no financial/background worker. Ending tenancy preserves all history;
 remaining Home credit settlement requirements remain reserved for that later stage.
+
+Invitation expiry/revocation blocks new submissions. Already-PENDING requests
+remain separately decidable by the correct Owner; reject them separately when
+withdrawing an invitation. Submitted attempts with a syntactically valid code
+count toward the per-account limit; malformed bodies fail validation first.

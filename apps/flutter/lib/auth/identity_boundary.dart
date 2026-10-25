@@ -132,7 +132,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
   @override
   void initState() {
     super.initState();
-    profile = widget.api.me();
+    profile = observeRequest(widget.api.me());
   }
 
   @override
@@ -147,7 +147,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
             } on Exception {
               if (mounted) {
                 setState(() {
-                  profile = widget.api.me();
+                  profile = observeRequest(widget.api.me());
                 });
               }
             }
@@ -164,7 +164,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
                 message:
                     'Backend identity verification unavailable or account not provisioned.',
                 onRetry: () => setState(() {
-                  profile = widget.api.me();
+                  profile = observeRequest(widget.api.me());
                 }),
               );
             }

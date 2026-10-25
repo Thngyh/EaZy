@@ -30,7 +30,7 @@ class _ManagementHomeState extends State<ManagementHome> {
   }
 
   void refresh() => setState(() {
-    properties = widget.api.records('properties');
+    properties = observeRequest(widget.api.records('properties'));
   });
 
   Future<void> create() async {
@@ -173,7 +173,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
   @override
   void initState() {
     super.initState();
-    workspace = load();
+    workspace = observeRequest(load());
     timer = Timer.periodic(const Duration(seconds: 30), (_) {
       if (!refreshing && mounted) {
         refresh();
@@ -212,7 +212,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
   }
 
   void refresh() => setState(() {
-    workspace = load();
+    workspace = observeRequest(load());
   });
   Future<void> mutate(String method, String path, Data body) async {
     await perform(context, () => widget.api.request(method, path, body: body));
@@ -895,7 +895,7 @@ class _JoinPageState extends State<JoinPage> {
   }
 
   void refresh() => setState(() {
-    requests = widget.api.records('join-requests');
+    requests = observeRequest(widget.api.records('join-requests'));
   });
   Future<void> submit() async {
     if (code.text.trim().length < 32 || code.text.trim().length > 64) {
@@ -1008,7 +1008,7 @@ class _DeviceCatalogState extends State<DeviceCatalog> {
   }
 
   void refresh() => setState(() {
-    devices = widget.api.records('devices');
+    devices = observeRequest(widget.api.records('devices'));
   });
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -1207,7 +1207,7 @@ class _ResourceDetailState extends State<ResourceDetail> {
   }
 
   void refresh() => setState(() {
-    data = load();
+    data = observeRequest(load());
   });
   @override
   Widget build(BuildContext context) => Scaffold(

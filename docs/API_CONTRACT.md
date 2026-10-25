@@ -267,3 +267,8 @@ returns the existing ACTIVE tenancy; different scope/ended request returns 409.
 Ordinary create retries can create duplicates after ambiguous network failures;
 financial idempotency is not implemented or implied. Refresh before retrying an
 uncertain create. No external side effect runs inside a transaction retry.
+
+Invitation expiry/revocation blocks new submissions. Already-PENDING requests
+remain separately decidable by the correct Owner; reject them separately when
+withdrawing an invitation. Submitted attempts with a syntactically valid code
+count toward the per-account limit; malformed bodies fail validation first.

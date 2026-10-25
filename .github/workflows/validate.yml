@@ -91,6 +91,7 @@ jobs:
         working-directory: apps/flutter
         run: flutter analyze
       - name: Flutter tests
+        id: widget_tests
         if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
         working-directory: apps/flutter
         run: flutter test
@@ -117,7 +118,7 @@ jobs:
             !**/build/**
             !**/*.keystore
       - name: Android debug build if the runner has an Android SDK
-        if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' && steps.widget_tests.outcome == 'success' }}
         working-directory: apps/flutter
         run: |
           if [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME" ]; then
