@@ -75,6 +75,8 @@ void main() {
         await tester.tap(find.text('Monthly'));
         await tester.pumpAndSettle();
         expect(intervals, ['hour', 'day', 'month']);
+        expect(find.text('Observed kWh'), findsOneWidget);
+        expect(find.byType(Table), findsOneWidget);
         expect(find.textContaining('unallocated'), findsOneWidget);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox());

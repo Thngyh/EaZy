@@ -264,26 +264,43 @@ class _MonitoringPageState extends State<MonitoringPage>
           const Text(
             'No observed usage in these intervals. Coverage: UNKNOWN.',
           ),
-        ...rows.map(
-          (row) => Card(
+        if (rows.isNotEmpty)
+          Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Table(
                 children: [
-                  Text('${row['local_label']} · ${row['observed_kwh']} kWh'),
-                  Text('PARTIAL · revision ${row['revision']}'),
-                  if (row['has_unallocated'] == true)
-                    const Text(
-                      'Boundary-spanning energy is unallocated; this period total is unknown.',
+                  const TableRow(
+                    children: [
+                      Text('Period (MYT)'),
+                      Text('Observed kWh'),
+                      Text('Data quality'),
+                    ],
+                  ),
+                  ...rows.map(
+                    (row) => TableRow(
+                      children: [
+                        Text('${row['local_label']}'),
+                        Text('${row['observed_kwh']} kWh'),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('PARTIAL · revision ${row['revision']}'),
+                            if (row['has_unallocated'] == true)
+                              const Text(
+                                'Boundary-spanning energy is unallocated; this period total is unknown.',
+                              ),
+                            if (row['has_gaps'] == true)
+                              const Text('Reporting gaps present.'),
+                          ],
+                        ),
+                      ],
                     ),
-                  if (row['has_gaps'] == true)
-                    const Text('Reporting gaps present.'),
+                  ),
                 ],
               ),
             ),
           ),
-        ),
         if (cursor != null)
           OutlinedButton(
             onPressed: () => unawaited(load(more: true)),

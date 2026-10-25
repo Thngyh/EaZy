@@ -79,8 +79,8 @@ strict integer sequence 0..2^53−1, timezone-aware ISO measured_at, voltage_v,
 current_a, power_w, cumulative_kwh, units=V,A,W,kWh and connectivity=ONLINE.
 Unknown fields are rejected. Decimal inputs must be nonnegative fixed-point
 strings, at most 12 integer digits and 9 decimal places. NaN, infinities, signs,
-exponents, missing values, floats and booleans are rejected. Output uses fixed
-strings; authoritative deltas/aggregation use Decimal with precision 50.
+exponents, missing values, floats and booleans are rejected. Measurement output uses fixed-point
+strings; checkpoint/aggregate decimal text may use exact exponent notation; authoritative deltas/aggregation use Decimal with precision 50.
 
 Local sanity limits: V≤300, A≤200, W≤60000, kWh≤999999999999; active W must not
 exceed V×A + 1 W (synthetic consistency tolerance). These are software rejection
@@ -212,7 +212,7 @@ erased. No unrevoked direct Tenant stream is enabled.
 Flutter navigation remains Property → Monitoring Point details → Live monitoring /
 usage. The existing Material 3 yellow/white tokens are unchanged. One pair of
 requests at a time, ten-second foreground polling, explicit refresh, current live
-values, readable history cards/table, Hourly/Daily/Monthly selection and bounded
+values, readable usage history table, Hourly/Daily/Monthly selection and bounded
 More intervals are implemented. Failed refresh clears all protected values/history;
 401/403/404 cancels automatic polling and shows the denial. No persistent resource
 cache or direct database listener exists. Offscreen/background device runtime,

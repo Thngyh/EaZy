@@ -5,7 +5,7 @@
 The user explicitly authorized Stage 3 on 25 October 2026 (Asia/Kuala_Lumpur).
 Repository Thngyh/EaZy was confirmed PRIVATE; PR #2 is merged and latest fetched
 main exactly matched `16780d19539ddf06d35a5fdc826ed7042ff5cadd`. No unexpected main
-changes or dirty files existed. Work is on `feat/stage-3-telemetry` only. FYP1
+changes or dirty files existed. Work is on `feat/stage-3-telemetry` only; [Draft PR #3](https://github.com/Thngyh/EaZy/pull/3) targets main. FYP1
 Thngyh/eazy-local, main and historical Stage 0–2 reports are unchanged. No merge,
 deployment or Stage 4 is authorized.
 
@@ -34,7 +34,7 @@ deployment or Stage 4 is authorized.
 - Scoped live/history GET APIs, current Owner/ACTIVE explicit Tenant point grants,
   measured/received timestamps, freshness, quality and simulation provenance.
 - Flutter yellow/white Material 3 live V/A/W/raw kWh, local last-update labels,
-  simulation/freshness, partial history cards, Hourly/Daily/Monthly and bounded
+  simulation/freshness, partial history table, Hourly/Daily/Monthly and bounded
   foreground polling. Failed/denied refresh clears protected values/history.
 
 [Telemetry policies and simulator instructions](STAGE_3_TELEMETRY.md) specify
@@ -66,7 +66,7 @@ exact long-term durations and production TTL/backup validation remain open.
 
 ## Actual validation evidence
 
-Local execution so far:
+Local execution:
 
 | Check | Actual result |
 | --- | --- |
@@ -76,13 +76,41 @@ Local execution so far:
 | Python unit/API | PASS, 71 tests; 8 emulator tests deselected, not counted as passed |
 | Local full Firebase emulator attempt | BLOCKED downloading Firestore 1.22.0 from storage.googleapis.com |
 | Local Flutter analysis/tests/Web/Android | UNAVAILABLE, no local Flutter/Dart SDK |
-| Real emulator + Flutter validation-only CI | PENDING; actual run evidence will be recorded before completion |
+| Real emulator + Flutter validation-only CI | See the source-specific runner results below |
 
-The local failure is an execution-environment download restriction, not evidence
-that integration tests passed. No skipped check is counted as a pass. Genuine
-runner validation is required before reporting Stage 3 complete. Historical
-Stage 1/2 tests remain in the suite. Repository links/secrets/diff and final
-inspection results will be recorded with the final source identity.
+The local failure is an execution-environment download restriction. The authorized
+GitHub runner supplies genuine emulator/SDK evidence; no skipped check counts as a
+pass. All Stage 1/2 tests remain, and their assertions are preserved. The only
+Stage 2 test-file change redacts authorization headers in fixture representations.
+OpenAPI inspection passed: 27 paths, 41 schemas, no ingestion route. Actionlint
+1.7.7, Git whitespace and repository safeguards passed: 119 selected files,
+133 local Markdown links and secret patterns. D01–D24, the reserved financial/
+control specs, historical reports and direct-client deny rules are unchanged.
+
+Runner [40209305239](https://github.com/Thngyh/EaZy/actions/runs/40209305239) validates
+source `d034dae56cdad0568511037ae60c65d3bf61e36d`:
+
+| Check | Actual result |
+| --- | --- |
+| Python Ruff format/lint, strict mypy, unit/API | PASS, 71 tests |
+| Real Auth, Firestore and RTDB integration | PASS, 8 tests; no skipped integration checks |
+| Genuine Flutter 3.38.5 PowerShell/Bash bootstrap and locked resolution | PASS |
+| Committed Dart formatting and Flutter analyze | PASS, no analyzer issues |
+| Flutter widget/API tests | PASS, 18 tests |
+| Flutter Web local-configuration build | PASS |
+| Android debug local-configuration build | PASS, genuine app-debug.apk built |
+
+Final requirement review changed the history-card presentation to an actual
+responsive usage table and added a widget assertion for its columns. A follow-up
+validation run for this UI change is pending; the successful source above is
+retained as pipeline/platform evidence. Final publication will identify the
+validated final source; documentation-only updates do not repeat SDK builds. CI is a single standard Ubuntu job,
+20-minute cap, read-only contents, pinned actions, no persisted Git credentials,
+no Firebase production credentials and no deployment/auto-merge. No larger runner
+or additional parallel agent run is used. Account Actions minutes/storage limits
+are not exposed through the connector; no free-run or budget guarantee is made.
+Upstream Firebase CLI/action-runtime, Starlette/httpx/query, Web wasm/font and
+Gradle warnings do not constitute a production audit or physical validation.
 
 First runner attempt [40208646569](https://github.com/Thngyh/EaZy/actions/runs/40208646569),
 source `2acf83f5ec029fb91edfb06e9c469910dff1a28f`: Python 70 passed;
@@ -96,7 +124,7 @@ before that timeout; denial assertions remain unchanged. Committed formatting
 failed and genuine canonical output was adopted from artifact 12604597390,
 SHA-256 `9c91fc166e00b71880d5d09f53f6e35f70d2d3b0ba20a81972ba771ec4a30260`.
 Native Android files and pubspec.lock were verified unchanged. Android build was
-SKIPPED due to the failing widgets, not counted as passed. The retry run is pending.
+SKIPPED due to the failing widgets, not counted as passed. The corrected run results are recorded above.
 
 ## Security evidence and limits
 
@@ -104,7 +132,7 @@ Unit/API tests exercise Owner isolation, pending/scoped/ended access, reuse of t
 same token after termination, no telemetry-injection route and no safely-additive
 Property total. Real Auth/Firestore/RTDB tests exercise current Firebase identity,
 scoped monitoring revocation and deny-all direct database access, including the
-actual telemetry path. Their runtime results are pending above, not assumed.
+actual telemetry path. All 8 real integration checks passed in the corrected run.
 
 Numerical bounds/tolerance, 120-second freshness/gap and monotonic-only late-data
 handling are implementation proposals, not hardware calibration facts. Software

@@ -138,8 +138,8 @@ cloud release. See [test plan](TEST_PLAN.md) and [open issues](OPEN_ISSUES.md).
 
 **IMPLEMENTATION PROPOSALS, implemented for review:** the following supersedes
 Stage 0 candidate names for Stage 2 only. Domain JSON fields use `snake_case`,
-including approved `prepaidEnabled` as `prepaid_enabled`. Later financial/telemetry
-entities above remain unimplemented. Firestore is the source of truth. SDK
+including approved `prepaidEnabled` as `prepaid_enabled`. Later financial
+entities above remain unimplemented; Stage 3 telemetry is specified separately. Firestore is the source of truth. SDK
 transactions use explicit anonymous emulator credentials, loopback validation and
 no cloud fallback. Direct client rules remain deny-all.
 

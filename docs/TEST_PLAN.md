@@ -8,7 +8,7 @@ units, 390/1100px layouts, interval selection, stale/unknown/loading/error and
 revoked-access polling. This is a test matrix, not pass evidence; consult
 [actual results](STAGE_3_REPORT.md). All Stage 1/2 tests are retained.
 
-Stage 1 executes foundation/security checks only. Actual passed, blocked and
+Historical Stage 1 executed foundation/security checks only. Actual passed, blocked and
 unexecuted checks are recorded in [the Stage 1 report](STAGE_1_REPORT.md); the
 business acceptance matrix below remains a future implementation gate.
 
