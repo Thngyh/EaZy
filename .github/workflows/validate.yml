@@ -23,6 +23,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows-timezone:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: '0.12.23'
+          enable-cache: false
+      - name: Install pinned Python on Windows
+        run: uv python install --no-registry (Get-Content .python-version)
+      - name: Install locked Windows runtime dependencies only
+        run: uv sync --project backend --frozen --no-dev
+      - name: Windows startup and timezone regression without development dependencies
+        run: uv run --project backend --frozen --no-dev python backend/tests/test_timezone.py
+      - name: Install locked Python test dependencies
+        run: uv sync --project backend --frozen
+      - name: Windows Python regression tests
+        run: uv run --project backend --frozen pytest -c backend/pyproject.toml backend/tests -m 'not emulator'
+      - name: Require unchanged dependency files
+        run: git diff --exit-code -- backend/pyproject.toml backend/uv.lock
   foundation:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
