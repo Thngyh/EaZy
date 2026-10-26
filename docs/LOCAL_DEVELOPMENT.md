@@ -1,7 +1,7 @@
 # EaZy local development
 
-Stage 2 management is authorized; financial, telemetry, hardware, AI and cloud
-deployment remain outside scope. All commands below run from the repository root unless a `cd` is shown.
+Stage 3 telemetry/simulation/aggregation is authorized; financial, physical hardware,
+AI and cloud deployment remain outside scope. All commands below run from the repository root unless a `cd` is shown.
 The project stays PRIVATE. Node.js runs Firebase CLI tooling only.
 
 ## Prerequisites and locked dependencies
@@ -167,9 +167,9 @@ Physical-device USB testing requires explicit `adb reverse` mappings for ports
 ## Automated checks
 
 ```bash
-uv run --project backend ruff format --check backend scripts/check_repository.py
-uv run --project backend ruff check backend scripts/check_repository.py
-uv run --project backend mypy --config-file backend/pyproject.toml backend/src
+uv run --project backend ruff format --check backend simulator scripts/check_repository.py
+uv run --project backend ruff check backend simulator scripts/check_repository.py
+uv run --project backend mypy --config-file backend/pyproject.toml backend/src simulator
 uv run --project backend pytest -c backend/pyproject.toml backend/tests -m 'not emulator'
 npm run test:auth
 npm run test:emulators
@@ -196,7 +196,7 @@ simulation is enabled.
 
 Before committing, review `git status --short` and `git diff --cached --check`.
 Use this feature branch and a reviewable PR; do not merge until review and the
-Stage 2 checks and review are complete.
+Stage 3 checks and review are complete.
 
 ## Environment and future boundary
 
@@ -233,7 +233,7 @@ git clone https://github.com/Thngyh/EaZy.git C:\src\EaZy
 
 ```powershell
 Set-Location C:\src\EaZy
-git switch feat/stage-2-property-tenancy
+git switch feat/stage-3-telemetry
 uv sync --project backend --frozen
 npm ci --ignore-scripts --no-audit --no-fund
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
@@ -293,9 +293,9 @@ guarantee.
 Checks from the repository root:
 
 ```powershell
-uv run --project backend ruff format --check backend scripts/check_repository.py
-uv run --project backend ruff check backend scripts/check_repository.py
-uv run --project backend mypy --config-file backend/pyproject.toml backend/src
+uv run --project backend ruff format --check backend simulator scripts/check_repository.py
+uv run --project backend ruff check backend simulator scripts/check_repository.py
+uv run --project backend mypy --config-file backend/pyproject.toml backend/src simulator
 uv run --project backend pytest -c backend/pyproject.toml backend/tests -m 'not emulator'
 npm run test:emulators
 python scripts/check_repository.py
@@ -371,3 +371,21 @@ Emulator data is persistent across requests, not across a restart unless an
 operator deliberately exports it to ignored local storage. No exports are checked
 in or enabled automatically. See [Stage 2 report](STAGE_2_REPORT.md) for runtime
 results and [schema](DATABASE_SCHEMA.md) for current collections.
+
+## Stage 3 simulator and monitoring
+
+Follow [telemetry policies and commands](STAGE_3_TELEMETRY.md) after assigning a
+local logical device to an Owner point. Both Bash and PowerShell can invoke the
+same single-line `uv run --project backend python -m simulator.run` commands.
+The simulator invokes the real backend service/repository locally; it does not
+send a Firebase user token to a device-ingestion endpoint. No HTTP injection
+route exists. Use `--recover` to drain bounded pending projection intents after
+RTDB failure/restart. RTDB is loopback administrative access only.
+
+In Flutter open Identity → Property → Monitoring points → Point / device details
+→ Live monitoring / usage. Use the seeded Tenant only after explicit point approval.
+End the tenancy from the Owner workspace, then refresh/poll the same Tenant view;
+all protected values/history must clear. Zero W and missing readings leave supply
+UNKNOWN. Use the documented deterministic boundary fixtures/unit tests for
+calendar transitions; do not backdate a new assignment to accept historical data.
+Detailed 90-day eligibility is metadata only; no TTL/deletion command is enabled.

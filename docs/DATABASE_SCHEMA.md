@@ -1,5 +1,12 @@
 # Logical database schema
 
+Stage 3 implements acceptedReadings, energyCheckpoints, energyEpochs,
+usageAggregates, telemetryIssues and telemetryProjections with existing snake_case
+fields and deviceBindings.energy_epoch. RTDB uses `/live/{point}/{binding}`.
+The [actual Stage 3 schema and atomic invariants](STAGE_3_TELEMETRY.md) supersede
+Stage 0 candidate telemetry names below. No financial entities or TTL deletion
+policy is introduced. [Stage 2 records](#stage-2-implemented-local-schema) remain.
+
 ## APPROVED REQUIREMENTS
 
 Firestore stores persistent business records; RTDB stores live telemetry.
@@ -118,9 +125,8 @@ outbox state and checkpoint continuity to prevent replayed deductions.
 
 Firestore ingestion cost, write contention, record limits, required indexes, TTL
 support and RTDB rules-based immediate revocation have not been tested. Numeric
-precision/scaling and energy-reset behavior require hardware evidence. No
-business collections have been created. Stage 1 adds deny-all Firestore/RTDB
-client rules; positive grants and business persistence remain unimplemented.
+precision/scaling and energy-reset behavior require hardware evidence. Stage 2/3 local collections are implemented as described in their current sections.
+Direct client rules remain deny-all; production positive grants stay unimplemented.
 
 ## FUTURE DEPLOYMENT VALIDATION
 
@@ -132,8 +138,8 @@ cloud release. See [test plan](TEST_PLAN.md) and [open issues](OPEN_ISSUES.md).
 
 **IMPLEMENTATION PROPOSALS, implemented for review:** the following supersedes
 Stage 0 candidate names for Stage 2 only. Domain JSON fields use `snake_case`,
-including approved `prepaidEnabled` as `prepaid_enabled`. Later financial/telemetry
-entities above remain unimplemented. Firestore is the source of truth. SDK
+including approved `prepaidEnabled` as `prepaid_enabled`. Later financial
+entities above remain unimplemented; Stage 3 telemetry is specified separately. Firestore is the source of truth. SDK
 transactions use explicit anonymous emulator credentials, loopback validation and
 no cloud fallback. Direct client rules remain deny-all.
 

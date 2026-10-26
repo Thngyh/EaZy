@@ -1,5 +1,11 @@
 # Shared Flutter design system
 
+Stage 3 monitoring reuses the existing theme unchanged: responsive metric cards,
+text-labelled freshness/simulation, observed-usage history table and a Material 3
+Hourly/Daily/Monthly selector. Unknown supply, unverified coverage and partial data
+are explicit. No new asset, chart dependency, financial or switching control is
+introduced. See [implemented UI behavior](STAGE_3_TELEMETRY.md).
+
 Stage 1 sources implement the verified palette, Material 3 theme, shared panels/
 states and a minimal responsive development shell. Review follow-up validates the
 SDK, analysis and existing widget tests through GitHub Actions; platform font

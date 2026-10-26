@@ -1,8 +1,15 @@
 # Frontend screen and interaction flows
 
+Stage 3 extends the existing Property → Monitoring Point detail flow with
+Live monitoring / usage. The responsive view polls scoped backend reads, shows
+V/A/W/raw kWh, reporting freshness, simulation provenance and partial hour/day/month
+usage. Denied refresh clears live/history data and stops polling. No direct RTDB
+subscription, supply-state inference, financial or physical control flow is added.
+See [Stage 3 policies](STAGE_3_TELEMETRY.md).
+
 Stage 2 management is implemented as described in the final section: authenticated
 Owner/Tenant property workspaces, units, requests/approval, tenancies, monitoring
-point configuration and logical devices. Earlier financial/live/control/AI flows
+point configuration and logical devices. Earlier financial/control/AI flows
 remain future proposals. [Stage 2 results](STAGE_2_REPORT.md) distinguish runtime
 evidence from unimplemented behavior; [Stage 1](STAGE_1_REPORT.md) remains historical.
 

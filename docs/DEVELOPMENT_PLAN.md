@@ -59,11 +59,11 @@ denied; shared theme/shell renders; no committed secrets; no cloud deployment.
 Financial and hardware behavior remains unimplemented until its specification
 blockers are resolved and its stage is approved.
 
-### Stage 2 — Property, tenancy and monitoring management (implemented for review)
+### Stage 2 — Property, tenancy and monitoring management (approved and merged)
 
 Baseline: merged Stage 1 PR #1 at `2a24c787071e4e01cc7033a82177d5ac61b35651`.
-The user explicitly authorizes `feat/stage-2-property-tenancy` and a Draft PR,
-without merge or Stage 3. Implement local persistent Firestore services/repository,
+Historical Stage 2 approval authorized its feature branch and Draft PR. PR #2
+is now merged at `16780d19539ddf06d35a5fdc826ed7042ff5cadd`. Implement local persistent Firestore services/repository,
 strict API contracts, current scoped authorization and real Flutter forms.
 
 Dependency order: identity/current role → property ownership → units/points →
@@ -77,6 +77,16 @@ updates rejected, Stage 1 tests retained, genuine Flutter analysis/tests/builds,
 updated contracts/evidence and a reviewable draft. Local operator device fixtures
 are the implemented provisioning boundary; production enrollment remains open.
 See [implementation and actual checks](STAGE_2_REPORT.md).
+
+### Stage 3 — Telemetry, simulator and observed usage (explicitly authorized)
+
+The user authorizes `feat/stage-3-telemetry` from merged Stage 2 main, local
+operator simulator ingestion, validation, accepted evidence/checkpoints, recoverable
+RTDB projection, Malaysian per-point aggregates, scoped APIs/UI and real emulator/
+Flutter validation. Finish with a Draft PR to main; do not merge or begin Stage 4.
+Unresolved production authentication, reset, boundary allocation and overlap policies
+are handled through the conservative [Stage 3 subset](STAGE_3_TELEMETRY.md).
+Preserve historical reports. See [actual results and limits](STAGE_3_REPORT.md).
 
 ### Subsequent proposed dependency sequence
 

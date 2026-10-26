@@ -1,5 +1,15 @@
 # System architecture
 
+Stage 3 adds `backend/src/eazy/telemetry/`: strict models/API, independent
+continuity validation, transactional ingestion/aggregation service, projection
+port and RTDB emulator adapter. The operator-only `simulator/` invokes real
+validation/storage; no application telemetry POST route exists. Firestore
+acceptance/checkpoints/aggregates/intent commit together; RTDB CAS happens after
+commit and has bounded recovery. Flutter reads scoped APIs only. See
+[implemented telemetry architecture/policies](STAGE_3_TELEMETRY.md).
+Stage 2 management boundaries below remain in use; financial/control/AI modules
+remain future proposals.
+
 Stage 2 status: `backend/src/eazy/management/api.py` owns transport/Pydantic
 models (`models.py`); `service.py` owns domain rules, current scope and atomic
 transitions; `ports.py` defines Repository/UnitOfWork protocols; `firestore.py`

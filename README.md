@@ -2,12 +2,13 @@
 
 **IoT-Based Smart Prepaid Electricity Monitoring and Management System**
 
-Stage 2 implements local Firestore-backed property/unit management, controlled
-Tenant join approval and revocation, monitoring-point configuration and logical
-device assignment history through FastAPI and the shared Flutter UI. Firebase
-clients remain denied direct database access. Financial, telemetry, hardware,
-AI and cloud deployment modules are not implemented.
-See [Stage 2 results and limitations](docs/STAGE_2_REPORT.md) and
+Stage 3 adds a local-only Python device simulator, validated cumulative energy
+readings/checkpoints, recoverable RTDB live projection, per-point Malaysian
+hour/day/month observed usage and scoped Flutter monitoring. Stage 2 property,
+tenancy and device management remains in place. Direct database clients stay
+denied. Financial, physical hardware/switching, AI and deployment are unimplemented.
+See [Stage 3 report](docs/STAGE_3_REPORT.md),
+[telemetry policies and simulator](docs/STAGE_3_TELEMETRY.md) and
 [local setup including Windows PowerShell](docs/LOCAL_DEVELOPMENT.md).
 
 ## Repository and project identity
@@ -15,8 +16,8 @@ See [Stage 2 results and limitations](docs/STAGE_2_REPORT.md) and
 Target: [Thngyh/EaZy](https://github.com/Thngyh/EaZy), PRIVATE, stable branch `main`.
 A local remote URL does not establish remote existence or privacy; see the
 [verification record](docs/STAGE_1_REPORT.md) for observed status.
-Stage 2 work uses `feat/stage-2-property-tenancy`; `main` remains the approved
-Stage 1 baseline `2a24c787071e4e01cc7033a82177d5ac61b35651`.
+Stage 3 work uses `feat/stage-3-telemetry`, from approved Stage 2 main
+`16780d19539ddf06d35a5fdc826ed7042ff5cadd` (merged PR #2).
 No automatic public deployment is configured.
 
 FYP1 remains separately at [Thngyh/eazy-local](https://github.com/Thngyh/eazy-local),
@@ -59,6 +60,8 @@ controlled-load validation before real installation.
 | [Open issues](docs/OPEN_ISSUES.md) | Unresolved policies and validation work |
 | [Stage 0 verification](docs/STAGE_0_VERIFICATION.md) | Executed documentation/repository checks and limits |
 | [Local development](docs/LOCAL_DEVELOPMENT.md) | Exact install, startup, shutdown and check commands |
+| [Stage 3 report](docs/STAGE_3_REPORT.md) | Telemetry implementation, actual results, limits and manifest |
+| [Telemetry policies](docs/STAGE_3_TELEMETRY.md) | Simulator, trust boundary, counter/aggregation and API details |
 | [Stage 2 report](docs/STAGE_2_REPORT.md) | Implemented management domain, evidence, limitations and manifest |
 | [Stage 1 report](docs/STAGE_1_REPORT.md) | Functional/scaffold boundaries, actual results and full changed-file list |
 
@@ -79,5 +82,5 @@ to ignored `.env` for backend defaults; Flutter takes local Dart defines separat
 The Firebase project is `demo-eazy-local`. Staging/Production settings and cloud
 destinations fail closed. No real keys, service accounts or shared
 emulator exports are needed. Local Auth fixtures generate passwords into an
-ignored owner-readable file. Stage 2 is authorized; Stage 3 requires a new approval. No merge or deployment
+ignored owner-readable file. Stage 3 is explicitly authorized; Stage 4 requires new approval. No merge or deployment
 is automatic.

@@ -63,7 +63,7 @@ class _FoundationShellState extends State<_FoundationShell> {
       const EmptyView(
         title: 'Not yet implemented',
         message:
-            'Live telemetry, wallets, billing, Auto Transfer, power control and AI belong to later stages.',
+            'Wallets, billing, Auto Transfer, power control and AI belong to later stages.',
       ),
     ];
     return Scaffold(

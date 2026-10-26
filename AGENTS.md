@@ -8,20 +8,19 @@ the [decision register](docs/DECISION_LOG.md). Historical FYP1 material never
 overrides it. Preserve `Thngyh/eazy-local` and its branches; do not import its Git
 history, backend, security defects or financial behavior.
 
-Stage 0 and Stage 1 are approved. PR #1 was merged into main at
-`2a24c787071e4e01cc7033a82177d5ac61b35651`. The user authorized **Stage 2 Property,
-Tenancy and Monitoring Point Management** on 25 October 2026 (Asia/Kuala_Lumpur).
-Work only on `feat/stage-2-property-tenancy`; create a Draft PR targeting `main`.
-Do not merge or start Stage 3 without review and explicit approval.
+Stages 0–2 are approved and merged. Stage 2 PR #2 merged at
+`16780d19539ddf06d35a5fdc826ed7042ff5cadd`. The user explicitly authorized
+**Stage 3 Electricity Telemetry, Device Simulator and Usage Aggregation** on
+25 October 2026 (Asia/Kuala_Lumpur). Work only on `feat/stage-3-telemetry` and
+create a Draft PR targeting `main`. Do not merge or begin Stage 4.
 
-Stage 2 includes real local Firestore-backed properties, units, controlled join
-approval, tenancies and immediate revocation, monitoring-point configuration,
-logical device identities/assignment history, authenticated Flutter UI and tests.
-Production signup, role assignment and hardware credential provisioning remain
-unresolved: use only the documented emulator operator fixtures. Preserve all
-approved financial/control requirements without implementing those later modules.
-No wallet/ledger postings, tariffs, Auto Transfer, credit percentages, telemetry,
-firmware, power switching, AI or cloud deployment in this stage.
+Stage 3 adds an emulator operator-only Python simulator/ingestion boundary,
+validated cumulative evidence/checkpoints, RTDB projection recovery, per-point
+hour/day/month observed usage and scoped Flutter monitoring. Production device
+credentials, calibration, reset reconciliation and time-boundary allocation remain
+open. Preserve historical Stage 0–2 evidence and all later financial requirements.
+No wallet/ledger postings, tariffs, Auto Transfer, credit percentages, firmware,
+power switching, AI or cloud deployment in this stage.
 
 Record actual failed, blocked and skipped checks alongside passes. Use genuine
 SDK/emulator execution locally or through bounded validation-only GitHub Actions;
@@ -33,7 +32,7 @@ never fabricate native files, lockfiles or results. No deployment or auto-merge.
   public deployment or commit credentials. An inaccessible repository is not proof
   of absence; inspect an existing repository before any write.
 - Keep `main` stable. Use the authorized isolated feature branch
-  `feat/stage-2-property-tenancy` and review changes before merging.
+  `feat/stage-3-telemetry` and review changes before merging.
 - Flutter/Dart; Python/FastAPI/Pydantic; modular monolith with Service and
   Repository layers; `/api/v1`; Firebase Auth, Firestore, RTDB, Emulators and FCM.
   Use Firebase Hosting and Cloud Run only at an authorized deployment stage.

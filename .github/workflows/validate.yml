@@ -7,6 +7,7 @@ on:
       - '.github/workflows/validate.yml'
       - 'apps/flutter/**'
       - 'backend/**'
+      - 'simulator/**'
       - 'firebase/**'
       - 'scripts/**'
       - 'package.json'
@@ -48,9 +49,9 @@ jobs:
       - name: Python lint, typing, unit tests and repository safeguards
         run: |
           uv sync --project backend --frozen
-          uv run --project backend ruff format --check backend scripts/check_repository.py
-          uv run --project backend ruff check backend scripts/check_repository.py
-          uv run --project backend mypy --config-file backend/pyproject.toml backend/src
+          uv run --project backend ruff format --check backend simulator scripts/check_repository.py
+          uv run --project backend ruff check backend simulator scripts/check_repository.py
+          uv run --project backend mypy --config-file backend/pyproject.toml backend/src simulator
           uv run --project backend pytest -c backend/pyproject.toml backend/tests -m 'not emulator'
           python scripts/check_repository.py
       - name: Install Firebase CLI tooling
@@ -103,7 +104,7 @@ jobs:
         if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: stage2-generated-${{ github.run_id }}-${{ github.run_attempt }}
+          name: stage3-generated-${{ github.run_id }}-${{ github.run_attempt }}
           retention-days: 1
           include-hidden-files: true
           if-no-files-found: error

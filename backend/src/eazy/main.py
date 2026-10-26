@@ -28,6 +28,9 @@ from eazy.management.firestore import FirestoreManagementRepository, FirestoreSc
 from eazy.management.ports import ManagementRepository
 from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
+from eazy.telemetry.api import router as telemetry_router
+from eazy.telemetry.ports import LatestProjection
+from eazy.telemetry.rtdb import RtdbProjection
 
 
 def create_app(
@@ -37,6 +40,7 @@ def create_app(
     identities: IdentityRepository | None = None,
     scopes: ScopeRepository | None = None,
     management_repository: ManagementRepository | None = None,
+    telemetry_projection: LatestProjection | None = None,
 ) -> FastAPI:
     config = settings or load_settings()
     logger = configure_logging()
@@ -55,6 +59,7 @@ def create_app(
         if management_repository is None:
             database = FirestoreManagementRepository(config)
         app.state.management_repository = management_repository or database
+        app.state.telemetry_projection = telemetry_projection or RtdbProjection(config)
         default_scopes: ScopeRepository = (
             FirestoreScopeRepository(database) if database else DenyAllScopeRepository()
         )
@@ -69,7 +74,7 @@ def create_app(
 
     app = FastAPI(
         title="EaZy Local API",
-        version="0.2.0",
+        version="0.3.0",
         lifespan=lifespan,
         responses={
             status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 429, 500, 503)
@@ -155,4 +160,5 @@ def create_app(
         return IdentityResponse(uid=principal.uid, role=principal.role)
 
     app.include_router(management_router, prefix=config.api_prefix)
+    app.include_router(telemetry_router, prefix=config.api_prefix)
     return app

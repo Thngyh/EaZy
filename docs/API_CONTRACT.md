@@ -1,5 +1,11 @@
 # Versioned REST API contract
 
+Stage 3 now implements scoped `GET /api/v1/monitoring-points/{id}/live` and
+`GET .../{id}/usage`. See [precise inputs, responses, quality and pagination](STAGE_3_TELEMETRY.md)
+and generated OpenAPI. Device/HTTP simulator POST routes remain absent/fail closed.
+This supersedes earlier statements that all live/usage endpoints are future
+proposals. Stage 2 management contracts below remain implemented.
+
 Stage 2 management routes are implemented as listed in the **Stage 2 actual API
 contract** section below. Stage 1 health/me/auth verification remain. Earlier
 candidate financial/live/control routes are future proposals, not live endpoints.
@@ -179,7 +185,7 @@ round trips or secret exposure.
 ## Stage 2 actual API contract
 
 **IMPLEMENTATION PROPOSALS, implemented for review:** this section supersedes the
-Stage 0 candidate routes for the management slice; later wallet/live/control/AI
+Stage 0 candidate routes for the management slice; later wallet/control/AI
 routes above remain unimplemented. Generated `/openapi.json` is the precise typed
 contract. Every route below requires Firebase Bearer identity/current role and
 transactional current scope. All paths relative to `/api/v1`.
@@ -210,8 +216,9 @@ transactional current scope. All paths relative to `/api/v1`.
 | GET, POST /monitoring-points/{id}/device-bindings | Page<Binding> / updated Point, Owner mutation |
 | POST /monitoring-points/{id}/device-bindings/end | Updated Point, Owner |
 
-No DELETE, user role assignment, public device registration, telemetry, wallet or
-power endpoint is implemented. Logical device creation is a documented local
+No DELETE, user role assignment, public device registration, telemetry POST,
+wallet or power endpoint is implemented. Stage 3 scoped live/usage reads are
+described above. Logical device creation is a documented local
 operator script only. Tenant binding list returns current assignment only; Owner
 gets history. Parent list routes return only current authorized children.
 

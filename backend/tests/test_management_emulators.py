@@ -21,6 +21,13 @@ from eazy.management.service import ManagementService
 pytestmark = [pytest.mark.emulator, pytest.mark.data_emulator]
 
 
+class RedactedHeaders(dict):
+    """Prevent pytest fixture representations from exposing emulator ID tokens."""
+
+    def __repr__(self):
+        return "<Firebase authorization headers redacted>"
+
+
 @pytest.fixture
 def live():
     config = Settings(_env_file=None, EAZY_ENV="test")
@@ -39,7 +46,10 @@ def live():
                 timeout=10,
             )
             assert result.status_code == 200
-            credentials[label] = (uid, {"Authorization": "Bearer " + result.json()["idToken"]})
+            credentials[label] = (
+                uid,
+                RedactedHeaders({"Authorization": "Bearer " + result.json()["idToken"]}),
+            )
         with TestClient(create_app(config, management_repository=repository)) as client:
             yield client, repository, credentials
     finally:
