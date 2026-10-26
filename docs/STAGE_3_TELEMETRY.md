@@ -60,7 +60,7 @@ an explicit new binding to continue testing, never silently rebaseline it.
 Generate deterministic fixture JSONL without a database:
 
 ```text
-uv run --project backend python -m simulator.fixtures --scenario boundaries --start 2026-10-31T 15:59:55+00:00 --interval-seconds 10 --count 4
+uv run --project backend python -m simulator.fixtures --scenario boundaries --start 2026-10-31T15:59:55+00:00 --interval-seconds 10 --count 4
 ```
 
 This fixed synthetic example crosses Malaysian hour/day/month boundaries. IDs
