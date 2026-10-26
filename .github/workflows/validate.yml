@@ -32,13 +32,12 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version-file: .python-version
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
         with:
           version: '0.12.23'
           enable-cache: false
+      - name: Install pinned Python on Windows
+        run: uv python install --no-registry (Get-Content .python-version)
       - name: Install locked Windows runtime dependencies only
         run: uv sync --project backend --frozen --no-dev
       - name: Windows startup and timezone regression without development dependencies

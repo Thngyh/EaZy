@@ -247,11 +247,16 @@ git clone https://github.com/Thngyh/EaZy.git C:\src\EaZy
 ```powershell
 Set-Location C:\src\EaZy
 git switch main
+uv python install (Get-Content .python-version)
 uv sync --project backend --frozen
 npm ci --ignore-scripts --no-audit --no-fund
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\scripts\bootstrap_flutter.ps1
 ```
+
+The Windows setup uses uv's managed CPython build to install the exact
+`.python-version` pin, including security releases unavailable through
+`actions/setup-python` on Windows. This does not change the project's Python version.
 
 The backend declares `tzdata` as a Windows runtime dependency. Python's `zoneinfo`
 uses this packaged IANA database when Windows has no system timezone database;
