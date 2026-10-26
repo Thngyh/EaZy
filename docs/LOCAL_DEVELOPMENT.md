@@ -253,6 +253,26 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 .\scripts\bootstrap_flutter.ps1
 ```
 
+The backend declares `tzdata` as a Windows runtime dependency. Python's `zoneinfo`
+uses this packaged IANA database when Windows has no system timezone database;
+the application keeps using `Asia/Kuala_Lumpur`. After pulling the fix (or
+checking out its review branch), rerun `uv sync --project backend --frozen` in an
+existing checkout. This installs the locked dependency without an unpinned
+manual `pip install` or a timezone/business-rule workaround.
+
+To verify backend timezone initialization before starting the services:
+
+```powershell
+uv run --project backend --frozen python backend/tests/test_timezone.py
+```
+
+On Windows this regression runs a fresh Python process with system timezone
+lookup disabled, constructs the application, and checks the Malaysian UTC+08:00
+conversion and daily usage boundary. It requires no running Firebase emulators.
+CI also runs it after a production-only `--no-dev` locked install on a genuine
+Windows runner, followed by the Python unit suite. The existing Ubuntu Firebase
+Emulator and Flutter checks remain enabled.
+
 The [PowerShell bootstrap](../scripts/bootstrap_flutter.ps1) checks the genuine SDK
 version, fails on each failed native command, generates official Android files
 only when absent, preserves EaZy Dart sources, installs the same debug-only
