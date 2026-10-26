@@ -17,16 +17,17 @@ function Invoke-EaZyFlutter {
 }
 
 if (-not (Get-Command flutter -ErrorAction SilentlyContinue)) {
-    throw 'Flutter SDK 3.38.5 is required; flutter is not on PATH.'
+    throw 'Flutter SDK 3.47.8 (Dart 3.13.7) is required; flutter is not on PATH.'
 }
 $eazyVersionOutput = & flutter --version --machine
 if ($LASTEXITCODE -ne 0) {
     throw 'Could not read the installed Flutter SDK version.'
 }
 $eazyVersion = ($eazyVersionOutput -join "`n") | ConvertFrom-Json
-if ($eazyVersion.frameworkVersion -ne '3.38.5') {
-    throw 'Use the pinned Flutter SDK 3.38.5 before generating platform files.'
+if ($eazyVersion.frameworkVersion -ne '3.47.8' -or ($eazyVersion.dartSdkVersion -split '\s+')[0] -ne '3.13.7') {
+    throw 'Use the pinned Flutter SDK 3.47.8 (Dart 3.13.7) before generating platform files.'
 }
+Write-Output 'Using Flutter 3.47.8 / Dart 3.13.7.'
 
 try {
     $eazyAndroid = Join-Path $eazyApp 'android'

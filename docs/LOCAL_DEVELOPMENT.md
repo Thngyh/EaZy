@@ -10,7 +10,7 @@ The project stays PRIVATE. Node.js runs Firebase CLI tooling only.
 - Node.js 22 or 24 (tested 24.19.0) and npm; Firebase CLI 15.34.1 is pinned in
   [package.json](../package.json) and [package-lock.json](../package-lock.json).
 - Java 21 for the Firestore/RTDB emulators.
-- Flutter 3.38.5, Dart 3.10.x, Chrome for Web and Android SDK/emulator for Android.
+- Flutter 3.47.8, Dart 3.13.7, Chrome for Web and Android SDK/emulator for Android.
   The Flutter SDK pin is in [the app](../apps/flutter/.flutter-version).
 - First-time downloads require access to official package registries and
   `storage.googleapis.com`. This execution environment blocks that host, so the
@@ -20,8 +20,8 @@ The project stays PRIVATE. Node.js runs Firebase CLI tooling only.
 
 Python dependencies are resolved in [uv.lock](../backend/uv.lock). Use frozen
 installation; update locks deliberately. Flutter direct dependency versions are
-pinned; the genuine [pubspec.lock](../apps/flutter/pubspec.lock) was generated with
-Flutter 3.38.5 on the GitHub runner and reviewed with its native Android output.
+pinned; maintain [pubspec.lock](../apps/flutter/pubspec.lock) with the pinned
+Flutter 3.47.8 SDK, preserving compatible package versions during SDK upgrades.
 Both bootstrap scripts enforce the existing lock; dependency updates are deliberate.
 
 ```bash
@@ -43,7 +43,7 @@ included; an existing native project is preserved. Local SDK execution is still
 blocked, while CI supplies actual analysis/tests/build evidence. No application-
 specific native business logic is added.
 
-The official template selects Gradle 8.14 (`-all` distribution), Android Gradle
+The existing native project retains Gradle 8.14 (`-all` distribution), Android Gradle
 Plugin 8.11.1 and Kotlin 2.2.20. Java/Kotlin language targets are 17; the documented
 JDK 21 is used to run Gradle and Firebase emulators. Follow Flutter's generated
 ignore rules: SDK-injected `gradlew`, `gradlew.bat`, wrapper JAR, plugin registrant,
@@ -213,7 +213,11 @@ and visual review on Windows/physical Android remain unresolved.
 ## Windows PowerShell setup
 
 Use Windows PowerShell 5.1 or PowerShell 7, Git, Python 3.12, uv, Node.js 22/24,
-Java 21, Flutter **3.38.5** (including Dart) and Chrome. For Android, install
+Java 21, Flutter **3.47.8** (including Dart **3.13.7**) and Chrome. Download this
+exact SDK from the [official Flutter SDK archive](https://docs.flutter.dev/install/archive),
+extract it to a user-writable directory such as `C:\src\flutter`, and add its
+`bin` directory to your user PATH. Verify both versions with `flutter --version`;
+avoid a floating `flutter upgrade` when reproducing this checkout. For Android, install
 Android Studio, its SDK/command-line tools and an emulator; accept SDK licenses
 with `flutter doctor --android-licenses`. Ensure `flutter`, `uv`, `node`, `npm`
 and `java` are on PATH; Windows may require a new terminal after installation.
@@ -233,7 +237,7 @@ git clone https://github.com/Thngyh/EaZy.git C:\src\EaZy
 
 ```powershell
 Set-Location C:\src\EaZy
-git switch feat/stage-3-telemetry
+git switch main
 uv sync --project backend --frozen
 npm ci --ignore-scripts --no-audit --no-fund
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
