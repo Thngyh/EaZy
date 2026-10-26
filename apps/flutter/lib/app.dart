@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'auth/identity_boundary.dart';
 import 'auth/identity_gateway.dart';
 import 'core/api_client.dart';
@@ -62,8 +63,7 @@ class _FoundationShellState extends State<_FoundationShell> {
       IdentityBoundary(identity: widget.identity, api: widget.api),
       const EmptyView(
         title: 'Not yet implemented',
-        message:
-            'Wallets, billing, Auto Transfer, power control and AI belong to later stages.',
+        message: 'Wallets, billing, Auto Transfer, power control and AI belong to later stages.',
       ),
     ];
     return Scaffold(

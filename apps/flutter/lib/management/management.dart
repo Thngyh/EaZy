@@ -1,6 +1,8 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../core/api_client.dart';
 import '../monitoring/monitoring.dart';
 import '../design/states.dart';
@@ -113,9 +115,7 @@ class _ManagementHomeState extends State<ManagementHome> {
             if (rows.isEmpty) {
               return EmptyView(
                 title: 'No properties',
-                message: owner
-                    ? 'Create your first property.'
-                    : 'Submit a join request. Access starts only after Owner approval.',
+                message: owner ? 'Create your first property.' : 'Submit a join request. Access starts only after Owner approval.',
               );
             }
             return ListView.builder(
@@ -615,9 +615,8 @@ Future<Data?> perform(
     return await action();
   } on Exception catch (error) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(failure(error))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failure(error))));
     }
     return null;
   }
@@ -1097,9 +1096,8 @@ Future<void> assignDevice(
     devices = await api.records('devices');
   } on Exception catch (e) {
     if (context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(failure(e))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(failure(e))));
     }
     return;
   }

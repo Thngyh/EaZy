@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../core/api_client.dart';
 import '../design/states.dart';
 import '../management/management.dart';
@@ -161,8 +162,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
           builder: (context, snapshot) {
             if (snapshot.hasError) {
               return ErrorView(
-                message:
-                    'Backend identity verification unavailable or account not provisioned.',
+                message: 'Backend identity verification unavailable or account not provisioned.',
                 onRetry: () => setState(() {
                   profile = observeRequest(widget.api.me());
                 }),

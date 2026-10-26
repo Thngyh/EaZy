@@ -23,6 +23,8 @@ installation; update locks deliberately. Flutter direct dependency versions are
 pinned; maintain [pubspec.lock](../apps/flutter/pubspec.lock) with the pinned
 Flutter 3.47.8 SDK, preserving compatible package versions during SDK upgrades.
 Both bootstrap scripts enforce the existing lock; dependency updates are deliberate.
+See the [Flutter 3.47.8 upgrade report](FLUTTER_3_47_8_UPGRADE.md) for SDK provenance,
+the six required transitive dependency changes and actual validation evidence.
 
 ```bash
 uv sync --project backend --frozen
@@ -52,6 +54,13 @@ build commands supply the wrappers; avoid invoking bare Gradle before that setup
 The application ID is a development placeholder, release signing is not configured
 for production, and generated launcher icons are Flutter's development placeholders.
 Use debug/local commands only; no release or deployment is authorized.
+
+These Android build-tool versions meet Flutter 3.47.8's supported minimums. The
+SDK warns that future Flutter releases will require newer Gradle/AGP/Kotlin;
+this isolated upgrade retains the compatible versions. The SDK-generated
+`android.builtInKotlin=false` and `android.newDsl=false` settings preserve the
+existing Kotlin plugin and Android DSL. The full Android debug build is covered
+by the linked upgrade report and PR evidence.
 
 ## Start and stop Firebase
 
