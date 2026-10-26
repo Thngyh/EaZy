@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+
 import 'identity_gateway.dart';
 
 class FirebaseIdentityGateway implements IdentityGateway {

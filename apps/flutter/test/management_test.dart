@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:eazy/core/api_client.dart';
 import 'package:eazy/core/environment.dart';
 import 'package:eazy/design/theme.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
 import 'foundation_test.dart' show TestIdentity;
 
 http.Response json(Object data, [int status = 200]) =>
@@ -43,32 +45,29 @@ Widget host(Widget child) => MaterialApp(
 );
 
 void main() {
-  test(
-    'mutation sends Firebase token, version and no client ownership; conflict remains an error',
-    () async {
-      final api = apiWith((request) async {
-        expect(request.url.path, '/api/v1/properties/$propertyId');
-        expect(request.method, 'PATCH');
-        expect(request.headers['Authorization'], 'Bearer fixture-only-token');
-        expect(jsonDecode(request.body), {
-          'name': 'Updated',
-          'expected_version': 1,
-        });
-        return json({
-          'error': {'code': 'STALE_VERSION'},
-        }, 409);
+  test('mutation sends Firebase token, version and no client ownership; conflict remains an error', () async {
+    final api = apiWith((request) async {
+      expect(request.url.path, '/api/v1/properties/$propertyId');
+      expect(request.method, 'PATCH');
+      expect(request.headers['Authorization'], 'Bearer fixture-only-token');
+      expect(jsonDecode(request.body), {
+        'name': 'Updated',
+        'expected_version': 1,
       });
-      await expectLater(
-        api.request(
-          'PATCH',
-          'properties/$propertyId',
-          body: {'name': 'Updated', 'expected_version': 1},
-        ),
-        throwsA(isA<ApiFailure>().having((e) => e.status, 'status', 409)),
-      );
-      api.close();
-    },
-  );
+      return json({
+        'error': {'code': 'STALE_VERSION'},
+      }, 409);
+    });
+    await expectLater(
+      api.request(
+        'PATCH',
+        'properties/$propertyId',
+        body: {'name': 'Updated', 'expected_version': 1},
+      ),
+      throwsA(isA<ApiFailure>().having((e) => e.status, 'status', 409)),
+    );
+    api.close();
+  });
   test(
     'pagination follows server cursor and rejects a repeating cursor',
     () async {

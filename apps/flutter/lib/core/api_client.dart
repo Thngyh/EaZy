@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../auth/identity_gateway.dart';
 import 'environment.dart';
 
@@ -31,9 +33,8 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
   }) async {
-    final uri = Uri.parse(
-      '${environment.apiBase}/$path',
-    ).replace(queryParameters: query);
+    final uri = Uri.parse('${environment.apiBase}/$path')
+        .replace(queryParameters: query);
     final request = http.Request(method, uri)..followRedirects = false;
     if (authenticated) {
       final token = await identity.idToken();

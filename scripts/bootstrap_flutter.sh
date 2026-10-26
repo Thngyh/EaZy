@@ -2,14 +2,15 @@
 set -euo pipefail
 eazy_root="$(cd "$(dirname "$0")/.." && pwd)"
 if ! command -v flutter >/dev/null; then
-  echo 'Flutter SDK 3.38.5 is required; flutter is not on PATH.' >&2
+  echo 'Flutter SDK 3.47.8 (Dart 3.13.7) is required; flutter is not on PATH.' >&2
   exit 1
 fi
-eazy_version="$(flutter --version --machine | python3 -c 'import json,sys; print(json.load(sys.stdin)["frameworkVersion"])')"
-if [ "$eazy_version" != '3.38.5' ]; then
-  echo 'Use the pinned Flutter SDK 3.38.5 before generating platform files.' >&2
+eazy_version="$(flutter --version --machine | python3 -c 'import json,sys; v=json.load(sys.stdin); print(v["frameworkVersion"], v["dartSdkVersion"].split()[0])')"
+if [ "$eazy_version" != '3.47.8 3.13.7' ]; then
+  echo 'Use the pinned Flutter SDK 3.47.8 (Dart 3.13.7) before generating platform files.' >&2
   exit 1
 fi
+echo 'Using Flutter 3.47.8 / Dart 3.13.7.'
 # Generate official native templates without overwriting EaZy application sources.
 if [ ! -f "$eazy_root/apps/flutter/android/settings.gradle.kts" ]; then
   eazy_generated="$(mktemp -d)"

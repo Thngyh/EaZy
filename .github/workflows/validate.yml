@@ -71,8 +71,14 @@ jobs:
         uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
-          flutter-version: '3.38.5'
+          flutter-version: '3.47.8'
           cache: false
+      - name: Report genuine Flutter and Dart SDK versions
+        if: ${{ !cancelled() && steps.flutter.outcome == 'success' }}
+        working-directory: apps/flutter
+        run: |
+          flutter --version --machine
+          dart --version
       - name: PowerShell bootstrap with the genuine SDK
         id: bootstrap
         if: ${{ !cancelled() && steps.flutter.outcome == 'success' }}
@@ -130,3 +136,6 @@ jobs:
             echo 'Android debug build SKIPPED: Android SDK is unavailable.'
             echo 'Android debug build SKIPPED: Android SDK unavailable.' >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Require committed SDK-generated configuration
+        if: ${{ !cancelled() && steps.bootstrap.outcome == 'success' }}
+        run: git diff --exit-code -- apps/flutter/pubspec.lock apps/flutter/analysis_options.yaml apps/flutter/android
