@@ -23,18 +23,33 @@ Existing Stage 0–3 models, auth roles, Property/tenancy/point relationships,
 telemetry processing and dependency lockfiles are retained. The only existing
 management rule extension blocks disabling prepaid with a funded wallet.
 
-## Validation status (final CI in progress)
+## Validation results
 
-- Local Ubuntu Python regression/unit suite: 103 passed, 13 emulator tests deselected (31 new wallet cases; 72 existing cases).
-- Local lint, formatting, strict typing, Markdown links and secret-pattern safeguards: passed.
-- Local actual Firebase Auth emulator regression: 1 passed, 115 deselected.
-- Local locked runtime timezone startup: 1 passed.
-- Local emulator integration: blocked before tests by network rejection of the
-  Firestore emulator JAR download from `storage.googleapis.com`.
-- Local Flutter bootstrap: blocked by network rejection of the Dart SDK download
-  from `storage.googleapis.com`.
-- Native Windows, real emulators, Flutter static/widget checks, Web and Android:
-  pending validation-only repository CI. No results are inferred from source inspection.
+| Check | Actual result |
+| --- | --- |
+| Local Ubuntu Python unit/regression | 103 passed; 13 emulator tests deselected |
+| CI Ubuntu Python unit/regression | 103 passed; 13 emulator tests deselected |
+| CI native Windows Python unit/regression | 103 passed; 13 emulator tests deselected |
+| Native Windows locked runtime/timezone startup without dev dependencies | 1 passed |
+| Local locked runtime/timezone startup | 1 passed |
+| Local actual Firebase Auth emulator regression, including verified auth_time | 1 passed; 115 other tests deselected |
+| CI real Auth, Firestore and RTDB emulator integration | 13 passed; 103 other tests deselected |
+| Python lint, formatting, strict typing | Passed locally and in CI |
+| Repository Markdown/secret-pattern safeguards | Passed locally and in CI |
+| Pinned Flutter bootstrap via PowerShell and Bash; lock reproducibility | Passed in CI |
+| Dart formatting and Flutter static analysis | Passed in CI; no analyzer findings |
+| Flutter widget/presentation regression | 27 passed (9 new wallet cases) |
+| Flutter Web build with development config | Passed in CI |
+| Android debug APK with development config | Passed in CI; app-debug.apk built |
+
+Local full Firestore/RTDB emulator integration was blocked before tests because the
+network policy rejected the emulator JAR download from `storage.googleapis.com`.
+Local Flutter bootstrap was blocked by the same host policy for the Dart SDK.
+Those platform/data checks were therefore not run locally; genuine CI execution
+supplies the results above. No blocked local attempt is counted as a pass. There
+are no waived tests. The marker deselections above are deliberate separation of
+unit and emulator runs, not missing overall coverage. Existing upstream Starlette
+HTTPX and SDK filter deprecation warnings remain; dependencies were not changed.
 
 The initial wallet test collection encountered a missing bracket, corrected before
 unit validation. CI run [40504234000](https://github.com/Thngyh/EaZy/actions/runs/40504234000)
@@ -52,8 +67,7 @@ contract requires `name`. The race fixture now supplies the complete request,
 preserving the API contract. That run also established clean Flutter analysis and
 27 passing widget tests. CI now retains a one-day JUnit diagnostic artifact without
 changing test commands, permissions or failure propagation. Superseded runs are
-not treated as final passes. Final source/build evidence will be recorded below
-before handoff.
+not treated as final passes. The completed final source/build evidence is recorded below.
 
 ## Remaining policy and technical boundaries
 
@@ -70,6 +84,25 @@ Production IAM/retention/backup/index/load/rate-limit policies remain out of sco
 The Home Wallet survives ended tenancy, with no automatic withdrawal or refund.
 The Draft PR must remain unmerged pending explicit user review and authorization.
 
+## Final validation source
+
+The complete implementation source is `1f030e280d03ed2cf2a766d04f43971a523058f5`.
+Validation run: [40506978572](https://github.com/Thngyh/EaZy/actions/runs/40506978572).
+Windows completed 103 Python tests and the standalone locked runtime/timezone
+startup regression. The real Auth/Firestore/RTDB emulator step completed all 13
+tests; the one-day JUnit artifact is `emulator-results-40506978572-1`. Flutter analysis,
+27 widget tests, Web compilation and the Android debug APK build passed. Both
+`foundation` and `windows-timezone` jobs completed successfully, with no failed or
+skipped final validation gates.
+A final documentation-only commit records the completed evidence without changing
+this tested source. The final report-only change is checked locally with the
+repository link/secret-pattern safeguards and `git diff --check`; the workflow's
+existing path filters do not rerun platform builds for a documentation-only commit.
+There are 45 new test cases: 31 Python wallet cases, 5 real-emulator cases and 9
+Flutter wallet cases. Across the Ubuntu unit, emulator and Flutter suites, all
+143 distinct cases pass; the Windows job additionally reruns the Python suite.
+The repository remains private, main remains at the verified base, the PR is Draft,
+no auto-merge is enabled and no deployment has occurred.
 
 ## Financial invariants and security evidence
 
