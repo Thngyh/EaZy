@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:eazy/auth/identity_gateway.dart';
+import 'package:eazy/core/api_client.dart';
+import 'package:eazy/core/environment.dart';
+import 'package:eazy/design/theme.dart';
+import 'package:eazy/wallets/wallets.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'foundation_test.dart' show TestIdentity;
+
+http.Response response(Object data, [int status = 200]) => http.Response(jsonEncode(data), status);
+ApiClient api(Future<http.Response> Function(http.Request) handler, {IdentityGateway? identity}) => ApiClient(LocalEnvironment(), identity ?? TestIdentity(), client: MockClient(handler));
+Widget host(Widget child) => MaterialApp(theme: eazyTheme(), home: child);
+const personalId = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const homeId = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+const pointId = 'cccccccccccccccccccccccccccccccc';
+const personal = <String, Object?>{'id': personalId, 'wallet_type': 'personal', 'available_sen': 0, 'status': 'active'};
+const home = <String, Object?>{'id': homeId, 'wallet_type': 'home', 'monitoring_point_id': pointId, 'available_sen': 2500, 'status': 'active'};
+
+class RecentIdentity extends TestIdentity implements RecentIdentityGateway {
+  int reauthentications = 0;
+  @override
+  bool get requiresPassword => true;
+  @override
+  Future<void> reauthenticate({String? password}) async { expect(password, 'fixture-password'); reauthentications++; }
+}
+
+void main() {
+  test('money uses exact integer sen', () {
+    expect(money(1), 'RM0.01');
+    expect(money(10001), 'RM100.01');
+    expect(money(-120), 'RM-1.20');
+  });
+  for (final width in [390.0, 1100.0]) {
+    testWidgets('wallet overview and pending state at $width', (tester) async {
+      tester.view.physicalSize = Size(width, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final client = api((request) async {
+        if (request.url.path.endsWith('/personal')) return response(personal);
+        if (request.url.path.endsWith('/home')) return response({'items': [home], 'next_cursor': null});
+        return response({'items': [{'amount_sen': 500, 'status': 'pending', 'created_at': '2026-10-27T00:00:00Z'}], 'next_cursor': null});
+      });
+      await tester.pumpWidget(host(WalletHome(api: client, profile: const IdentityProfile('tenant', 'TENANT'))));
+      await tester.pumpAndSettle();
+      expect(find.text('Personal Wallet'), findsOneWidget);
+      expect(find.textContaining('Empty wallet'), findsOneWidget);
+      expect(find.textContaining('Pending verification'), findsOneWidget);
+      expect(find.text('Authorized Home Wallets'), findsOneWidget);
+      expect(find.textContaining('Test administrator'), findsNothing);
+      expect(tester.takeException(), isNull);
+      client.close();
+    });
+  }
+  testWidgets('loading, access revoked and retry', (tester) async {
+    final pending = Completer<http.Response>();
+    final client = api((_) => pending.future);
+    await tester.pumpWidget(host(WalletDetail(api: client, profile: const IdentityProfile('tenant', 'TENANT'), walletId: homeId, homes: const [home])));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    pending.complete(response({'error': {'code': 'NOT_FOUND'}}, 404));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Access revoked'), findsOneWidget);
+    client.close();
+  });
+  testWidgets('network retry preserves exact operation payload and key', (tester) async {
+    final bodies = <String>[];
+    final client = api((request) async {
+      bodies.add(request.body);
+      expect(request.headers['Authorization'], 'Bearer fixture-only-token');
+      if (bodies.length == 1) throw http.ClientException('Test transport interruption');
+      return response({'id': 'operation', 'status': 'pending'});
+    });
+    await tester.pumpWidget(host(WalletOperationPage(api: client, walletId: personalId, kind: 'topup')));
+    await tester.enterText(find.byType(TextField).first, '10.25');
+    await tester.tap(find.text('Confirm simulated operation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry same request'), findsOneWidget);
+    await tester.tap(find.text('Retry same request'));
+    await tester.pumpAndSettle();
+    expect(bodies[0], bodies[1]);
+    final payload = jsonDecode(bodies[0]) as Map;
+    expect(payload['amount'], '10.25');
+    expect(payload['destination_wallet_id'], personalId);
+    expect(payload.containsKey('available_sen'), isFalse);
+    expect(find.text('Pending verification'), findsOneWidget);
+    client.close();
+  });
+  testWidgets('transfer shows insufficient funds from backend', (tester) async {
+    final client = api((request) async => response({'error': {'code': 'INSUFFICIENT_FUNDS'}}, 409));
+    await tester.pumpWidget(host(WalletOperationPage(api: client, walletId: personalId, kind: 'transfer', homes: const [home])));
+    await tester.enterText(find.byType(TextField).first, '80');
+    await tester.tap(find.text('Confirm simulated operation'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Insufficient funds'), findsOneWidget);
+    client.close();
+  });
+  testWidgets('Owner adjustment reauthenticates without sending password to backend', (tester) async {
+    final identity = RecentIdentity();
+    final client = api((request) async {
+      expect(identity.reauthentications, 1);
+      expect(request.url.path, '/api/v1/wallets/$homeId/adjustments');
+      expect(request.body.contains('fixture-password'), isFalse);
+      final body = jsonDecode(request.body) as Map;
+      expect(body['reason'], 'Fixture correction');
+      return response({'id': 'posted', 'status': 'posted', 'receipt_id': 'receipt'});
+    }, identity: identity);
+    await tester.pumpWidget(host(WalletOperationPage(api: client, walletId: homeId, kind: 'adjustment')));
+    await tester.enterText(find.byType(TextField).at(0), '1');
+    await tester.enterText(find.byType(TextField).at(1), 'Fixture correction');
+    await tester.enterText(find.byType(TextField).at(2), 'fixture-password');
+    await tester.ensureVisible(find.text('Confirm simulated operation'));
+    await tester.tap(find.text('Confirm simulated operation'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Success'), findsOneWidget);
+    expect(find.text('View receipt'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    client.close();
+  });
+  testWidgets('history pagination and committed receipt', (tester) async {
+    var calls = 0;
+    final client = api((request) async {
+      if (request.url.path.contains('/receipts/')) return response({'amount_sen': 100, 'transaction_id': 'tx', 'receipt_id': 'receipt', 'status': 'posted', 'transaction_type': 'transfer', 'posted_at': '2026-10-27', 'source_type': 'personal', 'destination_type': 'home', 'reason': ''});
+      calls++;
+      expect(request.url.queryParameters['cursor'], calls == 1 ? null : 'cursor');
+      return response({'items': calls == 1 ? [{'delta_sen': 100, 'transaction_type': 'transfer', 'status': 'posted', 'posted_at': '2026-10-27', 'transaction_id': 'tx', 'receipt_id': 'receipt', 'reason': ''}] : [], 'next_cursor': calls == 1 ? 'cursor' : null});
+    });
+    await tester.pumpWidget(host(WalletHistoryPage(api: client, walletId: homeId)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    expect(calls, 2);
+    await tester.tap(find.textContaining('RM1.00'));
+    await tester.pumpAndSettle();
+    expect(find.text('FYP test credit · Simulated receipt'), findsOneWidget);
+    expect(find.text('status: posted'), findsOneWidget);
+    client.close();
+  });
+  testWidgets('isolated verifier interface handles rejection', (tester) async {
+    var decided = false;
+    final client = api((request) async {
+      if (request.method == 'POST') {
+        expect(request.url.path.endsWith('/reject'), isTrue);
+        decided = true;
+        return response({'status': 'rejected'});
+      }
+      return response({'items': decided ? [] : [{'id': 'operation', 'amount_sen': 500, 'requester_uid': 'tenant', 'destination_wallet_id': personalId, 'created_at': '2026-10-27'}], 'next_cursor': null});
+    });
+    await tester.pumpWidget(host(TestAdminPage(api: client)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reject'));
+    await tester.pumpAndSettle();
+    expect(find.text('Request rejected'), findsOneWidget);
+    expect(find.text('No requests pending verification.'), findsOneWidget);
+    client.close();
+  });
+}

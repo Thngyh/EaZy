@@ -3,14 +3,17 @@ import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../design/states.dart';
 import '../management/management.dart';
+import '../wallets/wallets.dart';
 import 'identity_gateway.dart';
 
 class IdentityBoundary extends StatelessWidget {
   const IdentityBoundary({
     required this.identity,
     required this.api,
+    this.testAdmin = false,
     super.key,
   });
+  final bool testAdmin;
   final IdentityGateway identity;
   final ApiClient api;
 
@@ -34,6 +37,7 @@ class IdentityBoundary extends StatelessWidget {
         key: ValueKey(user.uid),
         identity: identity,
         api: api,
+        testAdmin: testAdmin,
       );
     },
   );
@@ -120,8 +124,10 @@ class _VerifiedIdentity extends StatefulWidget {
   const _VerifiedIdentity({
     required this.identity,
     required this.api,
+    this.testAdmin = false,
     super.key,
   });
+  final bool testAdmin;
   final IdentityGateway identity;
   final ApiClient api;
   @override
@@ -171,6 +177,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
             if (!snapshot.hasData) {
               return const LoadingView();
             }
+            if (widget.testAdmin) return TestAdminPage(api: widget.api);
             return ManagementHome(api: widget.api, profile: snapshot.data!);
           },
         ),

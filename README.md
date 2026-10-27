@@ -1,3 +1,9 @@
+> Stage 4 Wallet & Financial Ledger is implemented for Draft PR review on the
+> authorized Stage 4 feature branch. See [wallet/API documentation](docs/STAGE_4_WALLETS.md)
+> and the [validation report](docs/STAGE_4_REPORT.md). Financial simulation defaults
+> off and requires explicit emulator-only opt-in. The Stage 3 baseline below is
+> retained as historical context.
+
 # EaZy FYP2
 
 **IoT-Based Smart Prepaid Electricity Monitoring and Management System**
@@ -82,5 +88,5 @@ to ignored `.env` for backend defaults; Flutter takes local Dart defines separat
 The Firebase project is `demo-eazy-local`. Staging/Production settings and cloud
 destinations fail closed. No real keys, service accounts or shared
 emulator exports are needed. Local Auth fixtures generate passwords into an
-ignored owner-readable file. Stage 3 is explicitly authorized; Stage 4 requires new approval. No merge or deployment
+ignored owner-readable file. Stage 4 was explicitly authorized on 27 October 2026; merge and deployment still require separate approval. No merge or deployment
 is automatic.

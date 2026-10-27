@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../core/api_client.dart';
 import '../monitoring/monitoring.dart';
+import '../wallets/wallets.dart';
 import '../design/states.dart';
 
 typedef Data = Map<String, Object?>;
@@ -72,6 +73,7 @@ class _ManagementHomeState extends State<ManagementHome> {
               onPressed: refresh,
               child: const Text('Refresh properties'),
             ),
+            OutlinedButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WalletHome(api: widget.api, profile: widget.profile))), child: const Text('Wallets')),
             if (owner)
               FilledButton(
                 onPressed: create,

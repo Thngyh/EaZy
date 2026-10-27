@@ -14,6 +14,7 @@ class EaZyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'EaZy',
     theme: eazyTheme(),
+    routes: {'/test-admin': (_) => Scaffold(body: IdentityBoundary(identity: identity, api: api, testAdmin: true))},
     home: _FoundationShell(identity: identity, api: api),
   );
 }

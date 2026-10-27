@@ -113,3 +113,13 @@ backend authorization are the Stage 3 solution; no claim of a revocable producti
 stream exists. Polling/UI evidence is separate from physical Android/browser E2E,
 accessibility and human calibration checks. Historical Git transport limitations
 above describe Stage 0/2, not a newly verified current authorization failure.
+
+## Stage 4 review follow-up (27 October 2026)
+
+Stage 4 implementation scope is now explicitly authorized. See
+[wallet decisions and limits](STAGE_4_WALLETS.md) and [validation](STAGE_4_REPORT.md).
+Remaining items: full Friendly Smart Home v2 screen-reference parity; federated
+provider/device re-authentication validation; production IAM, retention, backup,
+indexes, rate limiting and load sizing; future manual settlement/reversal policy.
+Outstanding settlement, reference thresholds, automatic transfer and hardware
+control remain deferred and are not enabled by wallet funding.
