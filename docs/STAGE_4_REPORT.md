@@ -9,6 +9,50 @@ See [wallet architecture, API, limits and security](STAGE_4_WALLETS.md),
 [source specification](STAGE_4_SPECIFICATION.md) and
 [readiness review](STAGE_4_READINESS.md).
 
+## Final review refinements — 27 October 2026
+
+The user authorized P2 history ordering and P3 failed-transaction UX refinements
+on the existing Draft PR #7, from branch head
+`366f30c7da8c01d81f4df0b874a0e15705796aad`. This section supersedes the original
+validation counts below for the refined implementation. No merge, auto-merge,
+deployment or FYP1 change is authorized.
+
+### Behavior and security
+
+- History is newest first by trusted posting timestamp, with descending immutable
+  document ID as a stable tie-breaker. Existing cursor/API shape is retained;
+  authorized cursor resolution feeds the complete two-field keyset boundary.
+- Wallet scope is rechecked on every page. Unknown/foreign cursors fail uniformly,
+  and existing ledger/history evidence is never rewritten. A composite index is
+  added to the declarative emulator configuration; no index is deployed.
+- Confirmed terminal failures offer **Start New Transaction**, which clears inputs,
+  enables a different amount/destination and allocates a fresh key only for the
+  user's new operation. Network/5xx/identity/conflict uncertainty retains the old
+  payload and key; pending/successful outcomes do not offer a new-operation action.
+- An in-flight guard prevents double submission. Existing branding, server posting,
+  financial authorization, privacy and idempotency controls are preserved.
+
+### Current validation
+
+- Local Python unit/regression: **105 passed**, 14 emulator cases deselected.
+- Local Python formatting/lint/strict typing: passed.
+- Real emulator, Flutter/static, Web/Android and Windows checks: CI pending.
+- The managed environment's previously observed emulator/Flutter download blocks
+  remain documented; genuine CI is required for those platform checks.
+
+Tests now cover out-of-order posting times, timestamp ties crossing page boundaries,
+new postings between page requests, scoped/invalid cursors, revocation, unchanged
+ledger evidence, changed amount/destination with a new key, failed/rejected results,
+uncertain committed outcomes through transport/401/409/503 retries, and double taps.
+
+### Remaining limitations
+
+History is a live keyset traversal rather than a snapshot spanning requests. Newer
+postings above a cursor appear on refresh. Production index deployment remains
+out of scope. Existing full-v2-reference and federated-provider device-validation
+limitations below remain unchanged. Final CI evidence and exact refinement-file
+manifest will be recorded here before handoff.
+
 ## Implemented scope
 
 Personal Wallets for provisioned Owner/Tenant users; independent prepaid point
@@ -23,7 +67,7 @@ Existing Stage 0–3 models, auth roles, Property/tenancy/point relationships,
 telemetry processing and dependency lockfiles are retained. The only existing
 management rule extension blocks disabling prepaid with a funded wallet.
 
-## Validation results
+## Original Stage 4 validation results
 
 | Check | Actual result |
 | --- | --- |
@@ -84,7 +128,7 @@ Production IAM/retention/backup/index/load/rate-limit policies remain out of sco
 The Home Wallet survives ended tenancy, with no automatic withdrawal or refund.
 The Draft PR must remain unmerged pending explicit user review and authorization.
 
-## Final validation source
+## Original Stage 4 validation source
 
 The complete implementation source is `1f030e280d03ed2cf2a766d04f43971a523058f5`.
 Validation run: [40506978572](https://github.com/Thngyh/EaZy/actions/runs/40506978572).
@@ -154,7 +198,7 @@ as FYP test credit and displays actual pending/posted/rejected/failed results.
 
 ## Exact changed-file manifest
 
-40 changed files relative to the verified base. Dependency lockfiles,
+41 changed files relative to the verified base. Dependency lockfiles,
 telemetry implementation, Firebase rules, workflow permissions and FYP1 are unchanged.
 
 ```text
@@ -198,4 +242,5 @@ docs/STAGE_4_READINESS.md
 docs/STAGE_4_REPORT.md
 docs/STAGE_4_SPECIFICATION.md
 docs/STAGE_4_WALLETS.md
+firebase/firestore.indexes.json
 ```

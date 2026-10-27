@@ -143,8 +143,21 @@ wallet and include `direction: credit|debit` and a 1–120-character reason. Dec
 require an idempotency key and accept an optional bounded reason. Client UID, role,
 balance, timestamp and verification status fields are forbidden.
 
-Pages use `items`, `next_cursor`, limit 1–50 and opaque document-ID cursors, ordered
-by document ID for stable bounded traversal rather than chronological order.
+Pages retain `items`, `next_cursor`, limit 1–50 and opaque document-ID cursors.
+Financial transaction history is ordered by trusted `posted_at` descending, then
+immutable projection document ID (`__name__`) descending to break timestamp ties.
+The cursor remains the last returned projection ID. After authorizing the wallet,
+the backend resolves that record's stored timestamp in the same transaction and
+uses the full `(posted_at, document ID)` boundary for `start_after`. Missing or
+foreign-wallet anchors receive the same `INVALID_CURSOR` 422 response; revoked
+wallet access is denied before cursor resolution. No timestamps are accepted from
+the caller, and no ledger or history record is rewritten. The required composite
+index is declared in [Firestore indexes](../firebase/firestore.indexes.json).
+
+This is live keyset pagination, not a cross-request database snapshot: newly
+posted entries above the current boundary appear on refresh. Existing older
+entries and timestamp ties are traversed without duplicates or gaps. Other
+wallet-discovery/request pages keep their existing document-ID ordering.
 Tenant Home discovery pages at most two tenancies (100 granted points), keeping
 wallet initialization within Firestore write bounds; continue using `next_cursor`.
 The current UI fetches authorized wallet/request pages up to the existing client
@@ -152,7 +165,7 @@ pagination bound; transaction history explicitly loads one page at a time.
 
 Errors reuse `AppError` and the existing sanitized envelope. Codes include
 `AUTH_REQUIRED`, `FORBIDDEN`, scope-hiding `NOT_FOUND`, `INVALID_REQUEST`,
-`INVALID_AMOUNT`, `INVALID_CURRENCY`, `INSUFFICIENT_FUNDS`, `IDEMPOTENCY_CONFLICT`,
+`INVALID_AMOUNT`, `INVALID_CURRENCY`, `INVALID_CURSOR`, `INSUFFICIENT_FUNDS`, `IDEMPOTENCY_CONFLICT`,
 `INELIGIBLE_WALLET`, `INACTIVE_WALLET`, `BALANCE_LIMIT`, `RECENT_AUTH_REQUIRED`,
 `SIMULATION_DISABLED`, `SELF_APPROVAL_FORBIDDEN`, `OPERATION_FINAL`, `FUNDED_WALLET`
 and retryable `DATABASE_UNAVAILABLE`. Pending revocation failure is represented by
@@ -165,7 +178,15 @@ Personal overview, authorized Home detail, transfers, simulated funding, request
 outcomes, paginated history, committed receipts and Owner-only adjustments. Loading,
 empty, pending, success, rejected, insufficient-funds, revoked, failure and network
 states are driven by backend results. Submission locks semantic inputs and retains
-the operation key on retry, including an uncertain network outcome.
+the operation key on retry, including an uncertain network outcome. Confirmed
+`failed`/`rejected` outcomes and definitive `INSUFFICIENT_FUNDS`, `BALANCE_LIMIT`
+or `INVALID_AMOUNT` declines offer **Start New Transaction**. That explicit action
+clears the form, enables amount/destination edits and generates a fresh operation
+key without sending a request. Successful and pending operations do not offer it.
+Network failures, 5xx responses, identity errors and idempotency conflicts retain
+the same key and locked details for retry; those responses do not establish that
+an earlier uncertain attempt failed. Submissions are guarded while in flight, and
+confirmed terminal failures cannot be resubmitted through the old form.
 
 The verifier page is isolated at the explicit Flutter `/test-admin` route
 (default Web hash routing: `/#/test-admin`) with no ordinary navigation link.
