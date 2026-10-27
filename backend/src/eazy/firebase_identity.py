@@ -9,7 +9,7 @@ from firebase_admin import auth, credentials
 from google.auth.credentials import AnonymousCredentials
 
 from eazy.config import Settings
-from eazy.domain import AppError, Role
+from eazy.domain import AppError, Role, VerifiedIdentity
 
 
 class EmulatorCredential(credentials.Base):  # type: ignore[misc]  # Firebase SDK is untyped.
@@ -37,14 +37,17 @@ class FirebaseIdentityAdapter:
                 "EMULATOR_CONFIGURATION_CHANGED", "Local identity configuration changed.", 503
             )
 
-    def verify(self, token: str) -> str:
+    def verify(self, token: str) -> VerifiedIdentity:
         self._assert_emulator()
         try:
             claims: dict[str, Any] = auth.verify_id_token(token, app=self.app, check_revoked=True)
             uid = claims.get("uid")
             if not isinstance(uid, str) or not uid:
                 raise ValueError("Missing UID")
-            return uid
+            authenticated_at = claims.get("auth_time")
+            return VerifiedIdentity(
+                uid, authenticated_at if type(authenticated_at) is int else None
+            )
         except (
             ValueError,
             auth.InvalidIdTokenError,

@@ -17,6 +17,7 @@ class FirestoreUnitOfWork:
     def __init__(self, client: Any, transaction: Any) -> None:
         self.client = client
         self.transaction = transaction
+        self.creates: set[tuple[str, str]] = set()
         self.pending: dict[tuple[str, str], Record] = {}
 
     def get(self, collection: str, key: str) -> Record | None:
@@ -46,12 +47,27 @@ class FirestoreUnitOfWork:
             )
         return [cast(Record, snap.to_dict()) for snap in query.stream(transaction=self.transaction)]
 
+    def create(self, collection: str, key: str, value: Record) -> None:
+        self.creates.add((collection, key))
+        self.pending[collection, key] = dict(value)
+
     def put(self, collection: str, key: str, value: Record) -> None:
+        if collection in {
+            "ledgerTransactions",
+            "walletTransactions",
+            "financialAuditEvents",
+            "financialDecisions",
+        }:
+            raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.pending[collection, key] = dict(value)
 
     def flush(self) -> None:
         for (collection, key), value in self.pending.items():
-            self.transaction.set(self.client.collection(collection).document(key), value)
+            reference = self.client.collection(collection).document(key)
+            if (collection, key) in self.creates:
+                self.transaction.create(reference, value)
+            else:
+                self.transaction.set(reference, value)
 
 
 class FirestoreManagementRepository:

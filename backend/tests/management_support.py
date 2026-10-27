@@ -13,7 +13,19 @@ class MemoryUnit:
     def get(self, collection, key):
         return deepcopy(self.records.get((collection, key)))
 
+    def create(self, collection, key, value):
+        if (collection, key) in self.records:
+            raise AppError("IMMUTABLE_CONFLICT", "Record already exists.", 409)
+        self.records[collection, key] = deepcopy(value)
+
     def put(self, collection, key, value):
+        if collection in {
+            "ledgerTransactions",
+            "walletTransactions",
+            "financialAuditEvents",
+            "financialDecisions",
+        }:
+            raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.records[collection, key] = deepcopy(value)
 
     def find(self, collection, filters, *, limit=51, after=None):
