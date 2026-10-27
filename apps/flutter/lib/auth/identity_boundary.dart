@@ -177,7 +177,9 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
             if (!snapshot.hasData) {
               return const LoadingView();
             }
-            if (widget.testAdmin) return TestAdminPage(api: widget.api);
+            if (widget.testAdmin) {
+              return TestAdminPage(api: widget.api);
+            }
             return ManagementHome(api: widget.api, profile: snapshot.data!);
           },
         ),

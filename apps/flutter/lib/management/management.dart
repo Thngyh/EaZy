@@ -73,7 +73,15 @@ class _ManagementHomeState extends State<ManagementHome> {
               onPressed: refresh,
               child: const Text('Refresh properties'),
             ),
-            OutlinedButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => WalletHome(api: widget.api, profile: widget.profile))), child: const Text('Wallets')),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      WalletHome(api: widget.api, profile: widget.profile),
+                ),
+              ),
+              child: const Text('Wallets'),
+            ),
             if (owner)
               FilledButton(
                 onPressed: create,

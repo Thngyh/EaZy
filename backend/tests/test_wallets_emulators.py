@@ -104,6 +104,17 @@ def test_real_auth_concurrent_transfers_approvals_and_reconciliation(wallets):
     )
     success_index = next(i for i, response in enumerate(transfers) if response.status_code == 200)
     replay = post(client, "wallets/transfers", tenant, requests[success_index])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        replays = list(
+            pool.map(
+                lambda _: client.post(
+                    "/api/v1/wallets/transfers", headers=tenant, json=requests[success_index]
+                ),
+                range(2),
+            )
+        )
+    assert [r.status_code for r in replays] == [200, 200]
+    assert all(r.json()["transaction_id"] == replay["transaction_id"] for r in replays)
     conflict = client.post(
         "/api/v1/wallets/transfers", headers=tenant, json={**requests[success_index], "amount": "1"}
     )
@@ -231,3 +242,58 @@ def test_real_firestore_failed_commit_leaves_no_partial_posting(wallets):
         client.get(f"/api/v1/wallets/{home['id']}/transactions", headers=owner).json()["items"]
         == []
     )
+
+
+@pytest.mark.parametrize("revoke", ["tenancy", "prepaid"])
+def test_real_firestore_authorization_configuration_race_serializes(wallets, revoke):
+    client, repository, actors = wallets
+    owner, tenant, admin = [actors[k][1] for k in ("owner", "tenant", "other")]
+    home, lease = setup_home(client, owner, tenant)
+    pending = post(client, "wallets/topup-requests", tenant, money(home, "10"))
+
+    def approval():
+        return client.post(
+            f"/api/v1/admin/topup-requests/{pending['id']}/approve",
+            headers=admin,
+            json={"idempotency_key": uuid4().hex},
+        )
+
+    def revocation():
+        if revoke == "tenancy":
+            return client.post(
+                f"/api/v1/tenancies/{lease['id']}/end", headers=owner, json={"expected_version": 1}
+            )
+        return client.patch(
+            f"/api/v1/monitoring-points/{home['monitoring_point_id']}",
+            headers=owner,
+            json={"expected_version": 1, "prepaid_enabled": False},
+        )
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        a = pool.submit(approval)
+        r = pool.submit(revocation)
+        approved, revoked = a.result(), r.result()
+    assert approved.status_code == 200
+    operation = approved.json()
+    balance = (
+        repository.client.collection("wallets")
+        .document(home["id"])
+        .get()
+        .to_dict()["available_sen"]
+    )
+    assert operation["status"] in {"posted", "failed"}
+    assert balance == (1000 if operation["status"] == "posted" else 0)
+    ledger = repository.client.collection("ledgerTransactions").document(pending["id"]).get()
+    assert ledger.exists == (operation["status"] == "posted")
+    if revoke == "tenancy":
+        assert revoked.status_code == 200
+        assert client.get(f"/api/v1/wallets/{home['id']}", headers=tenant).status_code == 404
+    else:
+        assert revoked.status_code == (409 if balance else 200)
+        point = (
+            repository.client.collection("monitoringPoints")
+            .document(home["monitoring_point_id"])
+            .get()
+            .to_dict()
+        )
+        assert point["prepaid_enabled"] == bool(balance)

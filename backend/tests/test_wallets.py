@@ -351,3 +351,55 @@ def test_api_contracts_and_auth_claim_propagation(finance):
             },
         )
         assert result.status_code == 200
+
+
+def test_declined_key_stays_declined_after_funding_and_home_uniqueness(finance):
+    s, repo, m, owner, tenant, admin, home, _ = finance
+    request = body(home, "1", "declined_00000001")
+    with pytest.raises(AppError, match="INSUFFICIENT_FUNDS"):
+        s.transfer(tenant, request)
+    personal = s.personal(tenant)
+    fund(s, tenant, admin, personal)
+    with pytest.raises(AppError, match="INSUFFICIENT_FUNDS"):
+        s.transfer(tenant, request)
+    assert s.detail(tenant, personal["id"])["available_sen"] == 10000
+    assert s.detail(tenant, home["id"])["available_sen"] == 0
+    point = m.create_child(
+        owner,
+        home["property_id"],
+        "monitoring_point",
+        {"name": "Independent", "description": "", "unit_id": None, "prepaid_enabled": True},
+    )
+    homes = s.homes(owner, 20, None)["items"]
+    second = next(w for w in homes if w["monitoring_point_id"] == point["id"])
+    assert second["id"] != home["id"] and second["available_sen"] == 0
+    assert s.homes(tenant, 20, None)["items"] == [s.detail(tenant, home["id"])]
+
+
+def test_concurrent_same_key_posts_one_transfer(finance):
+    s, repo, _, _, tenant, admin, home, _ = finance
+    personal = s.personal(tenant)
+    fund(s, tenant, admin, personal)
+    request = body(home, "80", "concurrent_00001")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        outcomes = list(pool.map(lambda _: s.transfer(tenant, request), range(2)))
+    assert outcomes[0] == outcomes[1]
+    assert s.detail(tenant, personal["id"])["available_sen"] == 2000
+    assert s.detail(tenant, home["id"])["available_sen"] == 8000
+    assert len([v for (c, _), v in repo.records.items() if c == "ledgerTransactions"]) == 2
+
+
+def test_frozen_wallet_role_revocation_and_currency_fail_closed(finance):
+    s, repo, _, _, tenant, admin, home, _ = finance
+    personal = s.personal(tenant)
+    with pytest.raises(AppError, match="INVALID_CURRENCY"):
+        s.topup(tenant, {**body(personal), "currency": "USD"})
+    op = s.topup(tenant, body(home))
+    result = s.decide(
+        admin, op["id"], True, {"idempotency_key": "verification_0001"}, lambda uid: None
+    )
+    assert result["status"] == "failed"
+    repo.run(lambda tx: tx.put("wallets", personal["id"], {**personal, "status": "frozen"}))
+    with pytest.raises(AppError, match="INACTIVE_WALLET"):
+        s.topup(tenant, body(personal))
+    assert s.detail(tenant, home["id"])["available_sen"] == 0
