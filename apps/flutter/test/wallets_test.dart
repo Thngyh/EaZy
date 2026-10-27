@@ -270,7 +270,7 @@ void main() {
     await tester.tap(find.textContaining('RM1.00'));
     await tester.pumpAndSettle();
     expect(find.text('FYP test credit · Simulated receipt'), findsOneWidget);
-    expect(find.text('status: posted'), findsOneWidget);
+    expect(find.text('Status: posted'), findsOneWidget);
     client.close();
   });
   testWidgets('isolated verifier interface handles rejection', (tester) async {

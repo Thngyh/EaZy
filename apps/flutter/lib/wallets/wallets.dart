@@ -7,6 +7,22 @@ import '../auth/identity_gateway.dart';
 import '../design/states.dart';
 
 typedef WalletData = Map<String, Object?>;
+const receiptFields = <String, String>{
+  'Transaction reference': 'transaction_id',
+  'Receipt reference': 'receipt_id',
+  'Type': 'transaction_type',
+  'Status': 'status',
+  'Posted at': 'posted_at',
+  'Reason': 'reason',
+};
+String accountLabel(Object? type) => switch (type) {
+  'personal' => 'Personal Wallet',
+  'home' => 'Home Wallet',
+  'mock_clearing' => 'Simulated funding',
+  'mock_adjustment' => 'Owner simulation adjustment',
+  _ => 'Unavailable',
+};
+
 String money(int sen) =>
     'RM${sen < 0 ? '-' : ''}${sen.abs() ~/ 100}.${(sen.abs() % 100).toString().padLeft(2, '0')}';
 String walletError(Object? error) {
@@ -683,17 +699,10 @@ class _ReceiptBodyState extends State<_ReceiptBody> {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           Text(money(row['amount_sen'] as int)),
-          for (final key in [
-            'transaction_id',
-            'receipt_id',
-            'transaction_type',
-            'status',
-            'posted_at',
-            'source_type',
-            'destination_type',
-            'reason',
-          ])
-            SelectableText('$key: ${row[key]}'),
+          for (final field in receiptFields.entries)
+            SelectableText('${field.key}: ${row[field.value]}'),
+          Text('From: ${accountLabel(row['source_type'])}'),
+          Text('To: ${accountLabel(row['destination_type'])}'),
         ],
       );
     },
