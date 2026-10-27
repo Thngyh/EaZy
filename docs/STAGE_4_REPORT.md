@@ -32,13 +32,43 @@ deployment or FYP1 change is authorized.
 - An in-flight guard prevents double submission. Existing branding, server posting,
   financial authorization, privacy and idempotency controls are preserved.
 
-### Current validation
+### Final refinement validation
 
 - Local Python unit/regression: **105 passed**, 14 emulator cases deselected.
 - Local Python formatting/lint/strict typing: passed.
-- Real emulator, Flutter/static, Web/Android and Windows checks: CI pending.
-- The managed environment's previously observed emulator/Flutter download blocks
-  remain documented; genuine CI is required for those platform checks.
+- Initial refinement CI [40527602646](https://github.com/Thngyh/EaZy/actions/runs/40527602646):
+  105 Python tests passed on Ubuntu and Windows, 14 real-emulator tests passed,
+  33 Flutter tests passed, static analysis passed, and Web compilation passed.
+  The committed-format guard found two noncanonical Dart files; the pinned SDK's
+  formatted artifact was applied. The run was superseded during Android validation.
+- The final clean rerun [40528538308](https://github.com/Thngyh/EaZy/actions/runs/40528538308)
+  passed both `windows-timezone` and `foundation` jobs against implementation source
+  `c651995b085167cf3975e6ce7963561f36fbd0ba`. No final validation gate failed or was skipped.
+
+| Final CI check | Actual result |
+| --- | --- |
+| Ubuntu Python unit/regression | 105 passed; 14 emulator cases deselected |
+| Native Windows Python unit/regression | 105 passed; 14 emulator cases deselected |
+| Native Windows locked runtime/timezone startup without dev dependencies | 1 passed |
+| Real Firebase Auth/Firestore/RTDB integration | 14 passed; 105 unit cases deselected |
+| Python formatting/lint/strict typing and repository safeguards | Passed |
+| PowerShell/Bash pinned SDK bootstrap and lock reproducibility | Passed |
+| Dart formatting and Flutter static analysis | Passed; 0 formatting changes, no analyzer findings |
+| Flutter widget/presentation tests | 33 passed |
+| Web development build | Passed; build/web produced |
+| Android debug development build | Passed; app-debug.apk produced |
+
+The refinements add nine cases overall: two Python unit cases, one real-emulator
+case and six additional Flutter cases (including parameterized declines). All 152
+cases across the Ubuntu unit, emulator and Flutter suites pass; Windows additionally
+reruns the Python suite. The final report-only commit records these results without
+changing tested runtime code, tests or configuration. It is checked locally with
+repository safeguards and `git diff --check`; existing CI path filters do not rerun
+platform builds for a documentation-only commit.
+
+- Local full-emulator validation was attempted again and blocked before tests by
+  the Firestore JAR download policy. Local Flutter bootstrap remains unavailable
+  under the previously observed SDK download policy; genuine CI supplies those checks.
 
 Tests now cover out-of-order posting times, timestamp ties crossing page boundaries,
 new postings between page requests, scoped/invalid cursors, revocation, unchanged
@@ -50,8 +80,29 @@ uncertain committed outcomes through transport/401/409/503 retries, and double t
 History is a live keyset traversal rather than a snapshot spanning requests. Newer
 postings above a cursor appear on refresh. Production index deployment remains
 out of scope. Existing full-v2-reference and federated-provider device-validation
-limitations below remain unchanged. Final CI evidence and exact refinement-file
-manifest will be recorded here before handoff.
+limitations below remain unchanged. There are no known unresolved defects in these
+two refinements. PR #7 remains Draft, main remains at its verified base, repository
+visibility remains private, and merge/auto-merge/deployment remain unauthorized.
+
+### Exact refinement-file manifest
+
+The following 11 files changed relative to PR head
+`366f30c7da8c01d81f4df0b874a0e15705796aad`. No dependency, branding asset,
+Firestore client rule, telemetry, workflow or FYP1 changes are included.
+
+```text
+apps/flutter/lib/wallets/wallets.dart
+apps/flutter/test/wallets_test.dart
+backend/src/eazy/management/firestore.py
+backend/src/eazy/management/ports.py
+backend/src/eazy/wallets/service.py
+backend/tests/management_support.py
+backend/tests/test_wallets.py
+backend/tests/test_wallets_emulators.py
+docs/STAGE_4_REPORT.md
+docs/STAGE_4_WALLETS.md
+firebase/firestore.indexes.json
+```
 
 ## Implemented scope
 
