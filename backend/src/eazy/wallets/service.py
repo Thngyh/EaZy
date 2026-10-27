@@ -459,9 +459,13 @@ class WalletService:
     def history(self, p: Principal, key: str, limit: int, cursor: str | None) -> Record:
         def read(tx: UnitOfWork, now: str) -> Record:
             self.authorized(tx, p, key)
-            values = tx.find(
-                "walletTransactions", {"wallet_id": key}, limit=limit + 1, after=cursor
-            )
+            position = None
+            if cursor:
+                anchor = tx.get("walletTransactions", cursor)
+                if not anchor or anchor["wallet_id"] != key:
+                    fail("INVALID_CURSOR", "History cursor is not valid for this wallet.", 422)
+                position = (anchor["posted_at"], cursor)
+            values = tx.wallet_history(key, limit=limit + 1, after=position)
             return self.management.page(values, limit)
 
         return self.run(p, read)

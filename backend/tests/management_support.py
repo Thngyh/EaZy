@@ -28,6 +28,16 @@ class MemoryUnit:
             raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.records[collection, key] = deepcopy(value)
 
+    def wallet_history(self, wallet_id, *, limit=51, after=None):
+        values = [
+            deepcopy(value)
+            for (collection, key), value in self.records.items()
+            if collection == "walletTransactions"
+            and value["wallet_id"] == wallet_id
+            and (after is None or (value["posted_at"], key) < after)
+        ]
+        return sorted(values, key=lambda row: (row["posted_at"], row["id"]), reverse=True)[:limit]
+
     def find(self, collection, filters, *, limit=51, after=None):
         def matches(value):
             return all(

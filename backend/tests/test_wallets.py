@@ -403,3 +403,65 @@ def test_frozen_wallet_role_revocation_and_currency_fail_closed(finance):
     with pytest.raises(AppError, match="INACTIVE_WALLET"):
         s.topup(tenant, body(personal))
     assert s.detail(tenant, home["id"])["available_sen"] == 0
+
+
+def test_history_newest_first_ties_and_pagination_during_new_post(finance):
+    from datetime import timedelta
+
+    s, repo, _, owner, tenant, admin, home, _ = finance
+    base = datetime.now(UTC)
+    for i, seconds in enumerate([0, 3, 1, 3, 2, 3]):
+        timestamp = base + timedelta(seconds=seconds)
+        s.clock = lambda timestamp=timestamp: timestamp
+        fund(s, tenant, admin, home, "1", f"history_request_{i:04d}")
+    original = {
+        key: deepcopy(record)
+        for key, record in repo.records.items()
+        if key[0] in {"ledgerTransactions", "walletTransactions"}
+    }
+    expected = sorted(
+        [
+            record
+            for (collection, _), record in original.items()
+            if collection == "walletTransactions" and record["wallet_id"] == home["id"]
+        ],
+        key=lambda row: (row["posted_at"], row["id"]),
+        reverse=True,
+    )
+    first = s.history(owner, home["id"], 2, None)
+    assert first["items"] == expected[:2]
+    assert len({row["posted_at"] for row in first["items"]}) == 1
+    newest = base + timedelta(seconds=4)
+    s.clock = lambda: newest
+    fund(s, tenant, admin, home, "1", "new_history_request")
+    cursor = first["next_cursor"]
+    rows = first["items"]
+    while cursor:
+        page = s.history(owner, home["id"], 2, cursor)
+        rows += page["items"]
+        cursor = page["next_cursor"]
+    assert rows == expected
+    assert len({row["id"] for row in rows}) == 6
+    assert s.history(owner, home["id"], 1, None)["items"][0]["posted_at"] == newest.isoformat()
+    assert all(repo.records[key] == record for key, record in original.items())
+    assert tenant.uid not in str(rows)
+
+
+def test_history_cursor_is_wallet_scoped_and_rechecks_revocation(finance):
+    s, _, m, owner, tenant, admin, home, lease = finance
+    personal = s.personal(tenant)
+    fund(s, tenant, admin, personal)
+    foreign_cursor = s.history(tenant, personal["id"], 1, None)["items"][0]["id"]
+    for cursor in [foreign_cursor, "0" * 64]:
+        with pytest.raises(AppError) as error:
+            s.history(owner, home["id"], 1, cursor)
+        assert error.value.code == "INVALID_CURSOR" and error.value.status == 422
+    with pytest.raises(AppError) as error:
+        s.history(owner, personal["id"], 1, foreign_cursor)
+    assert error.value.status == 404
+    fund(s, tenant, admin, home, "1", "home_history_request")
+    cursor = s.history(tenant, home["id"], 1, None)["items"][0]["id"]
+    m.end_tenancy(owner, lease["id"], lease["version"], "End history access")
+    with pytest.raises(AppError) as error:
+        s.history(tenant, home["id"], 1, cursor)
+    assert error.value.status == 404

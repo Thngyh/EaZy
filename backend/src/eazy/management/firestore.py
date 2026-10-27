@@ -47,6 +47,22 @@ class FirestoreUnitOfWork:
             )
         return [cast(Record, snap.to_dict()) for snap in query.stream(transaction=self.transaction)]
 
+    def wallet_history(
+        self, wallet_id: str, *, limit: int = 51, after: tuple[str, str] | None = None
+    ) -> list[Record]:
+        collection = self.client.collection("walletTransactions")
+        query = (
+            collection.where(filter=FieldFilter("wallet_id", "==", wallet_id))
+            .order_by("posted_at", direction=firestore.Query.DESCENDING)
+            .order_by("__name__", direction=firestore.Query.DESCENDING)
+            .limit(limit)
+        )
+        if after:
+            query = query.start_after(
+                {"posted_at": after[0], "__name__": collection.document(after[1])}
+            )
+        return [cast(Record, snap.to_dict()) for snap in query.stream(transaction=self.transaction)]
+
     def create(self, collection: str, key: str, value: Record) -> None:
         self.creates.add((collection, key))
         self.pending[collection, key] = dict(value)

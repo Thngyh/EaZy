@@ -297,3 +297,99 @@ def test_real_firestore_authorization_configuration_race_serializes(wallets, rev
             .to_dict()
         )
         assert point["prepaid_enabled"] == bool(balance)
+
+
+def test_real_firestore_chronological_history_cursor_and_privacy(wallets):
+    from datetime import UTC, datetime, timedelta
+
+    from eazy.wallets.api import service as wallet_dependency
+    from eazy.wallets.service import WalletService
+
+    client, repository, actors = wallets
+    owner, tenant, admin = [actors[k][1] for k in ("owner", "tenant", "other")]
+    home, lease = setup_home(client, owner, tenant)
+    service = WalletService(repository, client.app.state.settings)
+    client.app.dependency_overrides[wallet_dependency] = lambda: service
+    base = datetime.now(UTC) - timedelta(minutes=1)
+    for seconds in [0, 3, 1, 3, 2, 3]:
+        timestamp = base + timedelta(seconds=seconds)
+        service.clock = lambda timestamp=timestamp: timestamp
+        request = post(client, "wallets/topup-requests", tenant, money(home, "1"))
+        post(
+            client,
+            f"admin/topup-requests/{request['id']}/approve",
+            admin,
+            {"idempotency_key": uuid4().hex},
+        )
+    ledger_before = {
+        doc.id: doc.to_dict()
+        for doc in repository.client.collection("ledgerTransactions")
+        .where("wallet_ids", "array_contains", home["id"])
+        .stream()
+    }
+    expected = sorted(
+        [
+            doc.to_dict()
+            for doc in repository.client.collection("walletTransactions")
+            .where("wallet_id", "==", home["id"])
+            .stream()
+        ],
+        key=lambda row: (row["posted_at"], row["id"]),
+        reverse=True,
+    )
+    path = f"/api/v1/wallets/{home['id']}/transactions"
+
+    def page(cursor=None):
+        params = {"limit": 2}
+        if cursor:
+            params["cursor"] = cursor
+        response = client.get(path, headers=tenant, params=params)
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    first = page()
+    assert first["items"] == expected[:2]
+    assert len({row["posted_at"] for row in first["items"]}) == 1
+    newest = base + timedelta(seconds=4)
+    service.clock = lambda: newest
+    request = post(client, "wallets/topup-requests", tenant, money(home, "1"))
+    post(
+        client,
+        f"admin/topup-requests/{request['id']}/approve",
+        admin,
+        {"idempotency_key": uuid4().hex},
+    )
+    rows, cursor = first["items"], first["next_cursor"]
+    while cursor:
+        following = page(cursor)
+        rows += following["items"]
+        cursor = following["next_cursor"]
+    assert rows == expected and len({row["id"] for row in rows}) == 6
+    assert page()["items"][0]["posted_at"] == newest.isoformat()
+    assert actors["tenant"][0] not in str(rows)
+    assert actors["owner"][0] not in str(rows)
+    personal = client.get("/api/v1/wallets/personal", headers=tenant).json()
+    request = post(client, "wallets/topup-requests", tenant, money(personal, "1"))
+    post(
+        client,
+        f"admin/topup-requests/{request['id']}/approve",
+        admin,
+        {"idempotency_key": uuid4().hex},
+    )
+    private_cursor = client.get(
+        f"/api/v1/wallets/{personal['id']}/transactions", headers=tenant
+    ).json()["items"][0]["id"]
+    for invalid in [private_cursor, "0" * 64]:
+        response = client.get(path, headers=owner, params={"cursor": invalid})
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "INVALID_CURSOR"
+    assert personal["id"] not in str(rows)
+    assert all(
+        repository.client.collection("ledgerTransactions").document(key).get().to_dict() == value
+        for key, value in ledger_before.items()
+    )
+    post(client, f"tenancies/{lease['id']}/end", owner, {"expected_version": 1})
+    assert (
+        client.get(path, headers=tenant, params={"cursor": first["next_cursor"]}).status_code == 404
+    )
+    assert client.get(path, headers=admin).status_code == 404
