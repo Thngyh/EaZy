@@ -328,13 +328,14 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
   final amount = TextEditingController();
   final reason = TextEditingController();
   final password = TextEditingController();
-  final key = newKey();
+  String operationKey = newKey();
   String? destination;
   String direction = 'credit';
   String? error;
   WalletData? result;
   bool busy = false;
   bool submitted = false;
+  bool terminalFailure = false;
   @override
   void initState() {
     super.initState();
@@ -351,7 +352,30 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
     super.dispose();
   }
 
+  void startNewTransaction() {
+    if (busy || !terminalFailure) {
+      return;
+    }
+    setState(() {
+      operationKey = newKey();
+      amount.clear();
+      reason.clear();
+      password.clear();
+      destination = widget.homes.isEmpty
+          ? null
+          : widget.homes.first['id'] as String;
+      direction = 'credit';
+      error = null;
+      result = null;
+      submitted = false;
+      terminalFailure = false;
+    });
+  }
+
   Future<void> submit() async {
+    if (busy || terminalFailure || result != null) {
+      return;
+    }
     if (!RegExp(r'^[0-9]+(?:\.[0-9]{1,2})?$').hasMatch(amount.text) ||
         (widget.kind == 'adjustment' && reason.text.trim().isEmpty)) {
       setState(() {
@@ -379,7 +403,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
       final body = <String, Object?>{
         'amount': amount.text,
         'currency': 'MYR',
-        'idempotency_key': key,
+        'idempotency_key': operationKey,
       };
       final String path;
       if (widget.kind == 'adjustment') {
@@ -397,12 +421,17 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
       if (mounted) {
         setState(() {
           result = response;
+          terminalFailure = const {'failed', 'rejected'}.contains(response['status']);
         });
       }
     } on ApiFailure catch (failure) {
       if (mounted) {
         setState(() {
           error = walletError(failure);
+          terminalFailure =
+              (failure.status == 409 &&
+                  const {'INSUFFICIENT_FUNDS', 'BALANCE_LIMIT'}.contains(failure.code)) ||
+              (failure.status == 422 && failure.code == 'INVALID_AMOUNT');
         });
       }
     } on Exception {
@@ -442,6 +471,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
           if (result == null) ...[
             if (widget.kind == 'transfer')
               DropdownButtonFormField<String>(
+                key: ValueKey('destination-$operationKey'),
                 initialValue: destination,
                 decoration: const InputDecoration(labelText: 'Home Wallet'),
                 items: [
@@ -471,6 +501,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
             if (widget.kind == 'adjustment') ...[
               const SizedBox(height: 12),
               DropdownButtonFormField<String>(
+                key: ValueKey('direction-$operationKey'),
                 initialValue: direction,
                 items: const [
                   DropdownMenuItem(value: 'credit', child: Text('Credit')),
@@ -507,20 +538,23 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
             if (error != null)
               Padding(padding: const EdgeInsets.all(12), child: Text(error!)),
             if (submitted)
-              const Text(
-                'Request details are locked. Retry submits the same operation. Check history before starting another request.',
+              Text(
+                terminalFailure
+                    ? 'This transaction was declined. Start a new transaction to change the details.'
+                    : 'Request details are locked. Retry submits the same operation. Check history before starting another request.',
               ),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: busy ? null : submit,
-              child: Text(
-                busy
-                    ? 'Submitting…'
-                    : submitted
-                    ? 'Retry same request'
-                    : 'Confirm simulated operation',
+            if (!terminalFailure)
+              FilledButton(
+                onPressed: busy ? null : submit,
+                child: Text(
+                  busy
+                      ? 'Submitting…'
+                      : submitted
+                      ? 'Retry same request'
+                      : 'Confirm simulated operation',
+                ),
               ),
-            ),
           ] else ...[
             Text(
               result!['status'] == 'pending'
@@ -544,6 +578,11 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
                 child: const Text('View receipt'),
               ),
           ],
+          if (terminalFailure)
+            OutlinedButton(
+              onPressed: busy ? null : startNewTransaction,
+              child: const Text('Start New Transaction'),
+            ),
         ],
       ),
     );

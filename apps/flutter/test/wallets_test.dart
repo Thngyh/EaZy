@@ -150,6 +150,7 @@ void main() {
     await tester.tap(find.text('Confirm simulated operation'));
     await tester.pumpAndSettle();
     expect(find.text('Retry same request'), findsOneWidget);
+    expect(find.text('Start New Transaction'), findsNothing);
     await tester.tap(find.text('Retry same request'));
     await tester.pumpAndSettle();
     expect(bodies[0], bodies[1]);
@@ -160,26 +161,137 @@ void main() {
     expect(find.text('Pending verification'), findsOneWidget);
     client.close();
   });
-  testWidgets('transfer shows insufficient funds from backend', (tester) async {
-    final client = api(
-      (request) async => response({
-        'error': {'code': 'INSUFFICIENT_FUNDS'},
-      }, 409),
-    );
-    await tester.pumpWidget(
-      host(
-        WalletOperationPage(
-          api: client,
-          walletId: personalId,
-          kind: 'transfer',
-          homes: const [home],
-        ),
-      ),
-    );
-    await tester.enterText(find.byType(TextField).first, '80');
+  for (final decline in ['INSUFFICIENT_FUNDS', 'BALANCE_LIMIT', 'INVALID_AMOUNT']) {
+    testWidgets('confirmed $decline permits new amount and destination', (tester) async {
+      final bodies = <Map<String, Object?>>[];
+      final otherHome = <String, Object?>{
+        ...home,
+        'id': 'd'.padLeft(64, 'd'),
+        'monitoring_point_id': 'e'.padLeft(32, 'e'),
+      };
+      final client = api((request) async {
+        bodies.add(Map<String, Object?>.from(jsonDecode(request.body) as Map));
+        if (bodies.length == 1) {
+          return response({'error': {'code': decline}}, decline == 'INVALID_AMOUNT' ? 422 : 409);
+        }
+        return response({'id': 'new-operation', 'status': 'posted', 'receipt_id': 'new-receipt'});
+      });
+      await tester.pumpWidget(host(WalletOperationPage(
+        api: client, walletId: personalId, kind: 'transfer', homes: [home, otherHome],
+      )));
+      await tester.enterText(find.byType(TextField).first, '80');
+      await tester.tap(find.text('Confirm simulated operation'));
+      await tester.pumpAndSettle();
+      expect(find.text('Retry same request'), findsNothing);
+      expect(tester.widget<TextField>(find.byType(TextField).first).enabled, isFalse);
+      await tester.ensureVisible(find.text('Start New Transaction'));
+      await tester.tap(find.text('Start New Transaction'));
+      await tester.pumpAndSettle();
+      expect(bodies.length, 1);
+      final amountField = tester.widget<TextField>(find.byType(TextField).first);
+      expect(amountField.enabled, isTrue);
+      expect(amountField.controller!.text, isEmpty);
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Point eeeeeeee').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '20.00');
+      await tester.ensureVisible(find.text('Confirm simulated operation'));
+      await tester.tap(find.text('Confirm simulated operation'));
+      await tester.pumpAndSettle();
+      expect(bodies.length, 2);
+      expect(bodies[0]['destination_wallet_id'], homeId);
+      expect(bodies[1]['destination_wallet_id'], otherHome['id']);
+      expect(bodies[1]['amount'], '20.00');
+      expect(bodies[1]['idempotency_key'], isNot(bodies[0]['idempotency_key']));
+      expect(find.textContaining('Success'), findsOneWidget);
+      expect(find.text('Start New Transaction'), findsNothing);
+      expect(tester.takeException(), isNull);
+      client.close();
+    });
+  }
+  for (final status in ['failed', 'rejected']) {
+    testWidgets('confirmed $status outcome starts a fresh operation', (tester) async {
+      final bodies = <Map<String, Object?>>[];
+      final client = api((request) async {
+        bodies.add(Map<String, Object?>.from(jsonDecode(request.body) as Map));
+        return response({'id': 'operation', 'status': bodies.length == 1 ? status : 'pending'});
+      });
+      await tester.pumpWidget(host(WalletOperationPage(api: client, walletId: personalId, kind: 'topup')));
+      await tester.enterText(find.byType(TextField).first, '10');
+      await tester.tap(find.text('Confirm simulated operation'));
+      await tester.pumpAndSettle();
+      expect(find.text('Transaction $status'), findsOneWidget);
+      expect(find.text('View receipt'), findsNothing);
+      await tester.tap(find.text('Start New Transaction'));
+      await tester.pumpAndSettle();
+      expect(bodies.length, 1);
+      await tester.enterText(find.byType(TextField).first, '5');
+      await tester.tap(find.text('Confirm simulated operation'));
+      await tester.pumpAndSettle();
+      expect(bodies[1]['idempotency_key'], isNot(bodies[0]['idempotency_key']));
+      expect(find.text('Pending verification'), findsOneWidget);
+      expect(find.text('Start New Transaction'), findsNothing);
+      client.close();
+    });
+  }
+  testWidgets('uncertain committed transfer retries the same key without a second posting', (tester) async {
+    final bodies = <String>[];
+    final postings = <String>{};
+    final client = api((request) async {
+      bodies.add(request.body);
+      final payload = jsonDecode(request.body) as Map;
+      postings.add(payload['idempotency_key'] as String);
+      if (bodies.length == 1) {
+        throw http.ClientException('Response lost after server commit');
+      }
+      if (bodies.length == 2) {
+        return response({'error': {'code': 'AUTH_REQUIRED'}}, 401);
+      }
+      if (bodies.length == 3) {
+        return response({'error': {'code': 'IDEMPOTENCY_CONFLICT'}}, 409);
+      }
+      if (bodies.length == 4) {
+        return response({'error': {'code': 'DATABASE_UNAVAILABLE'}}, 503);
+      }
+      return response({'id': 'original-operation', 'status': 'posted', 'receipt_id': 'original-receipt'});
+    });
+    await tester.pumpWidget(host(WalletOperationPage(api: client, walletId: personalId, kind: 'transfer', homes: const [home])));
+    await tester.enterText(find.byType(TextField).first, '20');
     await tester.tap(find.text('Confirm simulated operation'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('Insufficient funds'), findsOneWidget);
+    for (var attempt = 0; attempt < 4; attempt++) {
+      expect(find.text('Start New Transaction'), findsNothing);
+      expect(tester.widget<TextField>(find.byType(TextField).first).enabled, isFalse);
+      await tester.ensureVisible(find.text('Retry same request'));
+      await tester.tap(find.text('Retry same request'));
+      await tester.pumpAndSettle();
+    }
+    expect(bodies.length, 5);
+    expect(bodies.toSet().length, 1);
+    expect(postings.length, 1);
+    expect(find.textContaining('Success'), findsOneWidget);
+    expect(find.text('Start New Transaction'), findsNothing);
+    client.close();
+  });
+  testWidgets('double submission while awaiting outcome sends one request', (tester) async {
+    final pending = Completer<http.Response>();
+    var requests = 0;
+    final client = api((request) {
+      requests++;
+      return pending.future;
+    });
+    await tester.pumpWidget(host(WalletOperationPage(api: client, walletId: personalId, kind: 'topup')));
+    await tester.enterText(find.byType(TextField).first, '10');
+    await tester.tap(find.text('Confirm simulated operation'));
+    await tester.tap(find.text('Confirm simulated operation'));
+    await tester.pump();
+    expect(requests, 1);
+    expect(find.text('Start New Transaction'), findsNothing);
+    pending.complete(response({'id': 'pending-operation', 'status': 'pending'}));
+    await tester.pumpAndSettle();
+    expect(find.text('Pending verification'), findsOneWidget);
+    expect(requests, 1);
     client.close();
   });
   testWidgets(
