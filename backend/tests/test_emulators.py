@@ -50,6 +50,9 @@ def local_identity():
 def test_auth_verification_current_role_and_disabled_account(local_identity):
     config, adapter = local_identity.config, local_identity.adapter
     uid, token = local_identity.uid, local_identity.token
+    verified = adapter.verify(token)
+    assert verified.uid == uid
+    assert type(verified.auth_time) is int
     headers = {"Authorization": "Bearer " + token}
     with TestClient(create_app(config)) as client:
         assert client.get("/api/v1/me", headers=headers).json() == {"uid": uid, "role": "TENANT"}

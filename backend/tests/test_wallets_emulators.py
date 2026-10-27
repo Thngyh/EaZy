@@ -266,7 +266,7 @@ def test_real_firestore_authorization_configuration_race_serializes(wallets, rev
         return client.patch(
             f"/api/v1/monitoring-points/{home['monitoring_point_id']}",
             headers=owner,
-            json={"expected_version": 1, "prepaid_enabled": False},
+            json={"name": "Prepaid", "expected_version": 1, "prepaid_enabled": False},
         )
 
     with ThreadPoolExecutor(max_workers=2) as pool:
