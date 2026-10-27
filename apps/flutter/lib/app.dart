@@ -68,7 +68,7 @@ class _FoundationShellState extends State<_FoundationShell> {
       IdentityBoundary(identity: widget.identity, api: widget.api),
       const EmptyView(
         title: 'Not yet implemented',
-        message: 'Wallets, billing, Auto Transfer, power control and AI belong to later stages.',
+        message: 'Billing, Auto Transfer, power control and AI belong to later stages.',
       ),
     ];
     return Scaffold(

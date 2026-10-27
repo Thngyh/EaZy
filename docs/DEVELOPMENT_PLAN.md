@@ -1,5 +1,7 @@
 # Approval-gated development plan
 
+> Stage 4 S4.1–S4.5 was explicitly authorized on 27 October 2026 (Asia/Kuala_Lumpur). See [current implementation and validation](STAGE_4_REPORT.md). Earlier approval gates below remain historical planning context; merge and deployment are still separately gated.
+
 ## APPROVED REQUIREMENTS
 
 Stage 0 ends after repository creation, documentation, validation and initial

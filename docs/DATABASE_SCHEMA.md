@@ -1,5 +1,7 @@
 # Logical database schema
 
+> Stage 4 now implements the financial collections described in [wallet schema and invariants](STAGE_4_WALLETS.md). Those snake_case records supersede the older financial collection proposals below; existing Stage 2–3 collections are preserved.
+
 Stage 3 implements acceptedReadings, energyCheckpoints, energyEpochs,
 usageAggregates, telemetryIssues and telemetryProjections with existing snake_case
 fields and deviceBindings.energy_epoch. RTDB uses `/live/{point}/{binding}`.

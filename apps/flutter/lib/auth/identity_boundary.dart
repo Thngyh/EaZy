@@ -93,7 +93,7 @@ class _LocalSignInState extends State<_LocalSignIn> {
         Text('Emulator sign-in', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         const Text(
-          'Development accounts only. Property management uses the local API. Wallet and control features are not yet implemented.',
+          'Use a local test account for properties, monitoring and simulated wallets. Physical control is unavailable.',
         ),
         const SizedBox(height: 16),
         TextField(

@@ -782,7 +782,7 @@ class _EditDialogState extends State<EditDialog> {
                   title: const Text('Prepaid enabled (configuration only)'),
                 ),
                 const Text(
-                  'Wallets, deductions and power control are not implemented. Physical coverage remains unverified.',
+                  'Wallets use simulated credit. Deductions and power control are unavailable. Physical coverage remains unverified.',
                 ),
               ],
             ],
