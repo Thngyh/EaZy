@@ -11,15 +11,25 @@ history, backend, security defects or financial behavior.
 Stages 0–2 are approved and merged. Stage 2 PR #2 merged at
 `16780d19539ddf06d35a5fdc826ed7042ff5cadd`. The user explicitly authorized
 **Stage 3 Electricity Telemetry, Device Simulator and Usage Aggregation** on
-25 October 2026 (Asia/Kuala_Lumpur). Work only on `feat/stage-3-telemetry` and
-create a Draft PR targeting `main`. Do not merge or begin Stage 4.
+25 October 2026 (Asia/Kuala_Lumpur). That stage is complete.
+
+On 27 October 2026 (Asia/Kuala_Lumpur), the user explicitly authorized
+**Stage 4 S4.1–S4.5: Wallet & Financial Ledger**, under EAZY-S4-SPEC-001 v1.0
+and the readiness review. Work only on `feat/stage-4-wallet-ledger`, from
+verified latest main, and create a Draft PR targeting `main`. Stop for explicit
+user review and merge authorization. Do not merge, enable auto-merge or deploy.
+Stage 4 permits emulator-only simulated funding, Personal/Home Wallets, an
+immutable balanced ledger, idempotent atomic transfers, scoped Owner adjustments
+with recent Firebase re-authentication, and authenticated Flutter wallet UI.
+Preserve Stage 0–3 behavior. No real payments, billing deductions, automatic
+transfers, AI detection or physical electricity cutoff are authorized.
 
 Stage 3 adds an emulator operator-only Python simulator/ingestion boundary,
 validated cumulative evidence/checkpoints, RTDB projection recovery, per-point
 hour/day/month observed usage and scoped Flutter monitoring. Production device
 credentials, calibration, reset reconciliation and time-boundary allocation remain
 open. Preserve historical Stage 0–2 evidence and all later financial requirements.
-No wallet/ledger postings, tariffs, Auto Transfer, credit percentages, firmware,
+Stage 3 introduced no wallet/ledger postings, tariffs, Auto Transfer, credit percentages, firmware,
 power switching, AI or cloud deployment in this stage.
 
 Record actual failed, blocked and skipped checks alongside passes. Use genuine
@@ -32,7 +42,7 @@ never fabricate native files, lockfiles or results. No deployment or auto-merge.
   public deployment or commit credentials. An inaccessible repository is not proof
   of absence; inspect an existing repository before any write.
 - Keep `main` stable. Use the authorized isolated feature branch
-  `feat/stage-3-telemetry` and review changes before merging.
+  `feat/stage-4-wallet-ledger` and await explicit user approval before merging.
 - Flutter/Dart; Python/FastAPI/Pydantic; modular monolith with Service and
   Repository layers; `/api/v1`; Firebase Auth, Firestore, RTDB, Emulators and FCM.
   Use Firebase Hosting and Cloud Run only at an authorized deployment stage.

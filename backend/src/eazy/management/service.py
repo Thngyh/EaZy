@@ -264,6 +264,10 @@ class ManagementService:
             self.version(value, expected)
             if kind == "monitoring_point" and "unit_id" in fields:
                 self.relation(tx, "units", fields["unit_id"], value["property_id"])
+            if kind == "monitoring_point" and fields.get("prepaid_enabled") is False:
+                wallet = tx.get("wallets", digest("home:" + key))
+                if wallet and wallet["available_sen"]:
+                    fail("FUNDED_WALLET", "Settle the funded Home Wallet before disabling prepaid.")
             updated = {**value, **fields, "version": value["version"] + 1, "updated_at": now}
             tx.put(COLLECTIONS[kind], key, updated)
             return updated

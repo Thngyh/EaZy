@@ -31,6 +31,7 @@ from eazy.services import AuthenticationService, AuthorizationService
 from eazy.telemetry.api import router as telemetry_router
 from eazy.telemetry.ports import LatestProjection
 from eazy.telemetry.rtdb import RtdbProjection
+from eazy.wallets.api import router as wallet_router
 
 
 def create_app(
@@ -49,6 +50,7 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.settings = config
         adapter = None
         if verifier is None or identities is None:
             adapter = FirebaseIdentityAdapter(config)
@@ -74,7 +76,7 @@ def create_app(
 
     app = FastAPI(
         title="EaZy Local API",
-        version="0.3.0",
+        version="0.4.0",
         lifespan=lifespan,
         responses={
             status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 429, 500, 503)
@@ -161,4 +163,5 @@ def create_app(
 
     app.include_router(management_router, prefix=config.api_prefix)
     app.include_router(telemetry_router, prefix=config.api_prefix)
+    app.include_router(wallet_router, prefix=config.api_prefix)
     return app

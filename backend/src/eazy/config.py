@@ -23,6 +23,10 @@ class Settings(BaseSettings):
     auth_host: str = Field("127.0.0.1:9099", alias="FIREBASE_AUTH_EMULATOR_HOST")
     firestore_host: str = Field("127.0.0.1:8081", alias="FIRESTORE_EMULATOR_HOST")
     database_host: str = Field("127.0.0.1:9000", alias="FIREBASE_DATABASE_EMULATOR_HOST")
+    financial_simulation: bool = Field(False, alias="EAZY_FINANCIAL_SIMULATION")
+    test_verifier_uids: str = Field("", alias="EAZY_TEST_VERIFIER_UIDS")
+    max_financial_sen: int = Field(100_000, ge=1, le=100_000_000, alias="EAZY_MAX_FINANCIAL_SEN")
+    recent_auth_seconds: int = Field(300, ge=1, le=300, alias="EAZY_RECENT_AUTH_SECONDS")
     web_origins: str = Field("http://localhost:8080", alias="EAZY_WEB_ORIGINS")
 
     @field_validator("auth_host", "firestore_host", "database_host")

@@ -13,8 +13,30 @@ class MemoryUnit:
     def get(self, collection, key):
         return deepcopy(self.records.get((collection, key)))
 
-    def put(self, collection, key, value):
+    def create(self, collection, key, value):
+        if (collection, key) in self.records:
+            raise AppError("IMMUTABLE_CONFLICT", "Record already exists.", 409)
         self.records[collection, key] = deepcopy(value)
+
+    def put(self, collection, key, value):
+        if collection in {
+            "ledgerTransactions",
+            "walletTransactions",
+            "financialAuditEvents",
+            "financialDecisions",
+        }:
+            raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
+        self.records[collection, key] = deepcopy(value)
+
+    def wallet_history(self, wallet_id, *, limit=51, after=None):
+        values = [
+            deepcopy(value)
+            for (collection, key), value in self.records.items()
+            if collection == "walletTransactions"
+            and value["wallet_id"] == wallet_id
+            and (after is None or (value["posted_at"], key) < after)
+        ]
+        return sorted(values, key=lambda row: (row["posted_at"], row["id"]), reverse=True)[:limit]
 
     def find(self, collection, filters, *, limit=51, after=None):
         def matches(value):

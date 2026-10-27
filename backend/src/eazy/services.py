@@ -7,6 +7,7 @@ from eazy.domain import (
     Resource,
     ScopeRepository,
     TokenVerifier,
+    VerifiedIdentity,
 )
 
 
@@ -16,11 +17,16 @@ class AuthenticationService:
         self.identities = identities
 
     def authenticate(self, token: str) -> Principal:
-        uid = self.verifier.verify(token)
+        verified = self.verifier.verify(token)
+        uid = verified.uid if isinstance(verified, VerifiedIdentity) else verified
         role = self.identities.current_role(uid)
         if role is None:
             raise AppError("ACCOUNT_NOT_PROVISIONED", "Account has no supported role.", 403)
-        return Principal(uid=uid, role=role)
+        return Principal(
+            uid=uid,
+            role=role,
+            auth_time=verified.auth_time if isinstance(verified, VerifiedIdentity) else None,
+        )
 
 
 class AuthorizationService:

@@ -427,3 +427,28 @@ all protected values/history must clear. Zero W and missing readings leave suppl
 UNKNOWN. Use the documented deterministic boundary fixtures/unit tests for
 calendar transitions; do not backdate a new assignment to accept historical data.
 Detailed 90-day eligibility is metadata only; no TTL/deletion command is enabled.
+
+
+## Stage 4 financial simulation
+
+Use the existing emulator startup and backend commands above. In your ignored
+local `.env`, opt in with `EAZY_FINANCIAL_SIMULATION=true` and explicitly set
+`EAZY_TEST_VERIFIER_UIDS=local-verifier` after running the Auth fixture seeder.
+The seeder creates `local-verifier` with Owner application role, but its UID gains
+verification authority only through this server setting. Sign in with the generated
+fixture credentials from the ignored owner-readable file; never copy them into Git.
+Restart the backend after configuration changes. Keep `demo-eazy-local` and
+loopback emulator addresses; no real Firebase project is supported.
+
+Open Wallets from the authenticated Owner/Tenant workspace. Request Personal or
+Home test credit, then sign in as the distinct verifier at the explicit Web route
+`/#/test-admin`. Approve/reject there, return to the requesting account, and refresh
+the request/balance. For transfer validation, approve RM100.00 in Personal and make
+an authorized transfer to a prepaid Home Wallet. Pending/rejected requests do not
+change balances. The verifier cannot approve its own request.
+
+Owner Home adjustments prompt for Firebase re-authentication and a reason. Passwords
+go only to Firebase; current verified `auth_time` must be within five minutes.
+See [wallet/API contracts and limits](STAGE_4_WALLETS.md) and
+[actual validation evidence](STAGE_4_REPORT.md). Simulation is off in the committed
+example settings. No bill deductions, automatic transfer or physical control occurs.

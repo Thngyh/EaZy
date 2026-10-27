@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../core/api_client.dart';
 import '../monitoring/monitoring.dart';
+import '../wallets/wallets.dart';
 import '../design/states.dart';
 
 typedef Data = Map<String, Object?>;
@@ -71,6 +72,15 @@ class _ManagementHomeState extends State<ManagementHome> {
             TextButton(
               onPressed: refresh,
               child: const Text('Refresh properties'),
+            ),
+            OutlinedButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      WalletHome(api: widget.api, profile: widget.profile),
+                ),
+              ),
+              child: const Text('Wallets'),
             ),
             if (owner)
               FilledButton(
@@ -772,7 +782,7 @@ class _EditDialogState extends State<EditDialog> {
                   title: const Text('Prepaid enabled (configuration only)'),
                 ),
                 const Text(
-                  'Wallets, deductions and power control are not implemented. Physical coverage remains unverified.',
+                  'Wallets use simulated credit. Deductions and power control are unavailable. Physical coverage remains unverified.',
                 ),
               ],
             ],

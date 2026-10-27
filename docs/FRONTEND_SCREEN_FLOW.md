@@ -1,5 +1,7 @@
 # Frontend screen and interaction flows
 
+> Stage 4 adds [authenticated wallet screens and an isolated verifier route](STAGE_4_WALLETS.md#flutter-and-original-asset-provenance) to the existing Owner/Tenant workspace. Financial responses are backend-sourced and all credit is explicitly simulated.
+
 Stage 3 extends the existing Property → Monitoring Point detail flow with
 Live monitoring / usage. The responsive view polls scoped backend reads, shows
 V/A/W/raw kWh, reporting freshness, simulation provenance and partial hour/day/month

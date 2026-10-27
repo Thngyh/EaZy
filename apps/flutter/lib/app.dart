@@ -14,6 +14,11 @@ class EaZyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'EaZy',
     theme: eazyTheme(),
+    routes: {
+      '/test-admin': (_) => Scaffold(
+        body: IdentityBoundary(identity: identity, api: api, testAdmin: true),
+      ),
+    },
     home: _FoundationShell(identity: identity, api: api),
   );
 }
@@ -63,7 +68,7 @@ class _FoundationShellState extends State<_FoundationShell> {
       IdentityBoundary(identity: widget.identity, api: widget.api),
       const EmptyView(
         title: 'Not yet implemented',
-        message: 'Wallets, billing, Auto Transfer, power control and AI belong to later stages.',
+        message: 'Billing, Auto Transfer, power control and AI belong to later stages.',
       ),
     ];
     return Scaffold(

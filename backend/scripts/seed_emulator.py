@@ -15,7 +15,12 @@ def main() -> None:
     adapter = FirebaseIdentityAdapter(config)
     fixtures = []
     try:
-        for suffix, role in (("owner", "OWNER"), ("tenant", "TENANT"), ("unassigned", None)):
+        for suffix, role in (
+            ("owner", "OWNER"),
+            ("tenant", "TENANT"),
+            ("verifier", "OWNER"),
+            ("unassigned", None),
+        ):
             uid = "local-" + suffix
             email = suffix + "@eazy.test"
             password = secrets.token_urlsafe(24)

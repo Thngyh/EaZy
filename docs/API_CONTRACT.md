@@ -1,5 +1,7 @@
 # Versioned REST API contract
 
+> Stage 4 now implements the authenticated [wallet, receipt and verifier API](STAGE_4_WALLETS.md#api). Those endpoint contracts supersede the older future financial proposals below.
+
 Stage 3 now implements scoped `GET /api/v1/monitoring-points/{id}/live` and
 `GET .../{id}/usage`. See [precise inputs, responses, quality and pagination](STAGE_3_TELEMETRY.md)
 and generated OpenAPI. Device/HTTP simulator POST routes remain absent/fail closed.

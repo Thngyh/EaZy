@@ -9,3 +9,8 @@ abstract interface class IdentityGateway {
   Future<void> signIn(String email, String password);
   Future<void> signOut();
 }
+
+abstract interface class RecentIdentityGateway {
+  bool get requiresPassword;
+  Future<void> reauthenticate({String? password});
+}

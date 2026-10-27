@@ -11,9 +11,16 @@ class Role(StrEnum):
 
 
 @dataclass(frozen=True)
+class VerifiedIdentity:
+    uid: str
+    auth_time: int | None = None
+
+
+@dataclass(frozen=True)
 class Principal:
     uid: str
     role: Role
+    auth_time: int | None = None
 
 
 @dataclass(frozen=True)
@@ -31,7 +38,7 @@ class AppError(Exception):
 
 
 class TokenVerifier(Protocol):
-    def verify(self, token: str) -> str:
+    def verify(self, token: str) -> str | VerifiedIdentity:
         """Return verified Firebase UID or raise a sanitized AppError."""
         ...
 
