@@ -83,7 +83,17 @@ jobs:
       - name: Install Firebase CLI tooling
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Real Auth, Firestore and RTDB security tests
+        env:
+          PYTEST_ADDOPTS: --junitxml=emulator-results.xml
         run: npm run test:emulators
+      - name: Upload emulator test diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: emulator-results-${{ github.run_id }}-${{ github.run_attempt }}
+          path: emulator-results.xml
+          retention-days: 1
+          if-no-files-found: warn
       - name: Release unused runner disk space
         if: ${{ !cancelled() }}
         run: |
