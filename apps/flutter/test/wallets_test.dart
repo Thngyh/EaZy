@@ -256,7 +256,7 @@ void main() {
                   'reason': '',
                 },
               ]
-            : [],
+            : <Map<String, Object?>>[],
         'next_cursor': calls == 1 ? 'cursor' : null,
       });
     });
@@ -283,7 +283,7 @@ void main() {
       }
       return response({
         'items': decided
-            ? []
+            ? <Map<String, Object?>>[]
             : [
                 {
                   'id': 'operation',

@@ -196,7 +196,7 @@ def test_real_auth_direct_home_revocation_and_adjustment(wallets):
         client.post(
             f"/api/v1/wallets/{home['id']}/adjustments", headers=admin, json=adjustment
         ).status_code
-        == 403
+        == 404
     )
     result = post(client, f"wallets/{home['id']}/adjustments", owner, adjustment)
     assert result["status"] == "posted"

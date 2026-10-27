@@ -356,7 +356,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
             'Re-authentication is unavailable for this account.',
           );
         }
-        await identity.reauthenticate(
+        await (identity as RecentIdentityGateway).reauthenticate(
           password: password.text,
         );
       }
@@ -410,7 +410,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
     final identity = widget.api.identity;
     final needsPassword =
         identity is RecentIdentityGateway &&
-        identity.requiresPassword;
+        (identity as RecentIdentityGateway).requiresPassword;
     return Scaffold(
       appBar: AppBar(
         title: Text(switch (widget.kind) {
