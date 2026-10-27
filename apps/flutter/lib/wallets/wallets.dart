@@ -421,7 +421,10 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
       if (mounted) {
         setState(() {
           result = response;
-          terminalFailure = const {'failed', 'rejected'}.contains(response['status']);
+          terminalFailure = const {
+            'failed',
+            'rejected',
+          }.contains(response['status']);
         });
       }
     } on ApiFailure catch (failure) {
@@ -430,7 +433,10 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
           error = walletError(failure);
           terminalFailure =
               (failure.status == 409 &&
-                  const {'INSUFFICIENT_FUNDS', 'BALANCE_LIMIT'}.contains(failure.code)) ||
+                  const {
+                    'INSUFFICIENT_FUNDS',
+                    'BALANCE_LIMIT',
+                  }.contains(failure.code)) ||
               (failure.status == 422 && failure.code == 'INVALID_AMOUNT');
         });
       }
