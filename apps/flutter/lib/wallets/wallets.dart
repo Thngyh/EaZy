@@ -613,13 +613,22 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
   String? error;
   bool busy = false;
   bool done = false;
+  bool authorizationLost = false;
   @override
   void initState() {
     super.initState();
     load();
   }
 
-  Future<void> load() async {
+  Future<void> load({bool restart = false}) async {
+    if (busy) return;
+    if (authorizationLost && !restart) return;
+    if (restart) {
+      rows.clear();
+      cursor = null;
+      done = false;
+      authorizationLost = false;
+    }
     setState(() {
       busy = true;
       error = null;
@@ -639,6 +648,13 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
     } on Exception catch (failure) {
       if (mounted) {
         setState(() {
+          if (failure is ApiFailure &&
+              {401, 403, 404}.contains(failure.status)) {
+            rows.clear();
+            cursor = null;
+            done = false;
+            authorizationLost = true;
+          }
           error = walletError(failure);
         });
       }
@@ -680,9 +696,14 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
           ),
         if (error != null) Text(error!),
         if (busy) const LoadingView(),
-        if (!done && !busy)
+        if (authorizationLost && !busy)
           OutlinedButton(
-            onPressed: load,
+            onPressed: () => load(restart: true),
+            child: const Text('Reauthorize and restart history'),
+          ),
+        if (!done && !busy && !authorizationLost)
+          OutlinedButton(
+            onPressed: () => load(),
             child: Text(error == null ? 'Load more' : 'Retry'),
           ),
       ],

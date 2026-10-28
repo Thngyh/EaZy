@@ -451,6 +451,98 @@ void main() {
     expect(find.text('Status: posted'), findsOneWidget);
     client.close();
   });
+  for (final status in [401, 403, 404]) {
+    testWidgets('history $status denial clears rows; retry restarts page one', (
+      tester,
+    ) async {
+      var calls = 0;
+      final client = api((request) async {
+        calls++;
+        if (calls == 2) {
+          expect(request.url.queryParameters['cursor'], 'next');
+          return response({
+            'error': {'code': 'NOT_FOUND'},
+          }, status);
+        }
+        if (calls == 3) {
+          expect(request.url.queryParameters['cursor'], isNull);
+        }
+        return response({
+          'items': [
+            {
+              'id': 'event',
+              'delta_sen': calls == 3 ? 200 : 100,
+              'transaction_type': 'transfer',
+              'status': 'posted',
+              'posted_at': '2026-10-28T00:00:00Z',
+              'transaction_id': 'tx',
+              'receipt_id': 'receipt',
+              'reason': '',
+            },
+          ],
+          'next_cursor': calls == 1 ? 'next' : null,
+        });
+      });
+      await tester.pumpWidget(
+        host(WalletHistoryPage(api: client, walletId: homeId)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('RM1.00'), findsOneWidget);
+      await tester.tap(find.text('Load more'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('RM1.00'), findsNothing);
+      expect(find.text('Reauthorize and restart history'), findsOneWidget);
+      expect(find.text('Load more'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(calls, 2);
+      await tester.tap(find.text('Reauthorize and restart history'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('RM2.00'), findsOneWidget);
+      expect(find.textContaining('RM1.00'), findsNothing);
+      expect(calls, 3);
+      client.close();
+    });
+  }
+  testWidgets('history network retry keeps rows and retries the same cursor', (
+    tester,
+  ) async {
+    final cursors = <String?>[];
+    final client = api((request) async {
+      cursors.add(request.url.queryParameters['cursor']);
+      if (cursors.length == 2) {
+        throw http.ClientException('Temporary transport failure');
+      }
+      return response({
+        'items': [
+          {
+            'delta_sen': cursors.length == 1 ? 100 : 200,
+            'transaction_type': 'transfer',
+            'status': 'posted',
+            'posted_at': '2026-10-28',
+            'transaction_id': 'tx',
+            'receipt_id': 'receipt',
+            'reason': '',
+          },
+        ],
+        'next_cursor': cursors.length == 1 ? 'next' : null,
+      });
+    });
+    await tester.pumpWidget(
+      host(WalletHistoryPage(api: client, walletId: homeId)),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Load more'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('RM1.00'), findsOneWidget);
+    expect(find.text('Reauthorize and restart history'), findsNothing);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(cursors, [null, 'next', 'next']);
+    expect(find.textContaining('RM1.00'), findsOneWidget);
+    expect(find.textContaining('RM2.00'), findsOneWidget);
+    expect(find.text('Load more'), findsNothing);
+    client.close();
+  });
   testWidgets('isolated verifier interface handles rejection', (tester) async {
     var decided = false;
     final client = api((request) async {

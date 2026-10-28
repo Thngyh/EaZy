@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../core/api_client.dart';
 import '../monitoring/monitoring.dart';
+import '../pricing/pricing.dart';
 import '../wallets/wallets.dart';
 import '../design/states.dart';
 
@@ -1270,6 +1271,20 @@ class _ResourceDetailState extends State<ResourceDetail> {
                 ),
                 icon: const Icon(Icons.monitor_heart_outlined),
                 label: const Text('Live monitoring / usage'),
+              ),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => PricingPage(
+                      api: widget.api,
+                      pointId: widget.resourceId,
+                      owner: widget.owner,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.calculate_outlined),
+                label: const Text('Pricing / estimated cost'),
               ),
               const Text(
                 'Coverage unverified. Per-point simulation monitoring is available.',
