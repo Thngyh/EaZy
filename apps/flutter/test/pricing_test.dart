@@ -71,6 +71,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Estimated cost unavailable'), findsOneWidget);
     expect(find.text('Data completeness: PARTIAL'), findsOneWidget);
+    expect(find.text('Preview period: Current month'), findsOneWidget);
     expect(find.textContaining('Non-posting preview'), findsOneWidget);
     expect(find.text('Save scheduled pricing'), findsNothing);
     expect(paths.length, 2);
@@ -101,6 +102,8 @@ void main() {
     expect(find.text('Observed subtotal preview: RM2.88'), findsOneWidget);
     expect(find.text('Unrounded RM: 2.875'), findsOneWidget);
     expect(find.text('Aggregate revision: 2'), findsOneWidget);
+    expect(find.textContaining('Rate history'), findsOneWidget);
+    expect(find.textContaining('Scheduled rate:'), findsOneWidget);
     await tester.drag(find.byType(ListView), const Offset(0, -700));
     await tester.pumpAndSettle();
     expect(find.text('Save scheduled pricing'), findsOneWidget);
