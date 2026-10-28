@@ -1,5 +1,33 @@
 # Open issues and validation register
 
+## Current Stage 5B documentation review — 28 October 2026
+
+Stage 4 and Stage 5A are now merged; the earlier stage-status text below remains
+historical context. The user authorized Stage 5B specification/readiness documents,
+not financial implementation. The [specification](STAGE_5B_SPECIFICATION.md) and
+[readiness review](STAGE_5B_READINESS.md) propose a bounded Custom simulation slice.
+Every decision below is **PROPOSED / UNAPPROVED**; the table does not close the
+underlying general product or production issues. Stage 5A arithmetic/effective-date
+approvals remain limited to their original scope until explicitly extended.
+
+| Proposal | Open decision / recommended direction | Related issues |
+| --- | --- | --- |
+| S5B-P01 | Isolated synthetic emulator evidence with immutable manifests and a binding/ingestion exclusion guard; normal PARTIAL telemetry remains preview-only. Alternative: separately approve reconciliation/coverage eligibility first. | OI-04/11/25/26/27 |
+| S5B-P02 | Extend Decimal(50), bounded fixed-point values and cumulative HALF_UP sen to Custom simulated assessment; no TNB rounding claim. | OI-02/22 |
+| S5B-P03 | Future-month-only rates for this first 5B slice; retain general Owner-selected effective dates as deferred segmentation work. | OI-03 |
+| S5B-P04 | Per-period net assessed/collected/debt state; settle oldest period first using explicit allocation evidence. | OI-05 |
+| S5B-P05 | Debt-first processing for transfer, approved direct Home top-up and Owner credit; no reinterpretation of finalized legacy operation replays. | OI-05/16 |
+| S5B-P06 | Reject discretionary Home debit while debt exists and prepaid disable while credit/debt remains; preserve history and require explicit requalification. | OI-15 |
+| S5B-P07 | Positive Home funding starts a cycle; debt-only funding stores zero reference and unavailable percentage, with no warning delivery in this slice. | OI-07/10 |
+| S5B-P08 | Correct unpaid original debt first, then gross refund of collected excess; refund settles other debt before spendable credit, without resetting cycle. | OI-05/06 |
+| S5B-P09 | Independent local operator allowlist plus current scoped Owner role and simulation guards; no public evaluator POST or automatic verifier privilege. | OI-19/21 |
+| S5B-P10 | Bounded one-minute-target local due sweep/catch-up with retained evidence; no hosted scheduler, fabricated samples or final close. | OI-04/21 |
+| S5B-P11 | Account signs, immutable billing collections, 12-open-period allocator cap and bounded numeric projections as specified; prove transaction bounds/indexes after implementation approval. | OI-05/18/22/28/29 |
+
+General intra-month segmentation, late/reset telemetry reconciliation, coverage/overlap,
+month close/correction deadlines, official TNB rules, production IAM/scheduler/retention
+and real charging remain open. Approval of a synthetic simulation would not resolve them.
+
 Stage 3 is explicitly authorized following merged Stages 0–2. Local simulator
 telemetry, durable evidence, RTDB recovery and per-point observed usage are
 implemented; production credentials/calibration, reset reconciliation, complete

@@ -1,5 +1,23 @@
 # Approval-gated development plan
 
+## Current gate — 28 October 2026
+
+Stage 4 and Stage 5A are merged; Stage 5A PR #8 is included in `main` at
+`15037f05be3bf746e841bfebe6fafb9a3f7cad0f`. Stage 5A remains non-posting pricing
+and observed-usage preview. The user authorized continuing with Stage 5B
+**specification/readiness documentation only**, on `docs/stage-5b-specification`.
+Review the [Stage 5B specification](STAGE_5B_SPECIFICATION.md) and
+[readiness/acceptance matrix](STAGE_5B_READINESS.md); P01–P11 are unapproved proposals.
+
+The proposed first Stage 5B slice uses explicitly isolated synthetic emulator
+evidence to verify Custom assessment, collection, outstanding, debt-first funding
+and corrections. Ordinary Stage 3 PARTIAL aggregates do not become billable.
+Choosing live telemetry instead requires an approved reconciliation/qualification
+design first. Documentation approval, implementation approval and merge approval
+are separate gates. No implementation, Stage 5C tariff work, Auto Transfer,
+hardware/control or deployment is authorized by this continuation. The broader
+Stage 5 row below remains a product roadmap, not permission to implement it all.
+
 > Stage 4 S4.1–S4.5 was explicitly authorized on 27 October 2026 (Asia/Kuala_Lumpur). See [current implementation and validation](STAGE_4_REPORT.md). Earlier approval gates below remain historical planning context; merge and deployment are still separately gated.
 
 ## APPROVED REQUIREMENTS
