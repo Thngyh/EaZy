@@ -7,7 +7,7 @@ Only Owner pricing changes write pricingPolicies and immutable rateVersions.
 import re
 from collections.abc import Callable
 from datetime import UTC, datetime
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, localcontext
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 from zoneinfo import ZoneInfo
 
 from eazy.domain import AppError, Principal

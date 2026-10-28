@@ -101,7 +101,8 @@ void main() {
     expect(find.text('Observed subtotal preview: RM2.88'), findsOneWidget);
     expect(find.text('Unrounded RM: 2.875'), findsOneWidget);
     expect(find.text('Aggregate revision: 2'), findsOneWidget);
-    await tester.scrollUntilVisible(find.text('Save scheduled pricing'), 200);
+    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.pumpAndSettle();
     expect(find.text('Save scheduled pricing'), findsOneWidget);
     expect(paths.length, 2);
     expect(paths.any((p) => p.contains('wallet')), isFalse);
