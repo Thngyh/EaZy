@@ -6,9 +6,7 @@ import '../design/states.dart';
 String monthKey(DateTime value) =>
     '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}';
 
-DateTime malaysiaNow() => DateTime.now().toUtc().add(
-  const Duration(hours: 8),
-);
+DateTime malaysiaNow() => DateTime.now().toUtc().add(const Duration(hours: 8));
 
 String rateLabel(Object? value) =>
     value == null ? 'TNB unverified' : 'RM$value/kWh';
@@ -191,7 +189,9 @@ class _PricingPageState extends State<PricingPage> {
               OutlinedButton.icon(
                 onPressed: busy ? null : choosePeriod,
                 icon: const Icon(Icons.calendar_month_outlined),
-                label: Text('Preview period: ${selectedPeriod ?? 'Current month'}'),
+                label: Text(
+                  'Preview period: ${selectedPeriod ?? 'Current month'}',
+                ),
               ),
               if (preview != null) ...[
                 const SizedBox(height: 16),
