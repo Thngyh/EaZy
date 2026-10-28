@@ -223,7 +223,7 @@ class PricingService:
                     total = Decimal(aggregate["observed_kwh"]) * Decimal(
                         chosen["rate_rm_per_kwh"]
                     )
-                    raw_cost = format(total, "f")
+                    raw_cost = format(total.normalize(), "f")
                     rounded_sen = int(
                         (total * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
                     )
