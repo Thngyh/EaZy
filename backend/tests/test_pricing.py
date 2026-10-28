@@ -1,8 +1,7 @@
 """Stage 5A non-posting Custom pricing contract and financial isolation."""
 
 from copy import deepcopy
-from datetime import UTC, datetime, timedelta
-from decimal import Decimal
+from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
