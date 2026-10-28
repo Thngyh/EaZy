@@ -86,9 +86,43 @@ Known warnings in original CI: Starlette/httpx test-client deprecation, Firestor
 query-filter warnings, and Flutter future support warnings for Gradle/AGP/Kotlin versions.
 They did not fail checks; dependency/toolchain changes are outside this focused review.
 
-Fresh CI status for the review changes: pending push/validation. Do not infer a pass from the
-original head's success. PR remains Draft; no merge, auto-merge, deployment, Stage 5B/5C work,
-wallet posting, deduction or Outstanding implementation is authorized or performed.
+### Fresh hosted CI — completed successfully
+
+[Actions run 40654720293](https://github.com/Thngyh/EaZy/actions/runs/40654720293)
+validated source commit `ef422cdac258181a7c958fc46a3e8d065dbe8252`.
+Both `foundation` (job `122702868318`) and `windows-timezone` (job `122702868596`)
+completed successfully. Completed job logs confirm the following results:
+
+| Check | Actual result |
+| --- | --- |
+| Ruff format/lint | Passed; 52 Python files formatted |
+| mypy | Passed; 35 source files |
+| Ubuntu Python unit suite | 118 passed, 16 emulator tests deselected, 1 warning |
+| Real Auth/Firestore/RTDB emulator suite | 16 passed, 118 unit tests deselected, 6 warnings |
+| Windows runtime-only startup/timezone | 1 test passed, before development dependencies were installed |
+| Windows Python regression suite | 118 passed, 16 deselected, 1 warning |
+| PowerShell/Bash Flutter bootstrap and lockfile reproducibility | Passed |
+| Committed Dart formatting / Flutter static analysis | Passed / no issues |
+| Flutter tests | 41 passed |
+| Flutter Web build | Passed; actual `build/web` output confirmed |
+| Android debug build | Passed; actual `build/app/outputs/flutter-apk/app-debug.apk` output confirmed |
+| Committed SDK-generated configuration | Passed |
+| Repository safeguard | Passed; 144 files, 155 local Markdown links, secret-pattern checks |
+
+There were no failed or skipped validation steps in this fresh run. The Python deselections
+separate unit and emulator suites; they are not skipped tests. Existing warnings are as listed
+above. Emulator execution and Web/Android builds were performed in hosted CI, not locally.
+No rerun of the successful original run was needed: pushing the review's source/test changes
+triggered this new full validation run.
+
+This final evidence update is committed separately and changes only this Markdown report.
+The workflow filters out documentation-only updates, so its tested SHA is the source commit
+above; a successful CI run is not claimed for a different SHA. Executable source, tests,
+dependencies and workflow remain identical to that verified commit.
+
+PR #8 remains Draft. Remote `main` was verified unchanged at
+`65cf4b8cd23d932f031cfae91050df7bdb4f0503`. No merge, auto-merge, deployment, Stage 5B/5C work,
+wallet posting, deduction or Outstanding implementation was performed.
 
 ## Known limitations for review
 
@@ -96,5 +130,7 @@ wallet posting, deduction or Outstanding implementation is authorized or perform
 - Missing aggregate/baseline-only period does not represent complete zero consumption.
 - Unverified physical coverage and source metrology remain unresolved.
 - Financial posting, Outstanding, corrections and final close explicitly excluded.
-- Internal Stage 5A source was written directly to the branch; check CI and perform an independent
-  static/concurrency/API review before considering merge.
+- Stage 5A remains an emulator/local simulation with the scope and metrology limits above.
+  This continuation reviewed the API/transaction boundary and scheduling semantics, and verified
+  concurrent configuration CAS and access revocation through the hosted emulator suite.
+  Merge and deployment still require separate user authorization.
