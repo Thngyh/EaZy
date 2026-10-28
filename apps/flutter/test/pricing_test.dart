@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:eazy/auth/identity_gateway.dart';
 import 'package:eazy/core/api_client.dart';
 import 'package:eazy/core/environment.dart';
 import 'package:eazy/design/theme.dart';
@@ -12,13 +11,8 @@ import 'package:http/testing.dart';
 
 import 'foundation_test.dart' show TestIdentity;
 
-ApiClient pricingApi(
-  Future<http.Response> Function(http.Request) handler,
-) => ApiClient(
-  LocalEnvironment(),
-  TestIdentity(),
-  client: MockClient(handler),
-);
+ApiClient pricingApi(Future<http.Response> Function(http.Request) handler) =>
+    ApiClient(LocalEnvironment(), TestIdentity(), client: MockClient(handler));
 
 Widget host(Widget child) => MaterialApp(theme: eazyTheme(), home: child);
 
@@ -60,7 +54,9 @@ Map<String, Object?> preview({
 };
 
 void main() {
-  testWidgets('tenant preview is read-only with unavailable cost', (tester) async {
+  testWidgets('tenant preview is read-only with unavailable cost', (
+    tester,
+  ) async {
     final paths = <String>[];
     final api = pricingApi((request) async {
       paths.add('${request.method} ${request.url.path}');
@@ -105,6 +101,7 @@ void main() {
     expect(find.text('Observed subtotal preview: RM2.88'), findsOneWidget);
     expect(find.text('Unrounded RM: 2.875'), findsOneWidget);
     expect(find.text('Aggregate revision: 2'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Save scheduled pricing'), 200);
     expect(find.text('Save scheduled pricing'), findsOneWidget);
     expect(paths.length, 2);
     expect(paths.any((p) => p.contains('wallet')), isFalse);

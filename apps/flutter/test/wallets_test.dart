@@ -451,48 +451,55 @@ void main() {
     expect(find.text('Status: posted'), findsOneWidget);
     client.close();
   });
-  testWidgets('history authorization denial clears rows; retry restarts page one', (tester) async {
-    var calls = 0;
-    final client = api((request) async {
-      calls++;
-      if (calls == 2) {
-        expect(request.url.queryParameters['cursor'], 'next');
-        return response({'error': {'code': 'NOT_FOUND'}}, 404);
-      }
-      if (calls == 3) {
-        expect(request.url.queryParameters['cursor'], isNull);
-      }
-      return response({
-        'items': [
-          {
-            'id': 'event',
-            'delta_sen': calls == 3 ? 200 : 100,
-            'transaction_type': 'transfer',
-            'status': 'posted',
-            'posted_at': '2026-10-28T00:00:00Z',
-            'transaction_id': 'tx',
-            'receipt_id': 'receipt',
-            'reason': '',
-          },
-        ],
-        'next_cursor': calls == 1 ? 'next' : null,
+  testWidgets(
+    'history authorization denial clears rows; retry restarts page one',
+    (tester) async {
+      var calls = 0;
+      final client = api((request) async {
+        calls++;
+        if (calls == 2) {
+          expect(request.url.queryParameters['cursor'], 'next');
+          return response({
+            'error': {'code': 'NOT_FOUND'},
+          }, 404);
+        }
+        if (calls == 3) {
+          expect(request.url.queryParameters['cursor'], isNull);
+        }
+        return response({
+          'items': [
+            {
+              'id': 'event',
+              'delta_sen': calls == 3 ? 200 : 100,
+              'transaction_type': 'transfer',
+              'status': 'posted',
+              'posted_at': '2026-10-28T00:00:00Z',
+              'transaction_id': 'tx',
+              'receipt_id': 'receipt',
+              'reason': '',
+            },
+          ],
+          'next_cursor': calls == 1 ? 'next' : null,
+        });
       });
-    });
-    await tester.pumpWidget(host(WalletHistoryPage(api: client, walletId: homeId)));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('RM1.00'), findsOneWidget);
-    await tester.tap(find.text('Load more'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('RM1.00'), findsNothing);
-    expect(find.text('Reauthorize and restart history'), findsOneWidget);
-    expect(find.text('Load more'), findsNothing);
-    await tester.tap(find.text('Reauthorize and restart history'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('RM2.00'), findsOneWidget);
-    expect(find.textContaining('RM1.00'), findsNothing);
-    expect(calls, 3);
-    client.close();
-  });
+      await tester.pumpWidget(
+        host(WalletHistoryPage(api: client, walletId: homeId)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('RM1.00'), findsOneWidget);
+      await tester.tap(find.text('Load more'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('RM1.00'), findsNothing);
+      expect(find.text('Reauthorize and restart history'), findsOneWidget);
+      expect(find.text('Load more'), findsNothing);
+      await tester.tap(find.text('Reauthorize and restart history'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('RM2.00'), findsOneWidget);
+      expect(find.textContaining('RM1.00'), findsNothing);
+      expect(calls, 3);
+      client.close();
+    },
+  );
   testWidgets('isolated verifier interface handles rejection', (tester) async {
     var decided = false;
     final client = api((request) async {

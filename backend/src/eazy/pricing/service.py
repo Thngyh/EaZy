@@ -20,8 +20,12 @@ ALGORITHM = "custom-preview-v1"
 RATE_PATTERN = re.compile(r"(?:0|[1-9][0-9]{0,2})(?:\.[0-9]{1,6})?\Z")
 FINANCIAL_COLLECTIONS = frozenset(
     {
-        "wallets", "walletOperations", "ledgerTransactions",
-        "walletTransactions", "financialDecisions", "financialAuditEvents",
+        "wallets",
+        "walletOperations",
+        "ledgerTransactions",
+        "walletTransactions",
+        "financialDecisions",
+        "financialAuditEvents",
     }
 )
 
@@ -41,9 +45,7 @@ def checked_month(value: str) -> str:
 
 def checked_rate(value: object) -> str:
     if not isinstance(value, str) or not RATE_PATTERN.fullmatch(value):
-        raise AppError(
-            "INVALID_RATE", "Use a positive RM/kWh decimal with up to six places.", 422
-        )
+        raise AppError("INVALID_RATE", "Use a positive RM/kWh decimal with up to six places.", 422)
     try:
         rate = Decimal(value)
     except InvalidOperation:
@@ -56,20 +58,17 @@ def checked_rate(value: object) -> str:
 def effective_rows(tx: UnitOfWork, policy: Record | None) -> list[Record]:
     if not policy:
         return []
-    return [
-        ManagementService.required(tx, "rateVersions", key)
-        for key in policy["revision_ids"]
-    ]
+    return [ManagementService.required(tx, "rateVersions", key) for key in policy["revision_ids"]]
 
 
 def current_rate(rows: list[Record], month: str) -> Record | None:
     superseded = {row["supersedes_id"] for row in rows if row["supersedes_id"]}
     candidates = [
-        row for row in rows
-        if row["id"] not in superseded and row["effective_month"] <= month
+        row for row in rows if row["id"] not in superseded and row["effective_month"] <= month
     ]
     return max(
-        candidates, key=lambda row: (row["effective_month"], row["version"]),
+        candidates,
+        key=lambda row: (row["effective_month"], row["version"]),
         default=None,
     )
 
@@ -77,11 +76,11 @@ def current_rate(rows: list[Record], month: str) -> Record | None:
 def pending_rate(rows: list[Record], month: str) -> Record | None:
     superseded = {row["supersedes_id"] for row in rows if row["supersedes_id"]}
     candidates = [
-        row for row in rows
-        if row["id"] not in superseded and row["effective_month"] > month
+        row for row in rows if row["id"] not in superseded and row["effective_month"] > month
     ]
     return min(
-        candidates, key=lambda row: (row["effective_month"], row["version"]),
+        candidates,
+        key=lambda row: (row["effective_month"], row["version"]),
         default=None,
     )
 
@@ -127,11 +126,7 @@ class PricingService:
                 422,
             )
         mode = body["mode"]
-        rate = (
-            checked_rate(body["rate_rm_per_kwh"])
-            if mode == "CUSTOM_FIXED_RATE"
-            else None
-        )
+        rate = checked_rate(body["rate_rm_per_kwh"]) if mode == "CUSTOM_FIXED_RATE" else None
         if mode == "CUSTOM_FIXED_RATE" and body["rate_rm_per_kwh"] is None:
             raise AppError("INVALID_RATE", "Custom pricing requires a rate.", 422)
         if mode == "TNB_DOMESTIC_GENERAL" and body["rate_rm_per_kwh"] is not None:
@@ -220,13 +215,9 @@ class PricingService:
             if availability == "AVAILABLE" and chosen and aggregate:
                 with localcontext() as ctx:
                     ctx.prec = 50
-                    total = Decimal(aggregate["observed_kwh"]) * Decimal(
-                        chosen["rate_rm_per_kwh"]
-                    )
+                    total = Decimal(aggregate["observed_kwh"]) * Decimal(chosen["rate_rm_per_kwh"])
                     raw_cost = format(total.normalize(), "f")
-                    rounded_sen = int(
-                        (total * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
-                    )
+                    rounded_sen = int((total * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
             return {
                 "monitoring_point_id": point["id"],
                 "period_key": target,

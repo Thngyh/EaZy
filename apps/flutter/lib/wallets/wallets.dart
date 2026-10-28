@@ -648,7 +648,8 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
     } on Exception catch (failure) {
       if (mounted) {
         setState(() {
-          if (failure is ApiFailure && {401, 403, 404}.contains(failure.status)) {
+          if (failure is ApiFailure &&
+              {401, 403, 404}.contains(failure.status)) {
             rows.clear();
             cursor = null;
             done = false;

@@ -39,8 +39,12 @@ def setup():
 
 def financial(repo):
     collections = {
-        "wallets", "walletOperations", "ledgerTransactions", "walletTransactions",
-        "financialDecisions", "financialAuditEvents",
+        "wallets",
+        "walletOperations",
+        "ledgerTransactions",
+        "walletTransactions",
+        "financialDecisions",
+        "financialAuditEvents",
     }
     return deepcopy({k: v for k, v in repo.records.items() if k[0] in collections})
 
@@ -52,10 +56,18 @@ def month_aggregate(repo, point, month="2026-11", observed="5.75", **changes):
     )
     key = aggregate_key(point["id"], "month", start)
     value = {
-        "id": key, "monitoring_point_id": point["id"], "observed_kwh": observed,
-        "delta_count": 1, "baseline_count": 1, "quality": "PARTIAL",
-        "complete": False, "has_unallocated": False, "has_gaps": False,
-        "revision": 2, "interval_start": start.isoformat(), "interval_end": end.isoformat(),
+        "id": key,
+        "monitoring_point_id": point["id"],
+        "observed_kwh": observed,
+        "delta_count": 1,
+        "baseline_count": 1,
+        "quality": "PARTIAL",
+        "complete": False,
+        "has_unallocated": False,
+        "has_gaps": False,
+        "revision": 2,
+        "interval_start": start.isoformat(),
+        "interval_end": end.isoformat(),
     }
     value.update(changes)
     repo.run(lambda tx: tx.put("usageAggregates", key, value))
@@ -65,10 +77,16 @@ def month_aggregate(repo, point, month="2026-11", observed="5.75", **changes):
 def test_decimal_rate_precision_and_future_month(setup):
     repo, s, point, owner, tenant, now = setup
     with pytest.raises(AppError, match="INVALID_EFFECTIVE_MONTH"):
-        s.configure(owner, point["id"], {
-            "mode": "CUSTOM_FIXED_RATE", "rate_rm_per_kwh": "0.5",
-            "effective_month": "2026-10", "expected_version": 0,
-        })
+        s.configure(
+            owner,
+            point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "0.5",
+                "effective_month": "2026-10",
+                "expected_version": 0,
+            },
+        )
     for invalid in ["-1", "0", "1e2", "1.0000001", "101", "NaN"]:
         with pytest.raises(AppError, match="INVALID_RATE"):
             checked_rate(invalid)
@@ -81,8 +99,10 @@ def test_preview_versions_supersession_and_amount(setup):
     repo, s, point, owner, tenant, now = setup
     before = financial(repo)
     future = {
-        "mode": "CUSTOM_FIXED_RATE", "rate_rm_per_kwh": "0.50",
-        "effective_month": "2026-11", "expected_version": 0,
+        "mode": "CUSTOM_FIXED_RATE",
+        "rate_rm_per_kwh": "0.50",
+        "effective_month": "2026-11",
+        "expected_version": 0,
     }
     first = s.configure(owner, point["id"], future)
     assert first["version"] == 1
@@ -99,9 +119,15 @@ def test_preview_versions_supersession_and_amount(setup):
     assert result["aggregate_revision"] == 2
     assert result["non_posting"]
     assert financial(repo) == before
-    second = s.configure(owner, point["id"], {
-        **future, "rate_rm_per_kwh": "0.60", "expected_version": 1,
-    })
+    second = s.configure(
+        owner,
+        point["id"],
+        {
+            **future,
+            "rate_rm_per_kwh": "0.60",
+            "expected_version": 1,
+        },
+    )
     assert second["supersedes_id"] == first["id"]
     assert s.detail(owner, point["id"])["version"] == 2
     assert len(s.detail(owner, point["id"])["history"]) == 2
@@ -113,13 +139,21 @@ def test_preview_versions_supersession_and_amount(setup):
 
 def test_unavailable_and_zero_observed_evidence(setup):
     repo, s, point, owner, tenant, now = setup
-    s.configure(owner, point["id"], {
-        "mode": "CUSTOM_FIXED_RATE", "rate_rm_per_kwh": "1.00",
-        "effective_month": "2026-11", "expected_version": 0,
-    })
+    s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "1.00",
+            "effective_month": "2026-11",
+            "expected_version": 0,
+        },
+    )
     assert s.preview(owner, point["id"], "2026-11")["rounded_preview_sen"] is None
     month_aggregate(repo, point, observed="0", delta_count=0)
-    assert s.preview(owner, point["id"], "2026-11")["calculation_availability"] == "NO_MEASURED_DELTA"
+    assert (
+        s.preview(owner, point["id"], "2026-11")["calculation_availability"] == "NO_MEASURED_DELTA"
+    )
     month_aggregate(repo, point, observed="0", delta_count=1)
     zero = s.preview(owner, point["id"], "2026-11")
     assert zero["rounded_preview_sen"] == 0
@@ -137,19 +171,31 @@ def test_unavailable_and_zero_observed_evidence(setup):
 
 def test_tnb_unknown_and_denied_scopes_cannot_post(setup):
     repo, s, point, owner, tenant, now = setup
-    s.configure(owner, point["id"], {
-        "mode": "TNB_DOMESTIC_GENERAL", "effective_month": "2026-11",
-        "rate_rm_per_kwh": None, "expected_version": 0,
-    })
+    s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "TNB_DOMESTIC_GENERAL",
+            "effective_month": "2026-11",
+            "rate_rm_per_kwh": None,
+            "expected_version": 0,
+        },
+    )
     month_aggregate(repo, point)
     assert s.preview(tenant, point["id"], "2026-11")["calculation_availability"] == "TNB_UNVERIFIED"
     assert s.preview(tenant, point["id"], "2026-11")["rounded_preview_sen"] is None
     before = financial(repo)
     with pytest.raises(AppError):
-        s.configure(tenant, point["id"], {
-            "mode": "CUSTOM_FIXED_RATE", "effective_month": "2026-12",
-            "rate_rm_per_kwh": "1", "expected_version": 1,
-        })
+        s.configure(
+            tenant,
+            point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "effective_month": "2026-12",
+                "rate_rm_per_kwh": "1",
+                "expected_version": 1,
+            },
+        )
     with pytest.raises(AppError):
         s.preview(Principal("owner-b", Role.OWNER), point["id"], "2026-11")
     with pytest.raises(AppError):
@@ -163,16 +209,24 @@ def test_api_preview_no_wallet_creation(setup):
     with TestClient(
         create_app(
             Settings(_env_file=None, EAZY_ENV="test"),
-            verifier=identities, identities=identities, management_repository=repo,
+            verifier=identities,
+            identities=identities,
+            management_repository=repo,
         )
     ) as client:
         path = f"/api/v1/monitoring-points/{point['id']}"
         before = financial(repo)
-        assert client.get(path + "/billing/preview", headers={
-            "Authorization": "Bearer tenant-a"
-        }).status_code == 200
-        assert client.get(path + "/billing/preview", headers={
-            "Authorization": "Bearer owner-b"
-        }).status_code == 404
+        assert (
+            client.get(
+                path + "/billing/preview", headers={"Authorization": "Bearer tenant-a"}
+            ).status_code
+            == 200
+        )
+        assert (
+            client.get(
+                path + "/billing/preview", headers={"Authorization": "Bearer owner-b"}
+            ).status_code
+            == 404
+        )
         assert client.get(path + "/billing/preview").status_code == 401
         assert financial(repo) == before
