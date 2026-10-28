@@ -230,3 +230,97 @@ def test_api_preview_no_wallet_creation(setup):
         )
         assert client.get(path + "/billing/preview").status_code == 401
         assert financial(repo) == before
+
+
+def test_rate_history_across_months_and_pending_supersession(setup):
+    repo, s, point, owner, tenant, now = setup
+    before = financial(repo)
+    s.clock = lambda: datetime(2026, 10, 28, 4, tzinfo=UTC)
+    november = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.50",
+            "effective_month": "2026-11",
+            "expected_version": 0,
+        },
+    )
+    for month in ("2026-11", "2026-12", "2027-01"):
+        month_aggregate(repo, point, month=month)
+    s.clock = lambda: datetime(2026, 11, 15, 4, tzinfo=UTC)
+    assert s.detail(owner, point["id"])["active"]["id"] == november["id"]
+    december = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.60",
+            "effective_month": "2026-12",
+            "expected_version": 1,
+        },
+    )
+    assert s.preview(tenant, point["id"], "2026-11")["rounded_preview_sen"] == 288
+    assert s.preview(tenant, point["id"], "2026-12")["rounded_preview_sen"] == 345
+    january = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.70",
+            "effective_month": "2027-01",
+            "expected_version": 2,
+        },
+    )
+    assert january["supersedes_id"] == december["id"]
+    active = s.detail(owner, point["id"])
+    assert active["active"]["id"] == november["id"]
+    assert active["scheduled"]["id"] == january["id"]
+    assert len(active["history"]) == 3
+    assert s.preview(tenant, point["id"], "2026-11")["rounded_preview_sen"] == 288
+    assert s.preview(tenant, point["id"], "2026-12")["rounded_preview_sen"] == 288
+    assert s.preview(tenant, point["id"], "2027-01")["rounded_preview_sen"] == 403
+    s.clock = lambda: datetime(2027, 1, 10, 4, tzinfo=UTC)
+    assert s.detail(owner, point["id"])["active"]["id"] == january["id"]
+    assert s.detail(owner, point["id"])["scheduled"] is None
+    assert s.preview(tenant, point["id"], "2026-11")["rate_version_id"] == november["id"]
+    assert s.preview(tenant, point["id"], "2026-12")["rate_version_id"] == november["id"]
+    assert financial(repo) == before
+
+
+def test_pending_replacement_before_first_activation_does_not_backfill(setup):
+    repo, s, point, owner, tenant, now = setup
+    first = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.50",
+            "effective_month": "2026-11",
+            "expected_version": 0,
+        },
+    )
+    replacement = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.70",
+            "effective_month": "2026-12",
+            "expected_version": 1,
+        },
+    )
+    month_aggregate(repo, point, month="2026-11")
+    month_aggregate(repo, point, month="2026-12")
+    assert replacement["supersedes_id"] == first["id"]
+    assert s.preview(tenant, point["id"], "2026-11")["calculation_availability"] == (
+        "RATE_NOT_EFFECTIVE"
+    )
+    assert s.preview(tenant, point["id"], "2026-11")["unrounded_cost_rm"] is None
+    assert s.preview(tenant, point["id"], "2026-12")["rounded_preview_sen"] == 403
+    assert len(s.detail(owner, point["id"])["history"]) == 2
+
+
+def test_malaysian_month_changes_at_utc_1600():
+    assert month_at(datetime(2026, 12, 31, 15, 59, 59, tzinfo=UTC)) == "2026-12"
+    assert month_at(datetime(2026, 12, 31, 16, 0, 0, tzinfo=UTC)) == "2027-01"
