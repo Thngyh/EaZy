@@ -324,3 +324,122 @@ def test_pending_replacement_before_first_activation_does_not_backfill(setup):
 def test_malaysian_month_changes_at_utc_1600():
     assert month_at(datetime(2026, 12, 31, 15, 59, 59, tzinfo=UTC)) == "2026-12"
     assert month_at(datetime(2026, 12, 31, 16, 0, 0, tzinfo=UTC)) == "2027-01"
+
+
+@pytest.mark.parametrize("has_active", [False, True])
+@pytest.mark.parametrize("targets", [("2027-01", "2026-12", "2027-02"), ("2026-12",) * 3])
+def test_repeated_pending_replacements_preserve_history_and_months(setup, has_active, targets):
+    repo, s, point, owner, tenant, now = setup
+    active = None
+    if has_active:
+        active = s.configure(
+            owner,
+            point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "0.50",
+                "effective_month": "2026-11",
+                "expected_version": 0,
+            },
+        )
+    s.clock = lambda: datetime(2026, 11, 15, tzinfo=UTC)
+    previous = None
+    saved = {}
+    for version, target in enumerate(targets, start=int(has_active)):
+        revision = s.configure(
+            owner,
+            point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "0.70",
+                "effective_month": target,
+                "expected_version": version,
+            },
+        )
+        assert revision["supersedes_id"] == (previous["id"] if previous else None)
+        saved[revision["id"]] = deepcopy(revision)
+        for key, value in saved.items():
+            assert repo.records[("rateVersions", key)] == value
+        previous = revision
+    for month in ("2026-11", "2026-12", "2027-01", "2027-02"):
+        month_aggregate(repo, point, month=month)
+    # Existing financial evidence must also remain untouched by preview reads.
+    for collection in (
+        "wallets",
+        "walletOperations",
+        "ledgerTransactions",
+        "walletTransactions",
+        "financialDecisions",
+        "financialAuditEvents",
+    ):
+        repo.run(lambda tx, c=collection: tx.create(c, "sentinel", {"id": "sentinel"}))
+    before = deepcopy(repo.records)
+    for _ in range(2):
+        for month in ("2026-11", "2026-12", "2027-01", "2027-02"):
+            chosen = previous if month >= targets[-1] else active
+            result = s.preview(tenant, point["id"], month)
+            assert result["rate_version_id"] == (chosen["id"] if chosen else None)
+            assert result["rounded_preview_sen"] == (
+                403 if chosen == previous else 288 if chosen else None
+            )
+            assert result["non_posting"] is True
+    assert repo.records == before
+    with pytest.raises(AppError, match="STALE_VERSION"):
+        s.configure(
+            owner,
+            point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "1",
+                "effective_month": "2027-03",
+                "expected_version": 0,
+            },
+        )
+    assert repo.records == before
+
+
+def test_schedule_activates_at_malaysia_boundary_and_cannot_be_superseded(setup):
+    repo, s, point, owner, tenant, now = setup
+    s.clock = lambda: datetime(2026, 12, 31, 15, 59, 59, tzinfo=UTC)
+    january = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.50",
+            "effective_month": "2027-01",
+            "expected_version": 0,
+        },
+    )
+    assert s.detail(owner, point["id"])["active"] is None
+    assert s.detail(owner, point["id"])["scheduled"] == january
+    s.clock = lambda: datetime(2026, 12, 31, 16, 0, 0, tzinfo=UTC)
+    assert s.detail(owner, point["id"])["active"] == january
+    assert s.detail(owner, point["id"])["scheduled"] is None
+    before = deepcopy(repo.records)
+    with pytest.raises(AppError, match="INVALID_EFFECTIVE_MONTH"):
+        s.configure(
+            owner,
+            point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "0.60",
+                "effective_month": "2027-01",
+                "expected_version": 1,
+            },
+        )
+    assert repo.records == before
+    february = s.configure(
+        owner,
+        point["id"],
+        {
+            "mode": "CUSTOM_FIXED_RATE",
+            "rate_rm_per_kwh": "0.60",
+            "effective_month": "2027-02",
+            "expected_version": 1,
+        },
+    )
+    assert february["supersedes_id"] is None
+    month_aggregate(repo, point, month="2027-01")
+    assert s.preview(tenant, point["id"], "2027-01")["rate_version_id"] == january["id"]
+    assert repo.records[("rateVersions", january["id"])] == january

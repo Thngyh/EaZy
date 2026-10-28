@@ -26,6 +26,7 @@ Map<String, Object?> policy() => {
     'id': 'rev',
     'mode': 'CUSTOM_FIXED_RATE',
     'effective_month': '2026-11',
+    'rate_rm_per_kwh': '0.50',
   },
   'history': <Object>[],
   'non_posting': true,
@@ -70,6 +71,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Estimated cost unavailable'), findsOneWidget);
+    expect(find.text('Active rate: Not configured'), findsOneWidget);
+    expect(find.text('Scheduled rate: RM0.50/kWh'), findsOneWidget);
     expect(find.text('Data completeness: PARTIAL'), findsOneWidget);
     expect(find.text('Preview period: Current month'), findsOneWidget);
     expect(find.textContaining('Non-posting preview'), findsOneWidget);
@@ -79,6 +82,96 @@ void main() {
     expect(paths.any((p) => p.contains('wallet')), isFalse);
     api.close();
   });
+
+  testWidgets(
+    'history renders version rates and pending replacement evidence',
+    (tester) async {
+      final api = pricingApi((request) async {
+        final data = policy();
+        data['history'] = [
+          {
+            'version': 2,
+            'mode': 'TNB_DOMESTIC_GENERAL',
+            'effective_month': '2027-01',
+            'rate_rm_per_kwh': null,
+            'supersedes_id': 'rev',
+          },
+          {
+            'version': 1,
+            'mode': 'CUSTOM_FIXED_RATE',
+            'effective_month': '2026-11',
+            'rate_rm_per_kwh': '0.50',
+            'supersedes_id': null,
+          },
+        ];
+        data['scheduled'] = (data['history'] as List).first;
+        return http.Response(
+          jsonEncode(request.url.path.endsWith('/pricing') ? data : preview()),
+          200,
+        );
+      });
+      await tester.pumpWidget(
+        host(PricingPage(api: api, pointId: pointId, owner: false)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Active rate: Not configured'), findsOneWidget);
+      expect(find.text('Scheduled rate: TNB unverified'), findsOneWidget);
+      expect(
+        find.textContaining('v1 · CUSTOM_FIXED_RATE · 2026-11 · RM0.50/kWh'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining(
+          'v2 · TNB_DOMESTIC_GENERAL · 2027-01 · TNB unverified · Replaced pending version',
+        ),
+        findsOneWidget,
+      );
+      api.close();
+    },
+  );
+
+  testWidgets(
+    'month selection requests selected preview without financial writes',
+    (tester) async {
+      final periods = <String?>[];
+      final api = pricingApi((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path.contains('wallet'), isFalse);
+        if (request.url.path.endsWith('/pricing')) {
+          return http.Response(jsonEncode(policy()), 200);
+        }
+        final period = request.url.queryParameters['period'];
+        periods.add(period);
+        return http.Response(
+          jsonEncode({...preview(), 'period_key': period ?? '2026-10'}),
+          200,
+        );
+      });
+      await tester.pumpWidget(
+        host(PricingPage(api: api, pointId: pointId, owner: false)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Preview period: Current month'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Switch to input'));
+      await tester.pumpAndSettle();
+      final picked = DateTime(malaysiaNow().year - 1, 12, 1);
+      final context = tester.element(find.byType(DatePickerDialog));
+      final text = MaterialLocalizations.of(context).formatCompactDate(picked);
+      await tester.enterText(find.byType(TextField), text);
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      final selected = monthKey(picked);
+      expect(periods, [null, selected]);
+      expect(find.text('Preview period: $selected'), findsOneWidget);
+      expect(
+        find.text('Observed electricity cost · $selected'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+      api.close();
+    },
+  );
 
   testWidgets('owner observes calculated subtotal with rate provenance', (
     tester,

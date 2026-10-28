@@ -8,8 +8,11 @@ String monthKey(DateTime value) =>
 
 DateTime malaysiaNow() => DateTime.now().toUtc().add(const Duration(hours: 8));
 
-String rateLabel(Object? value) =>
-    value == null ? 'TNB unverified' : 'RM$value/kWh';
+String rateLabel(Map? revision) => revision == null
+    ? 'Not configured'
+    : revision['mode'] == 'TNB_DOMESTIC_GENERAL'
+    ? 'TNB unverified'
+    : 'RM${revision['rate_rm_per_kwh']}/kWh';
 
 /// Stage 5A: informational previews only; never loads or creates a wallet.
 class PricingPage extends StatefulWidget {
@@ -170,11 +173,9 @@ class _PricingPageState extends State<PricingPage> {
                 Text(
                   'Scheduled: ${(pricing!['scheduled'] as Map?)?['effective_month'] ?? 'None'}',
                 ),
+                Text('Active rate: ${rateLabel(pricing!['active'] as Map?)}'),
                 Text(
-                  'Active rate: ${rateLabel((pricing!['active'] as Map?)?['rate_rm_per_kwh'])}',
-                ),
-                Text(
-                  'Scheduled rate: ${rateLabel((pricing!['scheduled'] as Map?)?['rate_rm_per_kwh'])}',
+                  'Scheduled rate: ${rateLabel(pricing!['scheduled'] as Map?)}',
                 ),
                 Text(
                   'Rate history (${(pricing!['history'] as List).length})',
@@ -182,7 +183,7 @@ class _PricingPageState extends State<PricingPage> {
                 ),
                 for (final revision in pricing!['history'] as List)
                   Text(
-                    'v${revision['version']} · ${revision['mode']} · ${revision['effective_month']} · ${rateLabel(revision['rate_rm_per_kwh'])}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
+                    'v${revision['version']} · ${revision['mode']} · ${revision['effective_month']} · ${rateLabel(revision as Map)}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
                   ),
               ],
               const SizedBox(height: 12),

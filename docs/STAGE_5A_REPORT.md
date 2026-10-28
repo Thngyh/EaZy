@@ -10,7 +10,85 @@
 - TNB: framework remains unverified; no numeric TNB cost.
 - Financial invariant: Preview API never calls wallet service, does not create wallets, operations or ledger.
 - Frontend: Pricing screen from Point details, plus authorization-restored Wallet History page.
-- Current state: source submitted for Draft PR and CI; **do not represent tests as passed until CI verifies**.
+- Current state: Draft PR #8; original head CI verified, additional review validation below.
+
+## IMPLEMENTATION EVIDENCE — review on 28 October 2026 (Asia/Kuala_Lumpur)
+
+The requested [Actions run 40652478471](https://github.com/Thngyh/EaZy/actions/runs/40652478471)
+for source commit `1b6e76cb16d983f31c0754565380f1a8666a2180` completed successfully.
+Both `foundation` and `windows-timezone` jobs succeeded; there were no failed jobs to repair or rerun.
+Job logs, including actual build output, were checked rather than inferring build execution from a step label.
+
+| Original head check | Actual result |
+| --- | --- |
+| Ruff format/lint and mypy | Passed; 35 source files type checked |
+| Ubuntu Python unit suite | 113 passed, 15 emulator tests deselected, 1 warning |
+| Real Auth/Firestore/RTDB emulator suite | 15 passed, 113 unit tests deselected, 6 warnings |
+| Windows runtime-only startup/timezone and Python suite | Passed; 113 passed, 15 deselected, 1 warning |
+| Dart formatting / Flutter analysis | Passed / no issues |
+| Flutter tests | 36 passed |
+| Flutter Web build | Passed; `build/web` produced |
+| Android debug build | Passed; `build/app/outputs/flutter-apk/app-debug.apk` produced |
+| Lockfile/generated configuration and repository safeguards | Passed |
+
+### Schedule supersession and cross-month review
+
+The approved model supports one pending schedule. A replacement cancels the prior pending
+revision for its entire never-active lifetime, even when the replacement moves to a different
+month. That month therefore uses the preceding active rate, or has no effective rate if none
+has activated. An already-active revision is retained when scheduling another future rate.
+The global `supersedes_id` exclusion is consistent with this rule; no pricing algorithm change
+was necessary. For 5.75 observed kWh, an active November rate of RM0.50 produces 288 sen;
+replacing pending December RM0.60 with January RM0.70 leaves December at 288 sen and January
+at 403 sen. These are partial, non-posting subtotals, not complete bills.
+
+Added regression coverage:
+
+- Repeated replacement chains, both with and without an active rate, moving the pending month
+  earlier/later and replacing it repeatedly in the same month; old revisions remain unchanged.
+- Exact Malaysia new-year activation at `2026-12-31T16:00:00Z`; a just-activated January rate
+  cannot be replaced by another January rate, and a February schedule does not supersede it.
+- Real Firestore transactions for November/December/January selection, UTC aggregate bounds,
+  immutable rate evidence, and unchanged financial collections. Existing concurrent CAS and
+  tenancy-revocation tests remain in place.
+- Repeated preview reads preserve all in-memory records, including existing sentinel evidence
+  in all six protected financial collections; stale configuration writes also leave state unchanged.
+- Flutter rate-history details and replacement provenance; selecting a preview month sends that
+  month in a GET and displays the returned period without wallet requests.
+- Wallet History page-two denial for each of 401/403/404 clears rows/cursors and requires explicit
+  restart from page one. A transport failure retains rows and retries the same page-two cursor.
+
+The only application change in this review fixes the Flutter rate label: an absent active or
+scheduled revision now displays `Not configured`, while an actual TNB revision displays
+`TNB unverified`. Previously every null rate, including an absent revision, was labelled as TNB.
+
+### Local validation of review changes
+
+Genuine Windows SDK execution: Python 3.12.10, Flutter 3.47.8, Dart 3.13.7; locked dependencies.
+Hosted CI separately uses pinned Python 3.12.14. No dependency upgrades were made.
+
+| Check | Actual result |
+| --- | --- |
+| Focused pricing unit suite | 13 passed, 1 warning |
+| Ruff format/lint | Passed after correcting loop-variable captures in the new emulator test |
+| mypy | Passed; 35 source files |
+| Full non-emulator Python suite | 118 passed, 16 deselected, 1 warning |
+| Windows standalone timezone/startup test | 1 passed |
+| Repository file/link/secret-pattern safeguard | Passed |
+| Dart formatting / Flutter analysis / widgets | Passed / no issues / 41 passed |
+| Firebase emulators / Web / Android builds | Not run locally for this review; fresh hosted CI required |
+
+Initial local Ruff lint rejected four loop-variable captures (`B023`) in the new emulator test;
+explicit callback bindings fixed them and the complete lint check then passed. This was a test
+authoring failure, not a failure in the requested original Actions run.
+
+Known warnings in original CI: Starlette/httpx test-client deprecation, Firestore positional
+query-filter warnings, and Flutter future support warnings for Gradle/AGP/Kotlin versions.
+They did not fail checks; dependency/toolchain changes are outside this focused review.
+
+Fresh CI status for the review changes: pending push/validation. Do not infer a pass from the
+original head's success. PR remains Draft; no merge, auto-merge, deployment, Stage 5B/5C work,
+wallet posting, deduction or Outstanding implementation is authorized or performed.
 
 ## Known limitations for review
 
