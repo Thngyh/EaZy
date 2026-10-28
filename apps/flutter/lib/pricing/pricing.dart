@@ -3,6 +3,16 @@ import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../design/states.dart';
 
+String monthKey(DateTime value) =>
+    '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}';
+
+DateTime malaysiaNow() => DateTime.now().toUtc().add(
+  const Duration(hours: 8),
+);
+
+String rateLabel(Object? value) =>
+    value == null ? 'TNB unverified' : 'RM$value/kWh';
+
 /// Stage 5A: informational previews only; never loads or creates a wallet.
 class PricingPage extends StatefulWidget {
   const PricingPage({
@@ -27,6 +37,7 @@ class _PricingPageState extends State<PricingPage> {
   String? error;
   String mode = 'CUSTOM_FIXED_RATE';
   DateTime? effectiveMonth;
+  String? selectedPeriod;
 
   @override
   void initState() {
@@ -52,7 +63,11 @@ class _PricingPageState extends State<PricingPage> {
       final path = 'monitoring-points/${widget.pointId}';
       final result = await Future.wait([
         widget.api.request('GET', '$path/pricing'),
-        widget.api.request('GET', '$path/billing/preview'),
+        widget.api.request(
+          'GET',
+          '$path/billing/preview',
+          query: selectedPeriod == null ? null : {'period': selectedPeriod!},
+        ),
       ]);
       if (mounted) {
         setState(() {
@@ -73,6 +88,27 @@ class _PricingPageState extends State<PricingPage> {
     }
   }
 
+  Future<void> choosePeriod() async {
+    if (busy) return;
+    final today = malaysiaNow();
+    final initial = selectedPeriod == null
+        ? DateTime(today.year, today.month)
+        : DateTime(
+            int.parse(selectedPeriod!.substring(0, 4)),
+            int.parse(selectedPeriod!.substring(5, 7)),
+          );
+    final selected = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(today.year + 5, 12, 31),
+      selectableDayPredicate: (day) => day.day == 1,
+    );
+    if (selected == null || !mounted) return;
+    setState(() => selectedPeriod = monthKey(selected));
+    await refresh();
+  }
+
   Future<void> configure() async {
     if (busy || !widget.owner || effectiveMonth == null) return;
     setState(() {
@@ -87,8 +123,7 @@ class _PricingPageState extends State<PricingPage> {
         body: {
           'mode': mode,
           'rate_rm_per_kwh': mode == 'CUSTOM_FIXED_RATE' ? rate.text : null,
-          'effective_month':
-              '${month.year.toString().padLeft(4, '0')}-${month.month.toString().padLeft(2, '0')}',
+          'effective_month': monthKey(month),
           'expected_version': pricing!['version'],
         },
       );
@@ -138,9 +173,26 @@ class _PricingPageState extends State<PricingPage> {
                   'Scheduled: ${(pricing!['scheduled'] as Map?)?['effective_month'] ?? 'None'}',
                 ),
                 Text(
-                  'Historical revisions: ${(pricing!['history'] as List).length}',
+                  'Active rate: ${rateLabel((pricing!['active'] as Map?)?['rate_rm_per_kwh'])}',
                 ),
+                Text(
+                  'Scheduled rate: ${rateLabel((pricing!['scheduled'] as Map?)?['rate_rm_per_kwh'])}',
+                ),
+                Text(
+                  'Rate history (${(pricing!['history'] as List).length})',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                for (final revision in pricing!['history'] as List)
+                  Text(
+                    'v${revision['version']} · ${revision['mode']} · ${revision['effective_month']} · ${rateLabel(revision['rate_rm_per_kwh'])}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
+                  ),
               ],
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: busy ? null : choosePeriod,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: Text('Preview period: ${selectedPeriod ?? 'Current month'}'),
+              ),
               if (preview != null) ...[
                 const SizedBox(height: 16),
                 Text(
@@ -204,7 +256,7 @@ class _PricingPageState extends State<PricingPage> {
                 const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: () async {
-                    final now = DateTime.now();
+                    final now = malaysiaNow();
                     final first = DateTime(now.year, now.month + 1);
                     final selected = await showDatePicker(
                       context: context,
