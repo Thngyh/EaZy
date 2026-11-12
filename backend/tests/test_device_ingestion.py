@@ -10,6 +10,7 @@ from telemetry_support import MemoryProjection, Rig
 from eazy.config import Settings
 from eazy.domain import AppError, Principal, Role
 from eazy.main import create_app
+from eazy.telemetry.device_models import DeviceBatch
 from eazy.telemetry.device_service import DeviceService
 
 
