@@ -4,7 +4,7 @@
 
 Use the existing Firebase Suite with a `demo-*` project and loopback Auth, Firestore and RTDB. The regular loopback user API serves the Owner/Tenant monitoring reads. Set `EAZY_DEVICE_TELEMETRY_ENABLED=true` in the local environment to enable credential issuance and the dedicated device listener.
 
-1. Register a local logical test device with [seed_devices.py](../backend/scripts/seed_devices.py) and assign it to the intended test monitoring point as its Owner. Use a fresh binding with its own energy epoch. Issuance marks the binding as `PZEM_PILOT` and reserves it for device ingestion.
+1. Register a local logical test device with [seed_devices.py](../backend/scripts/seed_devices.py) and assign it to the intended test monitoring point as its Owner. Use a fresh binding. Stage 3 uses the binding ID as the energy epoch. A meter reset or replacement requires a new binding. Issuance marks the binding as `PZEM_PILOT` and reserves it for device ingestion.
 2. From a private interactive terminal, issue or rotate the credential using the device, binding and epoch IDs shown in the local management API. The command displays the bearer token once. Keep it out of transcripts, command arguments, source files and logs. The emulator stores only its SHA-256 verifier.
 3. Use a server certificate signed by the pilot CA with a SAN for the IP address or DNS name the test client will use. Keep the server key private. The client should trust the pilot CA and verify the SAN and certificate validity. Start the dedicated listener with the explicit interface, peer address and certificate paths. For a LAN test, use an isolated network and firewall the listener to the named peers. Keep the user API and emulator ports on loopback.
 

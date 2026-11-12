@@ -210,6 +210,23 @@ def test_rotation_binding_revocation_and_rate_limit(pilot):
     assert client.post(URL, json=payload, headers=headers).status_code == 401
 
 
+def test_pilot_does_not_reuse_binding_after_epoch_change(pilot):
+    rig, client, headers = pilot
+    bid = binding(rig)
+    new_epoch = "e" * 32
+
+    def change_epoch(tx):
+        old = tx.get("deviceBindings", bid)
+        tx.put("deviceBindings", bid, {**old, "energy_epoch": new_epoch})
+
+    rig.repo.run(change_epoch)
+    with pytest.raises(AppError) as changed:
+        issue(rig.management, rig.owner, rig.device["id"], bid, new_epoch)
+    assert changed.value.code == "INVALID_ACTIVE_BINDING"
+    assert client.post(URL, json=batch(rig, event(rig)), headers=headers).status_code == 409
+    assert not rig.records("deviceTelemetryReceipts")
+
+
 @pytest.mark.parametrize("change", ["revoke", "unbind"])
 def test_authorization_is_rechecked_after_partial_batch(pilot, monkeypatch, change):
     rig, client, headers = pilot

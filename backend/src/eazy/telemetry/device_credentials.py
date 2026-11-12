@@ -40,6 +40,10 @@ class DeviceCredential:
 
 
 def active_binding(tx: UnitOfWork, device_id: str, binding_id: str, epoch: str) -> Record:
+    # v4-A projections and the stream cursor are partitioned by binding.
+    # A reset or meter replacement needs a fresh binding and epoch.
+    if epoch != binding_id:
+        raise invalid_binding()
     device = tx.get("devices", device_id)
     binding = tx.get("deviceBindings", binding_id)
     if not binding or binding.get("device_id") != device_id:
