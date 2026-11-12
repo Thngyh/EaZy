@@ -15,6 +15,7 @@ from pydantic import (
 )
 
 from eazy.management.models import EntityId
+from eazy.telemetry.sources import LOCAL_SIMULATOR, Source
 
 
 def decimal_text(value: object) -> Decimal:
@@ -30,24 +31,32 @@ Number = Annotated[Decimal, BeforeValidator(decimal_text)]
 Interval = Literal["hour", "day", "month"]
 
 
-class Observation(BaseModel):
+Sequence = Annotated[int, Field(strict=True, ge=0, le=9007199254740991)]
+SensorStatus = Literal["VALID", "WARMUP", "INVALID", "NO_DATA"]
+ClockStatus = Literal["RTC_OK", "RTC_UNTRUSTED"]
+
+
+class ElectricalMeasurements(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
-    device_id: EntityId
-    monitoring_point_id: EntityId
-    binding_id: EntityId
-    energy_epoch: EntityId
-    sequence: int = Field(strict=True, ge=0, le=9007199254740991)
-    measured_at: datetime
     voltage_v: Number = Field(le=Decimal("300"))
     current_a: Number = Field(le=Decimal("200"))
     power_w: Number = Field(le=Decimal("60000"))
     cumulative_kwh: Number = Field(le=Decimal("999999999999"))
-    units: Literal["V,A,W,kWh"] = "V,A,W,kWh"
-    connectivity: Literal["ONLINE"] = "ONLINE"
 
     @field_serializer("voltage_v", "current_a", "power_w", "cumulative_kwh")
     def fixed_decimal(self, value: Decimal) -> str:
         return format(value, "f")
+
+
+class Observation(ElectricalMeasurements):
+    device_id: EntityId
+    monitoring_point_id: EntityId
+    binding_id: EntityId
+    energy_epoch: EntityId
+    sequence: Sequence
+    measured_at: datetime
+    units: Literal["V,A,W,kWh"] = "V,A,W,kWh"
+    connectivity: Literal["ONLINE"] = "ONLINE"
 
     @field_validator("measured_at", mode="before")
     @classmethod
@@ -79,8 +88,24 @@ class ReadingView(BaseModel):
     cumulative_kwh: str
     quality: Literal["ACCEPTED"]
     flags: list[str]
-    provenance: Literal["LOCAL_SIMULATOR"]
+    provenance: Source
+    frequency_hz: str | None = None
+    power_factor: str | None = None
+    billing_eligible: Literal[False] = False
     units: Literal["V,A,W,kWh"]
+
+
+class LatestEventView(BaseModel):
+    id: str
+    sequence: int
+    measured_at: str | None
+    received_at: str
+    clock_status: ClockStatus
+    sensor_status: SensorStatus
+    uptime_ms: int
+    quality: Literal["ACCEPTED", "STATUS_RECORDED", "CLOCK_UNTRUSTED"]
+    provenance: Literal["PZEM_PILOT"]
+    billing_eligible: Literal[False] = False
 
 
 class LiveView(BaseModel):
@@ -89,6 +114,7 @@ class LiveView(BaseModel):
     device_label: str | None
     active_binding_id: str | None
     latest: ReadingView | None
+    latest_event: LatestEventView | None = None
     freshness: Literal["FRESH", "STALE", "UNKNOWN"]
     age_seconds: int | None
     quality: Literal["ACCEPTED", "QUARANTINED", "UNKNOWN"]
@@ -96,7 +122,9 @@ class LiveView(BaseModel):
     supply_state: Literal["UNKNOWN"] = "UNKNOWN"
     coverage_status: Literal["UNVERIFIED"] = "UNVERIFIED"
     safely_additive: Literal[False] = False
-    simulation: Literal[True] = True
+    provenance: Source = LOCAL_SIMULATOR
+    simulation: bool = True
+    billing_eligible: Literal[False] = False
     server_at: str
 
 
@@ -117,6 +145,8 @@ class AggregateView(BaseModel):
     revision: int
     last_checkpoint_id: str
     policy_version: str
+    provenance: Source = LOCAL_SIMULATOR
+    billing_eligible: Literal[False] = False
     updated_at: str
 
 
@@ -132,4 +162,6 @@ class UsageView(BaseModel):
     empty_intervals: Literal["UNKNOWN_NOT_ZERO"] = "UNKNOWN_NOT_ZERO"
     safely_additive: Literal[False] = False
     coverage_status: Literal["UNVERIFIED"] = "UNVERIFIED"
-    simulation: Literal[True] = True
+    provenance: Source = LOCAL_SIMULATOR
+    simulation: bool = True
+    billing_eligible: Literal[False] = False

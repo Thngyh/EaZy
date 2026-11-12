@@ -1,4 +1,4 @@
-"""Scoped reads only. Production/device ingestion fails closed by route absence."""
+"""Scoped monitoring reads for Firebase user principals."""
 
 from datetime import datetime
 from typing import Annotated
@@ -11,6 +11,7 @@ from eazy.management.models import EntityId
 from eazy.management.ports import Record
 from eazy.telemetry.models import Interval, LiveView, UsageView
 from eazy.telemetry.service import TelemetryService
+from eazy.telemetry.sources import Source
 
 router = APIRouter()
 Actor = Annotated[Principal, Depends(current_principal)]
@@ -40,5 +41,6 @@ def usage(
     end: datetime | None = None,
     limit: Annotated[int, Query(ge=1, le=50)] = 50,
     cursor: datetime | None = None,
+    source: Source | None = None,
 ) -> Record:
-    return s.usage(actor, key, interval, start, end, limit, cursor)
+    return s.usage(actor, key, interval, start, end, limit, cursor, source)
