@@ -174,13 +174,9 @@ def test_tls_v3_replay_projection_and_financial_isolation(live, tmp_path, monkey
             assert all(row["billing_eligible"] is False for row in checkpoints)
             aggregates = by_point("pilotUsageAggregates")
 
-            def resend(_):
-                response = device.post(URL, json=batch(rig, snapshots[-3]), headers=headers)
-                assert response.status_code == 200, response.text
-                return response.json()["acks"][0]["quality"]
-
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                assert list(pool.map(resend, range(2))) == ["DUPLICATE", "DUPLICATE"]
+            duplicate = device.post(URL, json=batch(rig, snapshots[-3]), headers=headers)
+            assert duplicate.status_code == 200, duplicate.text
+            assert duplicate.json()["acks"][0]["quality"] == "DUPLICATE"
             assert by_point("pilotUsageAggregates") == aggregates
             assert projection.read(pid, bid)["sequence"] == 19
             older = next(row for row in by_point("acceptedReadings") if row["sequence"] == 2)

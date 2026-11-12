@@ -11,6 +11,7 @@ from eazy.main import create_app
 from eazy.pricing.service import PricingService
 from eazy.telemetry.device_credentials import CREDENTIALS, issue, revoke
 from eazy.telemetry.device_models import MAX_BODY_BYTES
+from eazy.telemetry.device_service import DeviceTelemetryService
 from eazy.telemetry.device_transport import pilot_address
 
 
@@ -207,6 +208,29 @@ def test_rotation_binding_revocation_and_rate_limit(pilot):
     assert not revoke(rig.management, rig.owner, rig.device["id"])
     assert rig.records(CREDENTIALS)[0]["verifier"] is None
     assert client.post(URL, json=payload, headers=headers).status_code == 401
+
+
+@pytest.mark.parametrize("change", ["revoke", "unbind"])
+def test_authorization_is_rechecked_after_partial_batch(pilot, monkeypatch, change):
+    rig, client, headers = pilot
+    payload = batch(rig, event(rig, 0), event(rig, 1))
+    original = DeviceTelemetryService.ingest_event
+
+    def change_after_commit(self, credential, batch, event, now):
+        ack = original(self, credential, batch, event, now)
+        if event.sequence == 0:
+            if change == "revoke":
+                revoke(rig.management, rig.owner, rig.device["id"])
+            else:
+                rig.management.bind_device(rig.owner, rig.point["id"], None, rig.point["version"])
+        return ack
+
+    monkeypatch.setattr(DeviceTelemetryService, "ingest_event", change_after_commit)
+    response = client.post(URL, json=payload, headers=headers)
+    assert response.status_code == (401 if change == "revoke" else 409)
+    assert [row["sequence"] for row in rig.records("acceptedReadings")] == [0]
+    assert len(rig.records("deviceTelemetryReceipts")) == 1
+    assert client.post(URL, json=payload, headers=headers).status_code == response.status_code
 
 
 @pytest.mark.parametrize("boundary", ["exact", "straddle"])
