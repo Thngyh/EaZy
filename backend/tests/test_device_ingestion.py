@@ -87,10 +87,19 @@ def test_invalid_clock_cannot_create_energy():
     rig, service, token, _ = setup()
     from eazy.telemetry.device_models import DeviceBatch
     bad = {
-        "sequence": 0, "measured_at": None, "clock_status": "RTC_INVALID",
-        "uptime_ms": 500, "sensor_status": "NO_DATA", "measurements": None,
+        "sequence": 0,
+        "measured_at": None,
+        "clock_status": "RTC_INVALID",
+        "uptime_ms": 500,
+        "sensor_status": "NO_DATA",
+        "measurements": None,
     }
-    assert service.ingest(token, DeviceBatch.model_validate(batch(rig, [bad])))["results"][0]["quality"] == "ACCEPTED"
+    assert (
+        service.ingest(token, DeviceBatch.model_validate(batch(rig, [bad])))["results"][0][
+            "quality"
+        ]
+        == "ACCEPTED"
+    )
     assert not rig.records("energyCheckpoints")
     assert rig.records("deviceStatusEvents")[0]["measured_at"] is None
 
@@ -100,8 +109,10 @@ def test_ingress_route_is_default_off_and_user_tokens_not_device_tokens():
     with TestClient(
         create_app(
             Settings(_env_file=None, EAZY_ENV="test"),
-            verifier=FixtureIdentity(), identities=FixtureIdentity(),
-            management_repository=rig.repo, telemetry_projection=rig.projection,
+            verifier=FixtureIdentity(),
+            identities=FixtureIdentity(),
+            management_repository=rig.repo,
+            telemetry_projection=rig.projection,
         )
     ) as client:
         assert client.post("/api/v1/device/telemetry", json={}).status_code == 404

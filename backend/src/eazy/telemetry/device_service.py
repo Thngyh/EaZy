@@ -112,14 +112,27 @@ class DeviceService:
                 raise AppError("NOT_FOUND", "Device credential not found.", 404)
             if existing["status"] == "REVOKED":
                 return {"device_id": device_id, "status": "REVOKED"}
-            tx.put("deviceCredentials", device_id, {
-                **existing, "status": "REVOKED", "version": existing["version"] + 1,
-                "updated_at": now,
-            })
-            tx.create("deviceCredentialEvents", identifier, {
-                "id": identifier, "device_id": device_id, "actor_uid": actor.uid,
-                "kind": "REVOKED", "created_at": now,
-            })
+            tx.put(
+                "deviceCredentials",
+                device_id,
+                {
+                    **existing,
+                    "status": "REVOKED",
+                    "version": existing["version"] + 1,
+                    "updated_at": now,
+                },
+            )
+            tx.create(
+                "deviceCredentialEvents",
+                identifier,
+                {
+                    "id": identifier,
+                    "device_id": device_id,
+                    "actor_uid": actor.uid,
+                    "kind": "REVOKED",
+                    "created_at": now,
+                },
+            )
             return {"device_id": device_id, "status": "REVOKED"}
 
         return self.repository.run(apply)
@@ -127,22 +140,32 @@ class DeviceService:
     @staticmethod
     def parse_token(token: str) -> tuple[str, str]:
         device_id, sep, secret = token.partition(".")
-        if not sep or not re.fullmatch(r"(?:[a-f0-9]{32}|[a-f0-9]{64})", device_id) or not 32 <= len(secret) <= 128:
+        if (
+            not sep
+            or not re.fullmatch(r"(?:[a-f0-9]{32}|[a-f0-9]{64})", device_id)
+            or not 32 <= len(secret) <= 128
+        ):
             raise AppError("INVALID_DEVICE_CREDENTIAL", "Device authentication failed.", 401)
         return device_id, digest(token)
 
     @staticmethod
-    def guard(tx: UnitOfWork, device_id: str, token_hash: str, binding_id: str, epoch: str) -> Record:
+    def guard(
+        tx: UnitOfWork, device_id: str, token_hash: str, binding_id: str, epoch: str
+    ) -> Record:
         credential = tx.get("deviceCredentials", device_id)
-        if not credential or not hmac.compare_digest(
-            str(credential.get("token_sha256", "")), token_hash
-        ) or credential.get("status") != "ACTIVE":
+        if (
+            not credential
+            or not hmac.compare_digest(str(credential.get("token_sha256", "")), token_hash)
+            or credential.get("status") != "ACTIVE"
+        ):
             raise AppError("INVALID_DEVICE_CREDENTIAL", "Device authentication failed.", 401)
         device = tx.get("devices", device_id)
         binding = tx.get("deviceBindings", binding_id)
         point = tx.get("monitoringPoints", binding["monitoring_point_id"]) if binding else None
         if (
-            not device or not binding or not point
+            not device
+            or not binding
+            or not point
             or device.get("provisioning_status") != "LOCAL_TEST_ONLY"
             or device.get("owner_uid") != credential.get("owner_uid")
             or binding.get("status") != "ACTIVE"
@@ -172,18 +195,24 @@ class DeviceService:
                 assert event.measurements is not None
                 assert event.measured_at is not None
                 data = event.measurements.model_dump(mode="json")
-                obs = Observation.model_validate({
-                    "device_id": device_id,
-                    "monitoring_point_id": context["point"]["id"],
-                    "binding_id": batch.binding_id,
-                    "energy_epoch": batch.energy_epoch,
-                    "sequence": event.sequence,
-                    "measured_at": event.measured_at,
-                    "voltage_v": data["voltage_v"], "current_a": data["current_a"],
-                    "power_w": data["power_w"], "cumulative_kwh": data["cumulative_kwh"],
-                })
+                obs = Observation.model_validate(
+                    {
+                        "device_id": device_id,
+                        "monitoring_point_id": context["point"]["id"],
+                        "binding_id": batch.binding_id,
+                        "energy_epoch": batch.energy_epoch,
+                        "sequence": event.sequence,
+                        "measured_at": event.measured_at,
+                        "voltage_v": data["voltage_v"],
+                        "current_a": data["current_a"],
+                        "power_w": data["power_w"],
+                        "cumulative_kwh": data["cumulative_kwh"],
+                    }
+                )
                 outcome = self.telemetry.ingest_local(
-                    owner, obs, device_auth=(token_hash, signature),
+                    owner,
+                    obs,
+                    device_auth=(token_hash, signature),
                     device_extra={
                         "frequency_hz": data["frequency_hz"],
                         "power_factor": data["power_factor"],
@@ -202,8 +231,13 @@ class DeviceService:
         return {"device_id": device_id, "results": outcomes}
 
     def status(
-        self, device_id: str, token_hash: str, binding_id: str, epoch: str,
-        event: DeviceEvent, signature: str,
+        self,
+        device_id: str,
+        token_hash: str,
+        binding_id: str,
+        epoch: str,
+        event: DeviceEvent,
+        signature: str,
     ) -> Record:
         key = digest(f"{device_id}:{epoch}:{event.sequence}")
         now = self.clock().astimezone(UTC).isoformat()
@@ -215,27 +249,47 @@ class DeviceService:
                 return (
                     {"quality": "DUPLICATE", "reading_id": key}
                     if existing["payload_digest"] == signature
-                    else {"quality": "QUARANTINED", "reason": "CONFLICTING_REPLAY", "reading_id": key}
+                    else {
+                        "quality": "QUARANTINED",
+                        "reason": "CONFLICTING_REPLAY",
+                        "reading_id": key,
+                    }
                 )
             cursor = tx.get("deviceIngestCursors", binding_id)
             if cursor and event.sequence <= cursor["sequence"]:
                 return {"quality": "REJECTED", "reason": "OUT_OF_ORDER_SEQUENCE", "reading_id": key}
             # A state event must never create an accepted energy checkpoint or a zero reading.
             record = {
-                "id": key, "device_id": device_id, "monitoring_point_id": context["point"]["id"],
-                "binding_id": binding_id, "energy_epoch": epoch, "sequence": event.sequence,
-                "measured_at": event.measured_at, "received_at": now,
-                "clock_status": event.clock_status, "sensor_status": event.sensor_status,
-                "uptime_ms": event.uptime_ms, "measurements": None,
-                "provenance": "DEVICE_LAN", "payload_digest": signature,
+                "id": key,
+                "device_id": device_id,
+                "monitoring_point_id": context["point"]["id"],
+                "binding_id": binding_id,
+                "energy_epoch": epoch,
+                "sequence": event.sequence,
+                "measured_at": event.measured_at,
+                "received_at": now,
+                "clock_status": event.clock_status,
+                "sensor_status": event.sensor_status,
+                "uptime_ms": event.uptime_ms,
+                "measurements": None,
+                "provenance": "DEVICE_LAN",
+                "payload_digest": signature,
             }
             tx.create("deviceStatusEvents", key, record)
-            tx.create("deviceEventReceipts", key, {
-                "id": key, "payload_digest": signature, "quality": "ACCEPTED"
-            })
-            tx.put("deviceIngestCursors", binding_id, {
-                "id": binding_id, "sequence": event.sequence, "last_event_id": key,
-            })
+            tx.create(
+                "deviceEventReceipts",
+                key,
+                {"id": key, "payload_digest": signature, "quality": "ACCEPTED"},
+            )
+            tx.put(
+                "deviceIngestCursors",
+                binding_id,
+                {
+                    "id": binding_id,
+                    "sequence": event.sequence,
+                    "last_event_id": key,
+                },
+            )
             tx.put("deviceLatestStatus", binding_id, record)
             return {"quality": "ACCEPTED", "reading_id": key}
 

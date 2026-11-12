@@ -180,22 +180,39 @@ class TelemetryService:
                     }
                 )
             if device_auth:
-                tx.create("deviceEventReceipts", key, {
-                    "id": key, "payload_digest": payload_digest, "quality": "ACCEPTED"
-                })
-                tx.put("deviceIngestCursors", reading.binding_id, {
-                    "id": reading.binding_id, "sequence": reading.sequence,
-                    "last_event_id": key,
-                })
-                tx.put("deviceLatestStatus", reading.binding_id, {
-                    "id": key, "device_id": reading.device_id,
-                    "monitoring_point_id": reading.monitoring_point_id,
-                    "binding_id": reading.binding_id, "energy_epoch": reading.energy_epoch,
-                    "sequence": reading.sequence, "measured_at": reading.measured_at.isoformat(),
-                    "received_at": now.isoformat(), "clock_status": "RTC_OK",
-                    "sensor_status": "VALID", "measurements": None,
-                    "provenance": "DEVICE_LAN", "payload_digest": payload_digest,
-                })
+                tx.create(
+                    "deviceEventReceipts",
+                    key,
+                    {"id": key, "payload_digest": payload_digest, "quality": "ACCEPTED"},
+                )
+                tx.put(
+                    "deviceIngestCursors",
+                    reading.binding_id,
+                    {
+                        "id": reading.binding_id,
+                        "sequence": reading.sequence,
+                        "last_event_id": key,
+                    },
+                )
+                tx.put(
+                    "deviceLatestStatus",
+                    reading.binding_id,
+                    {
+                        "id": key,
+                        "device_id": reading.device_id,
+                        "monitoring_point_id": reading.monitoring_point_id,
+                        "binding_id": reading.binding_id,
+                        "energy_epoch": reading.energy_epoch,
+                        "sequence": reading.sequence,
+                        "measured_at": reading.measured_at.isoformat(),
+                        "received_at": now.isoformat(),
+                        "clock_status": "RTC_OK",
+                        "sensor_status": "VALID",
+                        "measurements": None,
+                        "provenance": "DEVICE_LAN",
+                        "payload_digest": payload_digest,
+                    },
+                )
             tx.put("acceptedReadings", key, accepted)
             tx.put("energyCheckpoints", key, checkpoint)
             tx.put(
@@ -296,7 +313,13 @@ class TelemetryService:
             epoch = tx.get("energyEpochs", bid) if bid else None
             state = tx.get("telemetryProjections", bid) if bid else None
             status = tx.get("deviceLatestStatus", bid) if bid else None
-            return {"point": point, "device": device, "epoch": epoch, "state": state, "status": status}
+            return {
+                "point": point,
+                "device": device,
+                "epoch": epoch,
+                "state": state,
+                "status": status,
+            }
 
         data = self.repository.run(read)
         point, state = data["point"], data["state"]
@@ -332,7 +355,8 @@ class TelemetryService:
             "sensor_status": data["status"]["sensor_status"] if data["status"] else None,
             "sensor_status_at": (
                 data["status"]["measured_at"] or data["status"]["received_at"]
-                if data["status"] else None
+                if data["status"]
+                else None
             ),
             "sensor_clock_status": data["status"]["clock_status"] if data["status"] else None,
             "simulation": not reading or reading["provenance"] == "LOCAL_SIMULATOR",
