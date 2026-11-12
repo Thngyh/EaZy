@@ -75,6 +75,7 @@ def test_18_valid_status_replay_and_no_wallet_writes():
         event(19, rig.initial + timedelta(seconds=95), "WARMUP"),
         event(20, rig.initial + timedelta(seconds=100), "INVALID"),
     ]
+    rig.at += timedelta(seconds=15)
     result = service.ingest(token, DeviceBatch.model_validate(batch(rig, states)))
     assert [r["quality"] for r in result["results"]] == ["ACCEPTED"] * 3
     assert len(rig.records("energyCheckpoints")) == 18

@@ -63,6 +63,7 @@ def test_device_events_persist_deduplicate_and_revoke_in_firebase(live):  # noqa
         "sensor_status": "NO_DATA",
         "measurements": None,
     }
+    rig.at += timedelta(seconds=6)
     assert ingester.ingest(
         token,
         DeviceBatch.model_validate(
