@@ -25,17 +25,50 @@ class TelemetryService:
         self.clock = clock or (lambda: datetime.now(UTC))
         self.management = ManagementService(repository)
 
-    def ingest_local(self, operator_owner: Principal, observation: Observation) -> Record:
-        """ONLY the emulator operator CLI calls this; no application/device POST route."""
+    def ingest_local(
+        self,
+        operator_owner: Principal,
+        observation: Observation,
+        *,
+        device_auth: tuple[str, str] | None = None,
+        device_extra: Record | None = None,
+    ) -> Record:
+        """Simulator path remains unchanged; device path revalidates credential in transaction."""
         self.management.owner(operator_owner)
         # Revalidate even when a caller supplies a constructed Pydantic model.
         reading = Observation.model_validate(observation.model_dump(mode="json"))
         payload = reading.model_dump(mode="json")
-        payload_digest = digest(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+        payload_digest = (
+            device_auth[1]
+            if device_auth
+            else digest(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+        )
         key = digest(f"{reading.device_id}:{reading.energy_epoch}:{reading.sequence}")
         now = self.clock().astimezone(UTC)
 
         def accept(tx: UnitOfWork) -> Record:
+            if device_auth:
+                from eazy.telemetry.device_service import DeviceService
+
+                DeviceService.guard(
+                    tx, reading.device_id, device_auth[0], reading.binding_id, reading.energy_epoch
+                )
+                existing_event = tx.get("deviceEventReceipts", key)
+                if existing_event:
+                    if existing_event["payload_digest"] == payload_digest:
+                        return {"quality": "DUPLICATE", "reading_id": key}
+                    return {
+                        "quality": "QUARANTINED",
+                        "reason": "CONFLICTING_REPLAY",
+                        "reading_id": key,
+                    }
+                cursor = tx.get("deviceIngestCursors", reading.binding_id)
+                if cursor and reading.sequence <= cursor["sequence"]:
+                    return {
+                        "quality": "REJECTED",
+                        "reason": "OUT_OF_ORDER_SEQUENCE",
+                        "reading_id": key,
+                    }
             point = self.management.authorized(
                 tx, operator_owner, "monitoring_point", reading.monitoring_point_id
             )
@@ -60,7 +93,7 @@ class TelemetryService:
                     "received_at": now.isoformat(),
                     "quality": "QUARANTINED" if quarantine else "REJECTED",
                     "reason": reason,
-                    "provenance": "LOCAL_SIMULATOR",
+                    "provenance": "DEVICE_LAN" if device_auth else "LOCAL_SIMULATOR",
                 }
                 # Stable event ID makes repeated failures bounded/idempotent.
                 if not tx.get("telemetryIssues", event_id):
@@ -95,6 +128,12 @@ class TelemetryService:
                 )
             ):
                 return reject("INVALID_ACTIVE_BINDING")
+            if not device_auth:
+                credential = tx.get("deviceCredentials", reading.device_id)
+                if credential and credential.get("status") == "ACTIVE":
+                    return reject("DEVICE_INGESTION_ACTIVE")
+            if receipt and device_auth:
+                return reject("CONFLICTING_REPLAY", True)
             if receipt:
                 return (
                     {"quality": "DUPLICATE", "reading_id": key}
@@ -112,11 +151,13 @@ class TelemetryService:
                 "received_at": now.isoformat(),
                 "quality": "ACCEPTED",
                 "flags": flags,
-                "provenance": "LOCAL_SIMULATOR",
+                "provenance": "DEVICE_LAN" if device_auth else "LOCAL_SIMULATOR",
                 "measured_at": reading.measured_at.isoformat(),
                 "payload_digest": payload_digest,
                 "detail_retention_eligible_at": (now + timedelta(days=90)).isoformat(),
             }
+            if device_extra:
+                accepted.update(device_extra)
             with localcontext() as context:
                 context.prec = 50
                 delta = (
@@ -150,6 +191,40 @@ class TelemetryService:
                             tx, {**checkpoint, "delta_kwh": str(delta)}, previous
                         ),
                     }
+                )
+            if device_auth:
+                tx.create(
+                    "deviceEventReceipts",
+                    key,
+                    {"id": key, "payload_digest": payload_digest, "quality": "ACCEPTED"},
+                )
+                tx.put(
+                    "deviceIngestCursors",
+                    reading.binding_id,
+                    {
+                        "id": reading.binding_id,
+                        "sequence": reading.sequence,
+                        "last_event_id": key,
+                    },
+                )
+                tx.put(
+                    "deviceLatestStatus",
+                    reading.binding_id,
+                    {
+                        "id": key,
+                        "device_id": reading.device_id,
+                        "monitoring_point_id": reading.monitoring_point_id,
+                        "binding_id": reading.binding_id,
+                        "energy_epoch": reading.energy_epoch,
+                        "sequence": reading.sequence,
+                        "measured_at": reading.measured_at.isoformat(),
+                        "received_at": now.isoformat(),
+                        "clock_status": "RTC_OK",
+                        "sensor_status": "VALID",
+                        "measurements": None,
+                        "provenance": "DEVICE_LAN",
+                        "payload_digest": payload_digest,
+                    },
                 )
             tx.put("acceptedReadings", key, accepted)
             tx.put("energyCheckpoints", key, checkpoint)
@@ -250,7 +325,14 @@ class TelemetryService:
             device = tx.get("devices", binding["device_id"]) if binding else None
             epoch = tx.get("energyEpochs", bid) if bid else None
             state = tx.get("telemetryProjections", bid) if bid else None
-            return {"point": point, "device": device, "epoch": epoch, "state": state}
+            status = tx.get("deviceLatestStatus", bid) if bid else None
+            return {
+                "point": point,
+                "device": device,
+                "epoch": epoch,
+                "state": state,
+                "status": status,
+            }
 
         data = self.repository.run(read)
         point, state = data["point"], data["state"]
@@ -283,6 +365,14 @@ class TelemetryService:
             if reading
             else "UNKNOWN",
             "projection_status": projection_status,
+            "sensor_status": data["status"]["sensor_status"] if data["status"] else None,
+            "sensor_status_at": (
+                data["status"]["measured_at"] or data["status"]["received_at"]
+                if data["status"]
+                else None
+            ),
+            "sensor_clock_status": data["status"]["clock_status"] if data["status"] else None,
+            "simulation": not reading or reading["provenance"] == "LOCAL_SIMULATOR",
             "server_at": now.isoformat(),
         }
 
