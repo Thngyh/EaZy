@@ -55,7 +55,7 @@ def test_18_valid_status_replay_and_no_wallet_writes():
     again = service.ingest(token, DeviceBatch.model_validate(batch(rig, samples)))
     assert [r["quality"] for r in again["results"]] == ["DUPLICATE"] * 18
     assert len(rig.records("energyCheckpoints")) == 18
-    assert rig.records("energyCheckpoints")[0]["delta_kwh"] is None
+    assert next(r for r in rig.records("energyCheckpoints") if r["sequence"] == 0)["delta_kwh"] is None
     assert len(rig.records("deviceEventReceipts")) == 18
     states = [
         event(18, rig.initial + timedelta(seconds=90), "NO_DATA"),
