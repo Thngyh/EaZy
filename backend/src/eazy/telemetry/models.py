@@ -79,7 +79,7 @@ class ReadingView(BaseModel):
     cumulative_kwh: str
     quality: Literal["ACCEPTED"]
     flags: list[str]
-    provenance: Literal["LOCAL_SIMULATOR"]
+    provenance: Literal["LOCAL_SIMULATOR", "DEVICE_LAN"]
     units: Literal["V,A,W,kWh"]
 
 
@@ -96,7 +96,10 @@ class LiveView(BaseModel):
     supply_state: Literal["UNKNOWN"] = "UNKNOWN"
     coverage_status: Literal["UNVERIFIED"] = "UNVERIFIED"
     safely_additive: Literal[False] = False
-    simulation: Literal[True] = True
+    simulation: bool = True
+    sensor_status: Literal["VALID", "WARMUP", "INVALID", "NO_DATA"] | None = None
+    sensor_status_at: str | None = None
+    sensor_clock_status: Literal["RTC_OK", "RTC_INVALID"] | None = None
     server_at: str
 
 

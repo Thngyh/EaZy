@@ -73,6 +73,9 @@ class FirestoreUnitOfWork:
             "walletTransactions",
             "financialAuditEvents",
             "financialDecisions",
+            "deviceEventReceipts",
+            "deviceStatusEvents",
+            "deviceCredentialEvents",
         }:
             raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.pending[collection, key] = dict(value)

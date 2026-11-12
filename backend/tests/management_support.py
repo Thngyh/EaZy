@@ -24,6 +24,9 @@ class MemoryUnit:
             "walletTransactions",
             "financialAuditEvents",
             "financialDecisions",
+            "deviceEventReceipts",
+            "deviceStatusEvents",
+            "deviceCredentialEvents",
         }:
             raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.records[collection, key] = deepcopy(value)

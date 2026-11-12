@@ -30,6 +30,7 @@ from eazy.pricing.api import router as pricing_router
 from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
 from eazy.telemetry.api import router as telemetry_router
+from eazy.telemetry.device_api import router as device_router
 from eazy.telemetry.ports import LatestProjection
 from eazy.telemetry.rtdb import RtdbProjection
 from eazy.wallets.api import router as wallet_router
@@ -87,7 +88,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=config.origins,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "PATCH"],
+        allow_methods=["GET", "POST", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["X-Request-ID"],
     )
@@ -164,6 +165,7 @@ def create_app(
 
     app.include_router(management_router, prefix=config.api_prefix)
     app.include_router(telemetry_router, prefix=config.api_prefix)
+    app.include_router(device_router, prefix=config.api_prefix)
     app.include_router(wallet_router, prefix=config.api_prefix)
     app.include_router(pricing_router, prefix=config.api_prefix)
     return app
