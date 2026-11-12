@@ -67,12 +67,16 @@ class DeviceService:
             device = self.management.authorized(tx, actor, "device", device_id)
             binding_id = device.get("active_binding_id")
             binding = tx.get("deviceBindings", binding_id) if binding_id else None
+            point = tx.get("monitoringPoints", binding["monitoring_point_id"]) if binding else None
             if (
                 device.get("provisioning_status") != "LOCAL_TEST_ONLY"
                 or not binding
+                or not point
                 or binding["status"] != "ACTIVE"
                 or binding["device_id"] != device_id
-                or not tx.get("monitoringPoints", binding["monitoring_point_id"])
+                or binding["owner_uid"] != actor.uid
+                or point["owner_uid"] != actor.uid
+                or point["active_binding_id"] != binding_id
             ):
                 raise AppError("INVALID_ACTIVE_BINDING", "Bind the local device first.", 409)
             previous = tx.get("deviceCredentials", device_id)
@@ -255,6 +259,25 @@ class DeviceService:
                         "reading_id": key,
                     }
                 )
+            # Status timestamps receive the same binding/future/retention guard
+            # as measurements, but RTC_INVALID diagnostics may have no timestamp.
+            if event.measured_at is not None:
+                at = datetime.fromisoformat(event.measured_at).astimezone(UTC)
+                bound_at = datetime.fromisoformat(context["binding"]["valid_from"])
+                if at > self.clock().astimezone(UTC):
+                    return {
+                        "quality": "REJECTED",
+                        "reason": "FUTURE_TIMESTAMP",
+                        "reading_id": key,
+                    }
+                if at < bound_at:
+                    return {
+                        "quality": "REJECTED",
+                        "reason": "BEFORE_BINDING",
+                        "reading_id": key,
+                    }
+                if (self.clock().astimezone(UTC) - at).days > 90:
+                    return {"quality": "REJECTED", "reason": "TOO_OLD", "reading_id": key}
             cursor = tx.get("deviceIngestCursors", binding_id)
             if cursor and event.sequence <= cursor["sequence"]:
                 return {"quality": "REJECTED", "reason": "OUT_OF_ORDER_SEQUENCE", "reading_id": key}

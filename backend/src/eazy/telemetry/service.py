@@ -119,6 +119,10 @@ class TelemetryService:
                 )
             ):
                 return reject("INVALID_ACTIVE_BINDING")
+            if not device_auth:
+                credential = tx.get("deviceCredentials", reading.device_id)
+                if credential and credential.get("status") == "ACTIVE":
+                    return reject("DEVICE_INGESTION_ACTIVE")
             if receipt and device_auth:
                 return reject("CONFLICTING_REPLAY", True)
             if receipt:
