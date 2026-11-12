@@ -52,7 +52,8 @@ def test_device_events_persist_deduplicate_and_revoke_in_firebase(live):  # noqa
     )
     with ThreadPoolExecutor(max_workers=3) as pool:
         qualities = [
-            r["results"][0]["quality"] for r in pool.map(lambda _: ingester.ingest(token, sample), range(3))
+            r["results"][0]["quality"]
+            for r in pool.map(lambda _: ingester.ingest(token, sample), range(3))
         ]
     assert sorted(qualities) == ["ACCEPTED", "DUPLICATE", "DUPLICATE"]
     second = {
@@ -64,12 +65,20 @@ def test_device_events_persist_deduplicate_and_revoke_in_firebase(live):  # noqa
         "measurements": None,
     }
     rig.at += timedelta(seconds=6)
-    assert ingester.ingest(
-        token,
-        DeviceBatch.model_validate(
-            {"schema_version": 1, "binding_id": binding, "energy_epoch": binding, "events": [second]}
-        ),
-    )["results"][0]["quality"] == "ACCEPTED"
+    assert (
+        ingester.ingest(
+            token,
+            DeviceBatch.model_validate(
+                {
+                    "schema_version": 1,
+                    "binding_id": binding,
+                    "energy_epoch": binding,
+                    "events": [second],
+                }
+            ),
+        )["results"][0]["quality"]
+        == "ACCEPTED"
+    )
     assert len(rig.records("acceptedReadings")) == 1
     assert len(rig.records("energyCheckpoints")) == 1
     assert len(rig.records("deviceStatusEvents")) == 1
