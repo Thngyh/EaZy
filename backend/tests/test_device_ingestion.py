@@ -16,7 +16,9 @@ from eazy.telemetry.device_service import DeviceService
 def setup():
     rig = Rig(MemoryRepository(), MemoryProjection())
     settings = Settings(
-        _env_file=None, EAZY_ENV="test", EAZY_DEVICE_INGESTION=True,
+        _env_file=None,
+        EAZY_ENV="test",
+        EAZY_DEVICE_INGESTION=True,
         EAZY_DEVICE_OPERATOR_UIDS="owner-a",
     )
     service = DeviceService(rig.repo, rig.projection, settings, clock=lambda: rig.at)
@@ -27,21 +29,30 @@ def setup():
 
 def event(seq, at, status="VALID", energy="0.123"):
     return {
-        "sequence": seq, "measured_at": at.isoformat(),
-        "clock_status": "RTC_OK", "uptime_ms": seq * 5000,
+        "sequence": seq,
+        "measured_at": at.isoformat(),
+        "clock_status": "RTC_OK",
+        "uptime_ms": seq * 5000,
         "sensor_status": status,
         "measurements": {
-            "voltage_v": "247", "current_a": "0.077",
-            "power_w": "12.4", "cumulative_kwh": energy,
-            "frequency_hz": "50", "power_factor": "0.65",
-        } if status == "VALID" else None,
+            "voltage_v": "247",
+            "current_a": "0.077",
+            "power_w": "12.4",
+            "cumulative_kwh": energy,
+            "frequency_hz": "50",
+            "power_factor": "0.65",
+        }
+        if status == "VALID"
+        else None,
     }
 
 
 def batch(rig, events):
     return {
-        "schema_version": 1, "binding_id": rig.point["active_binding_id"],
-        "energy_epoch": rig.point["active_binding_id"], "events": events,
+        "schema_version": 1,
+        "binding_id": rig.point["active_binding_id"],
+        "energy_epoch": rig.point["active_binding_id"],
+        "events": events,
     }
 
 
@@ -55,7 +66,9 @@ def test_18_valid_status_replay_and_no_wallet_writes():
     again = service.ingest(token, DeviceBatch.model_validate(batch(rig, samples)))
     assert [r["quality"] for r in again["results"]] == ["DUPLICATE"] * 18
     assert len(rig.records("energyCheckpoints")) == 18
-    assert next(r for r in rig.records("energyCheckpoints") if r["sequence"] == 0)["delta_kwh"] is None
+    assert (
+        next(r for r in rig.records("energyCheckpoints") if r["sequence"] == 0)["delta_kwh"] is None
+    )
     assert len(rig.records("deviceEventReceipts")) == 18
     states = [
         event(18, rig.initial + timedelta(seconds=90), "NO_DATA"),
@@ -67,16 +80,28 @@ def test_18_valid_status_replay_and_no_wallet_writes():
     assert len(rig.records("energyCheckpoints")) == 18
     assert len(rig.records("deviceStatusEvents")) == 3
     assert all(r["measurements"] is None for r in rig.records("deviceStatusEvents"))
-    assert not any(k[0] in {"wallets", "walletOperations", "ledgerTransactions"} for k in rig.repo.records)
+    assert not any(
+        k[0] in {"wallets", "walletOperations", "ledgerTransactions"} for k in rig.repo.records
+    )
 
 
 def test_revocation_and_same_key_changed_payload():
     rig, service, token, _ = setup()
     from eazy.telemetry.device_models import DeviceBatch
     sample = event(0, rig.initial)
-    assert service.ingest(token, DeviceBatch.model_validate(batch(rig, [sample])))["results"][0]["quality"] == "ACCEPTED"
+    assert (
+        service.ingest(token, DeviceBatch.model_validate(batch(rig, [sample])))["results"][0][
+            "quality"
+        ]
+        == "ACCEPTED"
+    )
     changed = {**sample, "measurements": {**sample["measurements"], "power_w": "13"}}
-    assert service.ingest(token, DeviceBatch.model_validate(batch(rig, [changed])))["results"][0]["reason"] == "CONFLICTING_REPLAY"
+    assert (
+        service.ingest(token, DeviceBatch.model_validate(batch(rig, [changed])))["results"][0][
+            "reason"
+        ]
+        == "CONFLICTING_REPLAY"
+    )
     service.revoke(Principal("owner-a", Role.OWNER, int(rig.at.timestamp())), rig.device["id"])
     with pytest.raises(AppError) as ex:
         service.ingest(token, DeviceBatch.model_validate(batch(rig, [sample])))

@@ -49,11 +49,16 @@ class DeviceService:
 
     def operator(self, actor: Principal) -> None:
         self.enabled()
-        allowed = set(filter(None, (uid.strip() for uid in self.settings.device_operator_uids.split(","))))
+        allowed = set(
+            filter(None, (uid.strip() for uid in self.settings.device_operator_uids.split(",")))
+        )
         if actor.role != Role.OWNER or actor.uid not in allowed:
             raise AppError("FORBIDDEN", "Device operator authorization is required.", 403)
         now = int(self.clock().timestamp())
-        if type(actor.auth_time) is not int or not 0 <= now - actor.auth_time <= self.settings.recent_auth_seconds:
+        if (
+            type(actor.auth_time) is not int
+            or not 0 <= now - actor.auth_time <= self.settings.recent_auth_seconds
+        ):
             raise AppError("RECENT_AUTH_REQUIRED", "Recent authentication is required.", 403)
 
     def issue(self, actor: Principal, device_id: str) -> Record:
@@ -93,13 +98,17 @@ class DeviceService:
                     "updated_at": now,
                 },
             )
-            tx.create("deviceCredentialEvents", identifier, {
-                "id": identifier,
-                "device_id": device_id,
-                "actor_uid": actor.uid,
-                "kind": "ISSUED" if previous is None else "ROTATED",
-                "created_at": now,
-            })
+            tx.create(
+                "deviceCredentialEvents",
+                identifier,
+                {
+                    "id": identifier,
+                    "device_id": device_id,
+                    "actor_uid": actor.uid,
+                    "kind": "ISSUED" if previous is None else "ROTATED",
+                    "created_at": now,
+                },
+            )
             return {"device_id": device_id, "credential": token, "status": "ACTIVE"}
 
         return self.repository.run(apply)

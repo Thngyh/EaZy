@@ -26,8 +26,11 @@ class TelemetryService:
         self.management = ManagementService(repository)
 
     def ingest_local(
-        self, operator_owner: Principal, observation: Observation,
-        *, device_auth: tuple[str, str] | None = None,
+        self,
+        operator_owner: Principal,
+        observation: Observation,
+        *,
+        device_auth: tuple[str, str] | None = None,
         device_extra: Record | None = None,
     ) -> Record:
         """Simulator path remains unchanged; device path revalidates credential in transaction."""
@@ -36,7 +39,9 @@ class TelemetryService:
         reading = Observation.model_validate(observation.model_dump(mode="json"))
         payload = reading.model_dump(mode="json")
         payload_digest = (
-            device_auth[1] if device_auth else digest(json.dumps(payload, sort_keys=True, separators=(",", ":")))
+            device_auth[1]
+            if device_auth
+            else digest(json.dumps(payload, sort_keys=True, separators=(",", ":")))
         )
         key = digest(f"{reading.device_id}:{reading.energy_epoch}:{reading.sequence}")
         now = self.clock().astimezone(UTC)
@@ -53,12 +58,16 @@ class TelemetryService:
                     if existing_event["payload_digest"] == payload_digest:
                         return {"quality": "DUPLICATE", "reading_id": key}
                     return {
-                        "quality": "QUARANTINED", "reason": "CONFLICTING_REPLAY", "reading_id": key
+                        "quality": "QUARANTINED",
+                        "reason": "CONFLICTING_REPLAY",
+                        "reading_id": key,
                     }
                 cursor = tx.get("deviceIngestCursors", reading.binding_id)
                 if cursor and reading.sequence <= cursor["sequence"]:
                     return {
-                        "quality": "REJECTED", "reason": "OUT_OF_ORDER_SEQUENCE", "reading_id": key
+                        "quality": "REJECTED",
+                        "reason": "OUT_OF_ORDER_SEQUENCE",
+                        "reading_id": key,
                     }
             point = self.management.authorized(
                 tx, operator_owner, "monitoring_point", reading.monitoring_point_id
