@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from ipaddress import IPv4Address
 from typing import Annotated
 from uuid import uuid4
 
@@ -30,6 +31,8 @@ from eazy.pricing.api import router as pricing_router
 from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
 from eazy.telemetry.api import router as telemetry_router
+from eazy.telemetry.device_api import router as device_router
+from eazy.telemetry.device_transport import pilot_address
 from eazy.telemetry.ports import LatestProjection
 from eazy.telemetry.rtdb import RtdbProjection
 from eazy.wallets.api import router as wallet_router
@@ -43,8 +46,16 @@ def create_app(
     scopes: ScopeRepository | None = None,
     management_repository: ManagementRepository | None = None,
     telemetry_projection: LatestProjection | None = None,
+    device_peers: frozenset[IPv4Address] | None = None,
 ) -> FastAPI:
     config = settings or load_settings()
+    device_listener = device_peers is not None
+    if device_listener and (
+        not config.device_telemetry_enabled
+        or not device_peers
+        or any(pilot_address(str(peer)) != peer for peer in device_peers)
+    ):
+        raise ValueError("Pilot ingress requires opt-in and an explicit private peer allowlist")
     logger = configure_logging()
     if (verifier is None) != (identities is None):
         raise ValueError("Verifier and identity repository must be supplied together")
@@ -53,7 +64,9 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.settings = config
         adapter = None
-        if verifier is None or identities is None:
+        if device_listener:
+            app.state.device_peers = device_peers
+        elif verifier is None or identities is None:
             adapter = FirebaseIdentityAdapter(config)
             app.state.authentication = AuthenticationService(adapter, adapter)
         else:
@@ -79,13 +92,14 @@ def create_app(
         title="EaZy Local API",
         version="0.4.0",
         lifespan=lifespan,
+        openapi_url=None if device_listener else "/openapi.json",
         responses={
             status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 429, 500, 503)
         },
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=config.origins,
+        allow_origins=[] if device_listener else config.origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type"],
@@ -102,6 +116,8 @@ def create_app(
             )
         )
         headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else {}
+        if error.code == "DEVICE_RATE_LIMITED":
+            headers["Retry-After"] = "60"
         headers["X-Request-ID"] = request.state.request_id
         return JSONResponse(status_code=error.status, content=body.model_dump(), headers=headers)
 
@@ -118,6 +134,8 @@ def create_app(
                 request, AppError("INTERNAL_ERROR", "Request could not be completed.", 500)
             )
         response.headers["X-Request-ID"] = request.state.request_id
+        if device_listener:
+            response.headers["Cache-Control"] = "no-store"
         route = request.scope.get("route")
         logger.info(
             "request_completed",
@@ -144,6 +162,10 @@ def create_app(
         return failure(
             request, AppError(code, "HTTP request could not be completed.", error.status_code)
         )
+
+    if device_listener:
+        app.include_router(device_router, prefix=config.api_prefix)
+        return app
 
     @app.get(config.api_prefix + "/health", response_model=HealthResponse)
     def health() -> HealthResponse:
