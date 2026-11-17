@@ -1,7 +1,7 @@
 """Application composition root. Importing this module does not contact Firebase."""
 
 from collections.abc import AsyncIterator, Awaitable, Callable
-from contextlib import asynccontextmanager
+from contextlib import ExitStack, asynccontextmanager
 from typing import Annotated
 from uuid import uuid4
 
@@ -19,9 +19,15 @@ from eazy.api import (
     IdentityResponse,
     current_principal,
 )
+from eazy.cloud import (
+    CloudFirestoreRepository,
+    CloudIdentityAdapter,
+    CloudRtdbProjection,
+    CloudRuntime,
+)
 from eazy.config import Settings, load_settings
 from eazy.domain import AppError, IdentityRepository, Principal, ScopeRepository, TokenVerifier
-from eazy.firebase_identity import FirebaseIdentityAdapter
+from eazy.firebase_identity import FirebaseIdentity, FirebaseIdentityAdapter
 from eazy.logging import configure_logging
 from eazy.management.api import router as management_router
 from eazy.management.firestore import FirestoreManagementRepository, FirestoreScopeRepository
@@ -45,38 +51,55 @@ def create_app(
     telemetry_projection: LatestProjection | None = None,
 ) -> FastAPI:
     config = settings or load_settings()
+    if config.is_staging:
+        config.assert_staging_environment()
     logger = configure_logging()
     if (verifier is None) != (identities is None):
         raise ValueError("Verifier and identity repository must be supplied together")
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        app.state.settings = config
-        adapter = None
-        if verifier is None or identities is None:
-            adapter = FirebaseIdentityAdapter(config)
-            app.state.authentication = AuthenticationService(adapter, adapter)
-        else:
-            app.state.authentication = AuthenticationService(verifier, identities)
-        database = None
-        if management_repository is None:
-            database = FirestoreManagementRepository(config)
-        app.state.management_repository = management_repository or database
-        app.state.telemetry_projection = telemetry_projection or RtdbProjection(config)
-        default_scopes: ScopeRepository = (
-            FirestoreScopeRepository(database) if database else DenyAllScopeRepository()
-        )
-        app.state.authorization = AuthorizationService(scopes or default_scopes)
-        try:
+        if config.is_staging:
+            config.assert_staging_environment()
+        with ExitStack() as stack:
+            app.state.settings = config
+            runtime = None
+            if config.is_staging and (
+                verifier is None or management_repository is None or telemetry_projection is None
+            ):
+                runtime = CloudRuntime(config)
+                stack.callback(runtime.close)
+            adapter: FirebaseIdentity | None = None
+            if verifier is None or identities is None:
+                adapter = (
+                    CloudIdentityAdapter(config, runtime)
+                    if runtime
+                    else FirebaseIdentityAdapter(config)
+                )
+                stack.callback(adapter.close)
+                app.state.authentication = AuthenticationService(adapter, adapter)
+            else:
+                app.state.authentication = AuthenticationService(verifier, identities)
+            database = None
+            if management_repository is None:
+                database = (
+                    CloudFirestoreRepository(config, runtime)
+                    if runtime
+                    else FirestoreManagementRepository(config)
+                )
+                stack.callback(database.close)
+            app.state.management_repository = management_repository or database
+            app.state.telemetry_projection = telemetry_projection or (
+                CloudRtdbProjection(config, runtime) if runtime else RtdbProjection(config)
+            )
+            default_scopes: ScopeRepository = (
+                FirestoreScopeRepository(database) if database else DenyAllScopeRepository()
+            )
+            app.state.authorization = AuthorizationService(scopes or default_scopes)
             yield
-        finally:
-            if adapter is not None:
-                adapter.close()
-            if database is not None:
-                database.close()
 
     app = FastAPI(
-        title="EaZy Local API",
+        title="EaZy Staging API" if config.is_staging else "EaZy Local API",
         version="0.4.0",
         lifespan=lifespan,
         responses={
@@ -148,7 +171,11 @@ def create_app(
     @app.get(config.api_prefix + "/health", response_model=HealthResponse)
     def health() -> HealthResponse:
         # Liveness only; this does not assert emulator connectivity/readiness.
-        return HealthResponse(environment=config.environment, project_id=config.project_id)
+        return HealthResponse(
+            environment=config.environment,
+            project_id=config.project_id,
+            firebase_mode="cloud" if config.is_staging else "emulators",
+        )
 
     @app.get(config.api_prefix + "/me", response_model=IdentityResponse)
     def me(principal: Annotated[Principal, Depends(current_principal)]) -> IdentityResponse:

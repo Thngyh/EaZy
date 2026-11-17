@@ -87,9 +87,11 @@ class FirestoreUnitOfWork:
 
 
 class FirestoreManagementRepository:
+    unavailable_message = "Local data service is unavailable."
+
     def __init__(self, settings: Settings) -> None:
-        os.environ["FIRESTORE_EMULATOR_HOST"] = settings.firestore_host
-        self.host = settings.firestore_host
+        self.host = settings.local_hosts[1]
+        os.environ["FIRESTORE_EMULATOR_HOST"] = self.host
         self.client = firestore.Client(
             project=settings.project_id,
             credentials=AnonymousCredentials(),  # type: ignore[no-untyped-call]
@@ -98,11 +100,14 @@ class FirestoreManagementRepository:
     def close(self) -> None:
         self.client.close()  # type: ignore[no-untyped-call]  # Vendor SDK boundary.
 
-    def run(self, operation: Callable[[UnitOfWork], R]) -> R:
+    def _assert_configuration(self) -> None:
         if os.environ.get("FIRESTORE_EMULATOR_HOST") != self.host:
             raise AppError(
                 "EMULATOR_CONFIGURATION_CHANGED", "Local database settings changed.", 503
             )
+
+    def run(self, operation: Callable[[UnitOfWork], R]) -> R:
+        self._assert_configuration()
 
         def execute(transaction: Any) -> R:
             unit = FirestoreUnitOfWork(self.client, transaction)
@@ -118,9 +123,7 @@ class FirestoreManagementRepository:
         except AppError:
             raise
         except Exception:
-            raise AppError(
-                "DATABASE_UNAVAILABLE", "Local data service is unavailable.", 503, True
-            ) from None
+            raise AppError("DATABASE_UNAVAILABLE", self.unavailable_message, 503, True) from None
 
 
 class FirestoreScopeRepository:

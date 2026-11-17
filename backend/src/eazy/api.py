@@ -11,8 +11,8 @@ from eazy.domain import AppError, Principal, Role
 
 class HealthResponse(BaseModel):
     status: Literal["ok"] = "ok"
-    environment: Literal["development", "test"]
-    firebase_mode: Literal["emulators"] = "emulators"
+    environment: Literal["development", "test", "staging"]
+    firebase_mode: Literal["emulators", "cloud"] = "emulators"
     project_id: str
 
 
