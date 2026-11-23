@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 import '../design/states.dart';
+import '../design/components.dart';
 
 // Per-point backend reads only. No Firebase database subscriptions or local cache.
 class MonitoringPage extends StatefulWidget {
@@ -271,6 +272,13 @@ class _MonitoringPageState extends State<MonitoringPage>
           const Text(
             'No observed usage in these intervals. Coverage: UNKNOWN.',
           ),
+        if (rows.isNotEmpty) ...[
+          SectionCard(
+            title: 'Observed usage chart',
+            child: ObservedUsageChart(rows: rows),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (rows.isNotEmpty)
           Card(
             child: Padding(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 import '../design/states.dart';
+import '../design/components.dart';
 
 String monthKey(DateTime value) =>
     '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}';
@@ -99,6 +100,7 @@ class _PricingPageState extends State<PricingPage> {
             int.parse(selectedPeriod!.substring(5, 7)),
           );
     final selected = await showDatePicker(
+      useRootNavigator: false,
       context: context,
       initialDate: initial,
       firstDate: DateTime(2020),
@@ -164,29 +166,38 @@ class _PricingPageState extends State<PricingPage> {
               const Text(
                 'SIMULATION · Non-posting preview; no money has been deducted.',
               ),
-              if (pricing != null) ...[
-                const SizedBox(height: 12),
-                Text('Pricing revision: ${pricing!['version']}'),
-                Text(
-                  'Active: ${(pricing!['active'] as Map?)?['mode'] ?? 'Not configured'}',
-                ),
-                Text(
-                  'Scheduled: ${(pricing!['scheduled'] as Map?)?['effective_month'] ?? 'None'}',
-                ),
-                Text('Active rate: ${rateLabel(pricing!['active'] as Map?)}'),
-                Text(
-                  'Scheduled rate: ${rateLabel(pricing!['scheduled'] as Map?)}',
-                ),
-                Text(
-                  'Rate history (${(pricing!['history'] as List).length})',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                for (final revision in pricing!['history'] as List)
-                  Text(
-                    'v${revision['version']} · ${revision['mode']} · ${revision['effective_month']} · ${rateLabel(revision as Map)}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
+              if (pricing != null)
+                SectionCard(
+                  title: 'Pricing policy',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 12),
+                      Text('Pricing revision: ${pricing!['version']}'),
+                      Text(
+                        'Active: ${(pricing!['active'] as Map?)?['mode'] ?? 'Not configured'}',
+                      ),
+                      Text(
+                        'Scheduled: ${(pricing!['scheduled'] as Map?)?['effective_month'] ?? 'None'}',
+                      ),
+                      Text(
+                        'Active rate: ${rateLabel(pricing!['active'] as Map?)}',
+                      ),
+                      Text(
+                        'Scheduled rate: ${rateLabel(pricing!['scheduled'] as Map?)}',
+                      ),
+                      Text(
+                        'Rate history (${(pricing!['history'] as List).length})',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                      for (final revision in pricing!['history'] as List)
+                        Text(
+                          'v${revision['version']} · ${revision['mode']} · ${revision['effective_month']} · ${rateLabel(revision as Map)}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
+                        ),
+                    ],
                   ),
-              ],
-              const SizedBox(height: 12),
+                ),
+              const SizedBox(height: 24),
               OutlinedButton.icon(
                 onPressed: busy ? null : choosePeriod,
                 icon: const Icon(Icons.calendar_month_outlined),
@@ -194,93 +205,117 @@ class _PricingPageState extends State<PricingPage> {
                   'Preview period: ${selectedPeriod ?? 'Current month'}',
                 ),
               ),
-              if (preview != null) ...[
-                const SizedBox(height: 16),
-                Text(
-                  'Observed electricity cost · ${preview!['period_key']}',
-                  style: Theme.of(context).textTheme.titleLarge,
-                ),
-                Text('Observed kWh: ${preview!['observed_kwh'] ?? 'Unknown'}'),
-                Text('Data completeness: ${preview!['usage_completeness']}'),
-                Text('Calculation: ${preview!['calculation_availability']}'),
-                Text(
-                  preview!['rounded_preview_sen'] == null
-                      ? 'Estimated cost unavailable'
-                      : 'Observed subtotal preview: RM${((preview!['rounded_preview_sen'] as int) / 100).toStringAsFixed(2)}',
-                ),
-                Text(
-                  'Unrounded RM: ${preview!['unrounded_cost_rm'] ?? 'Unavailable'}',
-                ),
-                Text(
-                  'Aggregate revision: ${preview!['aggregate_revision'] ?? 'Unknown'}',
-                ),
-                Text(
-                  'Rate version: ${preview!['rate_version_id'] ?? 'Unavailable'}',
-                ),
-                for (final warning in preview!['warnings'] as List)
-                  Text('Notice: $warning'),
-                const Text(
-                  'PARTIAL observations are not a complete monthly bill.',
-                ),
-                const Text('TNB-based estimate — not an official TNB bill.'),
-              ],
-              if (widget.owner && pricing != null) ...[
-                const Divider(),
-                const Text('Owner · schedule future Malaysian month'),
-                DropdownButton<String>(
-                  value: mode,
-                  isExpanded: true,
-                  items: const [
-                    DropdownMenuItem(
-                      value: 'CUSTOM_FIXED_RATE',
-                      child: Text('Custom fixed RM/kWh'),
-                    ),
-                    DropdownMenuItem(
-                      value: 'TNB_DOMESTIC_GENERAL',
-                      child: Text(
-                        'TNB Domestic General (verification pending)',
+              if (preview != null)
+                SectionCard(
+                  title: 'Observed cost evidence',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 16),
+                      Text(
+                        'Observed electricity cost · ${preview!['period_key']}',
+                        style: Theme.of(context).textTheme.titleLarge,
                       ),
-                    ),
-                  ],
-                  onChanged: (value) => setState(() => mode = value!),
-                ),
-                if (mode == 'CUSTOM_FIXED_RATE')
-                  TextField(
-                    controller: rate,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                    ),
-                    decoration: const InputDecoration(
-                      labelText: 'Custom rate (RM/kWh, up to 6 decimals)',
-                    ),
-                  ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () async {
-                    final now = malaysiaNow();
-                    final first = DateTime(now.year, now.month + 1);
-                    final selected = await showDatePicker(
-                      context: context,
-                      initialDate: first,
-                      firstDate: first,
-                      lastDate: DateTime(now.year + 5, 12, 31),
-                      selectableDayPredicate: (day) => day.day == 1,
-                    );
-                    if (selected != null && mounted) {
-                      setState(() => effectiveMonth = selected);
-                    }
-                  },
-                  child: Text(
-                    effectiveMonth == null
-                        ? 'Select future month start'
-                        : 'Effective: ${effectiveMonth!.year}-${effectiveMonth!.month.toString().padLeft(2, '0')}-01',
+                      Text(
+                        'Observed kWh: ${preview!['observed_kwh'] ?? 'Unknown'}',
+                      ),
+                      Text(
+                        'Data completeness: ${preview!['usage_completeness']}',
+                      ),
+                      Text(
+                        'Calculation: ${preview!['calculation_availability']}',
+                      ),
+                      Text(
+                        preview!['rounded_preview_sen'] == null
+                            ? 'Estimated cost unavailable'
+                            : 'Observed subtotal preview: ${formatSen(preview!['rounded_preview_sen'] as int)}',
+                      ),
+                      Text(
+                        'Unrounded RM: ${preview!['unrounded_cost_rm'] ?? 'Unavailable'}',
+                      ),
+                      Text(
+                        'Aggregate revision: ${preview!['aggregate_revision'] ?? 'Unknown'}',
+                      ),
+                      Text(
+                        'Rate version: ${preview!['rate_version_id'] ?? 'Unavailable'}',
+                      ),
+                      for (final warning in preview!['warnings'] as List)
+                        Text('Notice: $warning'),
+                      const Text(
+                        'PARTIAL observations are not a complete monthly bill.',
+                      ),
+                      const Text(
+                        'TNB-based estimate — not an official TNB bill.',
+                      ),
+                    ],
                   ),
                 ),
-                FilledButton(
-                  onPressed: effectiveMonth == null ? null : configure,
-                  child: const Text('Save scheduled pricing'),
+              const SizedBox(height: 24),
+              if (widget.owner && pricing != null)
+                SectionCard(
+                  title: 'Schedule pricing',
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Divider(),
+                      const Text('Owner · schedule future Malaysian month'),
+                      DropdownButton<String>(
+                        value: mode,
+                        isExpanded: true,
+                        items: const [
+                          DropdownMenuItem(
+                            value: 'CUSTOM_FIXED_RATE',
+                            child: Text('Custom fixed RM/kWh'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'TNB_DOMESTIC_GENERAL',
+                            child: Text(
+                              'TNB Domestic General (verification pending)',
+                            ),
+                          ),
+                        ],
+                        onChanged: (value) => setState(() => mode = value!),
+                      ),
+                      if (mode == 'CUSTOM_FIXED_RATE')
+                        TextField(
+                          controller: rate,
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                          decoration: const InputDecoration(
+                            labelText: 'Custom rate (RM/kWh, up to 6 decimals)',
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: () async {
+                          final now = malaysiaNow();
+                          final first = DateTime(now.year, now.month + 1);
+                          final selected = await showDatePicker(
+                            useRootNavigator: false,
+                            context: context,
+                            initialDate: first,
+                            firstDate: first,
+                            lastDate: DateTime(now.year + 5, 12, 31),
+                            selectableDayPredicate: (day) => day.day == 1,
+                          );
+                          if (selected != null && mounted) {
+                            setState(() => effectiveMonth = selected);
+                          }
+                        },
+                        child: Text(
+                          effectiveMonth == null
+                              ? 'Select future month start'
+                              : 'Effective: ${effectiveMonth!.year}-${effectiveMonth!.month.toString().padLeft(2, '0')}-01',
+                        ),
+                      ),
+                      FilledButton(
+                        onPressed: effectiveMonth == null ? null : configure,
+                        child: const Text('Save scheduled pricing'),
+                      ),
+                    ],
+                  ),
                 ),
-              ],
               if (error != null) Text(error!),
             ],
           ),
