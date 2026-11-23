@@ -4,6 +4,7 @@ import os
 from collections.abc import Callable
 from typing import Any, cast
 
+from google.api_core.exceptions import Aborted
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
@@ -108,22 +109,43 @@ class FirestoreManagementRepository:
 
     def run(self, operation: Callable[[UnitOfWork], R]) -> R:
         self._assert_configuration()
+        attempts = 0
 
-        def execute(transaction: Any) -> R:
-            unit = FirestoreUnitOfWork(self.client, transaction)
-            result = operation(unit)
-            unit.flush()
-            return result
+        while attempts < 5:
+            callback_abort: Aborted | None = None
 
-        try:
-            # Flush only after the callback: Firestore prohibits reads after queued writes.
-            return cast(
-                R, firestore.transactional(execute)(self.client.transaction(max_attempts=5))
-            )
-        except AppError:
-            raise
-        except Exception:
-            raise AppError("DATABASE_UNAVAILABLE", self.unavailable_message, 503, True) from None
+            def execute(transaction: Any) -> R:
+                nonlocal attempts, callback_abort
+                attempts += 1
+                unit = FirestoreUnitOfWork(self.client, transaction)
+                try:
+                    result = operation(unit)
+                    unit.flush()
+                    return result
+                except Aborted as error:
+                    # The SDK retries commit aborts, but not callback/read aborts.
+                    callback_abort = error
+                    raise
+
+            try:
+                # Share one five-attempt budget with the SDK's commit retry loop.
+                return cast(
+                    R,
+                    firestore.transactional(execute)(
+                        self.client.transaction(max_attempts=5 - attempts)
+                    ),
+                )
+            except AppError:
+                raise
+            except Aborted as error:
+                # Do not replay begin/rollback errors or uncertain commit failures.
+                if error is not callback_abort or attempts >= 5:
+                    break
+            except Exception:
+                break
+            self._assert_configuration()
+
+        raise AppError("DATABASE_UNAVAILABLE", self.unavailable_message, 503, True) from None
 
 
 class FirestoreScopeRepository:
