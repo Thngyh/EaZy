@@ -35,6 +35,7 @@ from eazy.management.ports import ManagementRepository
 from eazy.pricing.api import router as pricing_router
 from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
+from eazy.staging_security import StagingRequestLimits, StagingRequestLog
 from eazy.telemetry.api import router as telemetry_router
 from eazy.telemetry.ports import LatestProjection
 from eazy.telemetry.rtdb import RtdbProjection
@@ -54,6 +55,7 @@ def create_app(
     if config.is_staging:
         config.assert_staging_environment()
     logger = configure_logging()
+    request_log = StagingRequestLog() if config.is_staging else None
     if (verifier is None) != (identities is None):
         raise ValueError("Verifier and identity repository must be supplied together")
 
@@ -96,12 +98,19 @@ def create_app(
                 FirestoreScopeRepository(database) if database else DenyAllScopeRepository()
             )
             app.state.authorization = AuthorizationService(scopes or default_scopes)
-            yield
+            try:
+                yield
+            finally:
+                if request_log is not None:
+                    request_log.flush(logger)
 
     app = FastAPI(
         title="EaZy Staging API" if config.is_staging else "EaZy Local API",
         version="0.4.0",
         lifespan=lifespan,
+        docs_url=None if config.is_staging else "/docs",
+        redoc_url=None if config.is_staging else "/redoc",
+        openapi_url=None if config.is_staging else "/openapi.json",
         responses={
             status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 429, 500, 503)
         },
@@ -114,6 +123,9 @@ def create_app(
         allow_headers=["Authorization", "Content-Type"],
         expose_headers=["X-Request-ID"],
     )
+
+    if config.is_staging:
+        app.add_middleware(StagingRequestLimits, allowed_origins=config.origins)
 
     def failure(request: Request, error: AppError) -> JSONResponse:
         body = ErrorResponse(
@@ -136,21 +148,39 @@ def create_app(
         try:
             response = await call_next(request)
         except Exception:
-            logger.error("internal_error", extra={"request_id": request.state.request_id})
+            if not config.is_staging:
+                logger.error("internal_error", extra={"request_id": request.state.request_id})
             response = failure(
                 request, AppError("INTERNAL_ERROR", "Request could not be completed.", 500)
             )
         response.headers["X-Request-ID"] = request.state.request_id
+        if config.is_staging:
+            response.headers["Cache-Control"] = (
+                "no-store"
+                if request.method == "GET" and request.url.path == config.api_prefix + "/health"
+                else "private, no-store"
+            )
+            response.headers["X-Content-Type-Options"] = "nosniff"
+            response.headers["Referrer-Policy"] = "no-referrer"
         route = request.scope.get("route")
-        logger.info(
-            "request_completed",
-            extra={
-                "request_id": request.state.request_id,
-                "method": request.method,
-                "route": getattr(route, "path", "<unmatched>"),
-                "status": response.status_code,
-            },
-        )
+        if request_log is not None:
+            request_log.record(
+                logger,
+                request.state.request_id,
+                request.method,
+                getattr(route, "path", "<unmatched>"),
+                response.status_code,
+            )
+        else:
+            logger.info(
+                "request_completed",
+                extra={
+                    "request_id": request.state.request_id,
+                    "method": request.method,
+                    "route": getattr(route, "path", "<unmatched>"),
+                    "status": response.status_code,
+                },
+            )
         return response
 
     @app.exception_handler(AppError)
