@@ -74,15 +74,18 @@ class _ManagementHomeState extends State<ManagementHome> {
               onPressed: refresh,
               child: const Text('Refresh properties'),
             ),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      WalletHome(api: widget.api, profile: widget.profile),
+            if (widget.api.environment.isStaging)
+              const Text('Finance unavailable in Staging')
+            else
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        WalletHome(api: widget.api, profile: widget.profile),
+                  ),
                 ),
+                child: const Text('Wallets'),
               ),
-              child: const Text('Wallets'),
-            ),
             if (owner)
               FilledButton(
                 onPressed: create,
@@ -783,7 +786,7 @@ class _EditDialogState extends State<EditDialog> {
                   title: const Text('Prepaid enabled (configuration only)'),
                 ),
                 const Text(
-                  'Wallets use simulated credit. Deductions and power control are unavailable. Physical coverage remains unverified.',
+                  'Wallets are unavailable in Staging. Local wallets use simulated credit. Deductions and power control are unavailable. Physical coverage remains unverified.',
                 ),
               ],
             ],

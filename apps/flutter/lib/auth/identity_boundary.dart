@@ -22,16 +22,14 @@ class IdentityBoundary extends StatelessWidget {
     stream: identity.changes,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
-        return const ErrorView(
-          message: 'Local authentication state unavailable.',
-        );
+        return const ErrorView(message: 'Authentication state unavailable.');
       }
       if (snapshot.connectionState == ConnectionState.waiting) {
         return const LoadingView();
       }
       final user = snapshot.data;
       if (user == null) {
-        return _LocalSignIn(identity: identity);
+        return _SignIn(identity: identity, staging: api.environment.isStaging);
       }
       return _VerifiedIdentity(
         key: ValueKey(user.uid),
@@ -43,14 +41,15 @@ class IdentityBoundary extends StatelessWidget {
   );
 }
 
-class _LocalSignIn extends StatefulWidget {
-  const _LocalSignIn({required this.identity});
+class _SignIn extends StatefulWidget {
+  const _SignIn({required this.identity, required this.staging});
+  final bool staging;
   final IdentityGateway identity;
   @override
-  State<_LocalSignIn> createState() => _LocalSignInState();
+  State<_SignIn> createState() => _SignInState();
 }
 
-class _LocalSignInState extends State<_LocalSignIn> {
+class _SignInState extends State<_SignIn> {
   final email = TextEditingController();
   final password = TextEditingController();
   bool busy = false;
@@ -73,8 +72,9 @@ class _LocalSignInState extends State<_LocalSignIn> {
     } on Exception {
       if (mounted) {
         setState(
-          () => error =
-              'Local sign-in failed. Check the test account and emulator.',
+          () => error = widget.staging
+              ? 'Staging sign-in failed. Check your operator-provisioned account.'
+              : 'Local sign-in failed. Check the test account and emulator.',
         );
       }
     } finally {
@@ -90,16 +90,23 @@ class _LocalSignInState extends State<_LocalSignIn> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('Emulator sign-in', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          widget.staging ? 'Staging sign-in' : 'Emulator sign-in',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         const SizedBox(height: 12),
-        const Text(
-          'Use a local test account for properties, monitoring and simulated wallets. Physical control is unavailable.',
+        Text(
+          widget.staging
+              ? 'Use an operator-provisioned Owner or Tenant account. Finance and physical control are unavailable.'
+              : 'Use a local test account for properties, monitoring and simulated wallets. Physical control is unavailable.',
         ),
         const SizedBox(height: 16),
         TextField(
           controller: email,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(labelText: 'Test email'),
+          decoration: InputDecoration(
+            labelText: widget.staging ? 'Email' : 'Test email',
+          ),
         ),
         const SizedBox(height: 12),
         TextField(
@@ -107,13 +114,21 @@ class _LocalSignInState extends State<_LocalSignIn> {
           obscureText: true,
           enableSuggestions: false,
           autocorrect: false,
-          decoration: const InputDecoration(labelText: 'Test password'),
+          decoration: InputDecoration(
+            labelText: widget.staging ? 'Password' : 'Test password',
+          ),
         ),
         const SizedBox(height: 16),
         if (error != null) Text(error!),
         FilledButton(
           onPressed: busy ? null : signIn,
-          child: Text(busy ? 'Signing in…' : 'Sign in to emulator'),
+          child: Text(
+            busy
+                ? 'Signing in…'
+                : widget.staging
+                ? 'Sign in'
+                : 'Sign in to emulator',
+          ),
         ),
       ],
     ),
@@ -177,7 +192,7 @@ class _VerifiedIdentityState extends State<_VerifiedIdentity> {
             if (!snapshot.hasData) {
               return const LoadingView();
             }
-            if (widget.testAdmin) {
+            if (widget.testAdmin && !widget.api.environment.isStaging) {
               return TestAdminPage(api: widget.api);
             }
             return ManagementHome(api: widget.api, profile: snapshot.data!);

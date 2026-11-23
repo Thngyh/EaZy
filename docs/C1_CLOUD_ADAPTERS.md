@@ -245,6 +245,101 @@ any future proposal must retain fresh scope checks, atomicity, stable operation
 identity and replay/ledger reconciliation tests. No retry or wallet correction
 was made in this CORS patch. C2 remains separately gated below.
 
+## PR #12 raw Origin control-character follow-up — 17 November 2026
+
+The user authorized only this Staging validator correction, regression tests and
+this review-document update under EAZY-PR12-CORS-CTRL-2026-11-17. Stop at a
+reviewable diff; staging files, commit, push, PR changes, merge, provisioning,
+deployment and C2 remain unauthorized for this follow-up.
+
+Starting checkout: clean feat/c1-cloud-adapters at
+17b257cd72907227edb313b6cf443f2fda841b23. Git remote inspection confirmed that
+the feature branch and refs/pull/12/head match that SHA, and main remains
+15037f05be3bf746e841bfebe6fafb9a3f7cad0f. The handoff separately reports Work's
+verification of PR #12 as Open/Draft/Unmerged and Actions run 44027891858 with
+successful foundation and windows-timezone jobs. Those are reported checks of
+the existing published head, not CI evidence for this uncommitted correction.
+Live GitHub metadata was not rechecked here; the preceding Codex review's API
+inspection was blocked. No GitHub review or Issue was submitted.
+
+Root cause: urlsplit removes embedded TAB, CR and LF, while origins.strip()
+can hide controls at entry boundaries and between comma-separated entries.
+For example, a literal TAB inside staging.example.test was accepted after
+parsing but retained in the exact CORS allowlist, causing a normal browser Origin
+to fail preflight. This is a configuration/availability defect; no authentication
+or CORS authorization bypass was established.
+
+The Staging branch now rejects every ASCII control character U+0000–U+001F and
+U+007F in the entire raw EAZY_WEB_ORIGINS string before splitting, trimming or
+URL parsing. It rejects malformed values rather than sanitizing them. Valid
+comma-separated HTTPS origins and ordinary surrounding spaces keep their exact
+allowlist semantics. Local parsing and the prior delimiter checks are unchanged.
+
+The narrow diff contains only:
+
+| File | Follow-up change |
+| --- | --- |
+| backend/src/eazy/config.py | Three-line raw control guard in the Staging validation branch |
+| backend/tests/test_cloud_config.py | 68 added cases: all 33 ASCII controls, 30 startup placements and five positive exact-preflight controls |
+| docs/C1_CLOUD_ADAPTERS.md | Root cause, scope, new execution evidence, open risk and rollback |
+
+The direct Settings cases use all 33 literal control codepoints in a host. The
+startup matrix uses literal TAB/CR/LF at leading/trailing positions, in/after the
+scheme, before/in the host, before/after the port and before/after the comma.
+Each startup case requires direct Settings rejection, sanitized load_settings()
+failure and create_app() failure before any Local/cloud adapter constructor.
+NUL is tested through direct Settings, since a process environment cannot carry
+an embedded NUL. Positive ASGI cases verify exact response allow-origin headers
+for single/multiple HTTPS origins, ordinary spaces and a nondefault port, plus
+Local localhost/IPv4/IPv6 HTTP loopback; unlisted origins still fail preflight.
+
+Tests were added before changing the validator. The configuration module then
+returned **FAIL: 33 failed / 100 passed (1.85 s)**. Three failures were embedded
+TAB/CR/LF direct Settings cases; 30 were their raw-list startup placements. The
+other 30 embedded ASCII controls were already rejected by existing host checks,
+and all five new positive controls plus the three prior empty-delimiter cases
+passed. These existing rejections are not claimed as newly discovered failures.
+
+New execution below used the uncommitted three-file follow-up on the starting
+HEAD above. Environment: Linux x86_64; Python 3.12.14, uv 0.13.6, Node 24.22.1,
+Java 21.0.13, Firebase CLI 15.34.1. Tool pins and evidence limits remain as
+described above. U means uv run --project backend --frozen; a writable UV cache
+was used. JUnit/log output was stored outside the checkout.
+
+| Command/check | Result |
+| --- | --- |
+| U pytest -q -c backend/pyproject.toml backend/tests/test_cloud_config.py (before fix) | FAIL: 33 failed, 100 passed; expected defect reproduction |
+| U pytest -q -c backend/pyproject.toml backend/tests/test_cloud_config.py backend/tests/test_foundation.py backend/tests/test_staging_api.py | PASS: 175 passed, 6.03 s; includes all 133 config cases |
+| U pytest -q -c backend/pyproject.toml backend/tests -m 'not emulator' | PASS: 290 passed, 16 deselected, 11.62 s |
+| npm run test:emulators (subprocess-only proxy/cache settings described above) | PASS: 16 passed, 290 deselected, 49.28 s; real Local Auth/Firestore/RTDB execution |
+| U ruff format --check backend simulator scripts/check_repository.py | PASS: 57 files formatted |
+| U ruff check backend simulator scripts/check_repository.py | PASS |
+| U mypy --config-file backend/pyproject.toml backend/src simulator | PASS: 36 source files |
+| python3 scripts/check_repository.py | PASS: 150 selected files, 155 local Markdown links, secret-pattern checks |
+| git diff --check | PASS |
+| Final diff/status and preservation hashes | PASS: only the three authorized files changed; 147 other tracked files unchanged; index empty and HEAD unchanged |
+
+No wallet/transaction code, retry limits, existing assertions, dependencies,
+rules/indexes, Flutter or device ingress changed. The full emulator command ran
+once and passed; it does not erase historical failed runs. **Wallet concurrency
+remains OPEN and merge-blocking pending explicit disposition.** Preserve the
+concurrent [200, 200] requirement and the historical same-key replay limits.
+A separate proposed correction would investigate read-phase Aborted handling
+with bounded retries, fresh authorization, idempotent replay, immutable balanced
+ledger reconciliation, baseline comparison and Windows confirmation. That
+proposal is not authorized or implemented by this CORS correction.
+
+Genuine Staging/Cloud Run/IAM, Windows, Flutter and physical ESP32 checks were
+NOT RUN for this follow-up. Mocked Staging API/config tests are not cloud tests.
+Recommendation: ready for re-review of the narrow CORS diff, with Wallet still
+open. A commit/push update to existing PR #12 may be separately authorized after
+review; none was performed here. This is not merge approval.
+
+Rollback for this uncommitted follow-up means reversing only its three-file
+hunks after preserving any later user work. Keep the already published C1 head,
+historical evidence and unrelated edits; no full-branch reset, database deletion
+or ledger rewrite is required.
+
 ## C2 prerequisites and rollback
 
 Before any separately authorized cloud execution, settle project ownership and
@@ -265,3 +360,42 @@ Local configuration. Preserve and review the complete C1 diff, including new fil
 before discarding only C1 changes; preserve unrelated user work. A later deployed
 revision rollback requires separate authorization. Do not delete databases,
 rewrite ledgers, import emulator exports or erase pending projection evidence.
+
+## Integrated C1/CORS/C2/C3 candidate — 23 November 2026
+
+**APPROVED REQUIREMENTS:** local candidate integration/validation only. The dated
+C1 and raw-control evidence above remains historical; it is not fresh CI or real
+cloud evidence for this combined, uncommitted candidate. C2/C3 preparation is
+now described by the [Staging runbook](STAGING_RUNBOOK.md). The original C1
+checkout and its complete three-file CORS diff remain unchanged.
+
+The preserved correction was first ported byte-for-byte into the isolated C2/C3
+worktree. Focused tests then reproduced one remaining trimming defect: 19
+non-ASCII whitespace codepoints at four raw origin-list boundaries were accepted
+because `str.strip()` removed them. Before the integrated fix, the new Unicode
+matrix returned **76 failed / 19 passed**; the 19 embedded-host rejections already
+worked and are not claimed as newly discovered defects. No CORS authorization
+bypass was established by this configuration-rejection regression.
+
+The Staging-only raw guard now rejects C0/DEL controls and nonstandard Unicode
+whitespace before splitting or parsing. Ordinary ASCII spaces around list entries
+retain their existing formatting behavior. Empty comma tokens are not dropped;
+malformed origins, wildcards, credentials, invalid schemes/hosts/ports and the
+prior empty delimiters remain rejected. Exact duplicate canonical origins remain
+redundant exact-list entries and cannot grant an unlisted or comma-combined
+request Origin. No new deduplication or general URL canonicalization policy is
+introduced, and Local emulator validation is unchanged. Operators must continue
+to configure the exact approved canonical browser origin, not a guessed URL.
+
+The added integration cases cover 95 Unicode positions, 12 malformed/empty-token
+inputs and an exact-duplicate preflight boundary. Existing assertions, the 68
+preserved CORS cases, cloud/profile/credential guards and finance/ingress denial
+remain in place. Execution evidence for the final tree belongs to the separate
+consolidated integration report, not the older pass counts in this document.
+
+The Docker offline target must use a newly source-matching application wheel
+for this config change; a previous wheel or Docker PASS does not validate this
+integrated candidate. The default online target's prior UnknownIssuer failure
+is not relabelled as successful. All resource, Git publication, merge, real
+Firebase/Hosting/Run and cross-device operations remain separately authorized.
+Wallet read-phase Aborted and Device Binding concurrency history remain OPEN.

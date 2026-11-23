@@ -22,7 +22,7 @@ class ApiClient {
   ApiClient(this.environment, this.identity, {http.Client? client})
     : _client = client ?? http.Client();
 
-  final LocalEnvironment environment;
+  final AppEnvironment environment;
   final IdentityGateway identity;
   final http.Client _client;
 
@@ -33,13 +33,30 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
   }) async {
+    if (environment.isStaging && authenticated) {
+      if (RegExp(r'^(wallets|financial|admin/topup-requests)(/|$)')
+          .hasMatch(path)) {
+        throw const ApiFailure(
+          'Finance is unavailable in Staging.',
+          status: 403,
+          code: 'SIMULATION_DISABLED',
+        );
+      }
+      // Verify the API destination before releasing an ID token on every request.
+      await health();
+    }
     final uri = Uri.parse('${environment.apiBase}/$path')
         .replace(queryParameters: query);
     final request = http.Request(method, uri)..followRedirects = false;
     if (authenticated) {
       final token = await identity.idToken();
       if (token == null) {
-        throw const ApiFailure('Sign in to a local test account.', status: 401);
+        throw ApiFailure(
+          environment.isStaging
+              ? 'Sign in to a Staging account.'
+              : 'Sign in to a local test account.',
+          status: 401,
+        );
       }
       request.headers['Authorization'] = 'Bearer $token';
     }
@@ -61,7 +78,10 @@ class ApiClient {
           409 => 'This record changed. Refresh before trying again.',
           422 => 'Check the fields, invitation or related resources.',
           429 => 'Too many join attempts. Try again later.',
-          _ => 'Local service unavailable. Check development services.',
+          _ =>
+            environment.isStaging
+                ? 'Staging service unavailable.'
+                : 'Local service unavailable. Check development services.',
         };
         throw ApiFailure(
           message,
@@ -70,14 +90,16 @@ class ApiClient {
         );
       }
       if (decoded is! Map<String, dynamic>) {
-        throw const ApiFailure('Unexpected local service response.');
+        throw const ApiFailure('Unexpected service response.');
       }
       return decoded;
     } on ApiFailure {
       rethrow;
     } on Exception {
-      throw const ApiFailure(
-        'Cannot reach the local API. Check development services.',
+      throw ApiFailure(
+        environment.isStaging
+            ? 'Cannot reach the Staging API.'
+            : 'Cannot reach the local API. Check development services.',
       );
     }
   }
@@ -118,12 +140,20 @@ class ApiClient {
 
   Future<String> health() async {
     final value = await request('GET', 'health', authenticated: false);
+    final staging = environment.isStaging;
+    final profileMatches = staging
+        ? value['environment'] == 'staging'
+        : value['environment'] == null ||
+              {'development', 'test'}.contains(value['environment']);
     if (value['status'] != 'ok' ||
-        value['firebase_mode'] != 'emulators' ||
-        value['project_id'] != environment.projectId) {
-      throw const ApiFailure('Local API configuration does not match.');
+        value['firebase_mode'] != (staging ? 'cloud' : 'emulators') ||
+        value['project_id'] != environment.projectId ||
+        !profileMatches) {
+      throw const ApiFailure('API environment or project does not match.');
     }
-    return 'API responding · emulator mode (liveness only)';
+    return staging
+        ? 'API responding · Staging cloud mode (liveness only)'
+        : 'API responding · emulator mode (liveness only)';
   }
 
   Future<IdentityProfile> me() async {

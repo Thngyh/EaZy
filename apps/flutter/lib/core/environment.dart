@@ -1,4 +1,69 @@
-class LocalEnvironment {
+abstract class AppEnvironment {
+  String get name;
+  String get projectId;
+  Uri get apiBase;
+  bool get isStaging => name == 'staging';
+
+  factory AppEnvironment.fromValues(Map<String, String> values) {
+    if (values['EAZY_ENV'] == 'staging') {
+      return StagingEnvironment(values);
+    }
+    return LocalEnvironment(
+      name: values['EAZY_ENV'] ?? 'development',
+      projectId: values['FIREBASE_PROJECT_ID'] ?? 'demo-eazy-local',
+      emulatorHost: values['EAZY_EMULATOR_HOST'] ?? 'localhost',
+      apiUrl: values['EAZY_API_BASE_URL'] ?? 'http://localhost:8000/api/v1',
+    );
+  }
+
+  factory AppEnvironment.fromDefines() => AppEnvironment.fromValues({
+    'EAZY_ENV': const String.fromEnvironment(
+      'EAZY_ENV',
+      defaultValue: 'development',
+    ),
+    if (const bool.hasEnvironment('FIREBASE_PROJECT_ID'))
+      'FIREBASE_PROJECT_ID': const String.fromEnvironment(
+        'FIREBASE_PROJECT_ID',
+      ),
+    if (const bool.hasEnvironment('EAZY_API_BASE_URL'))
+      'EAZY_API_BASE_URL': const String.fromEnvironment('EAZY_API_BASE_URL'),
+    if (const bool.hasEnvironment('EAZY_EMULATOR_HOST'))
+      'EAZY_EMULATOR_HOST': const String.fromEnvironment('EAZY_EMULATOR_HOST'),
+    if (const bool.hasEnvironment('EAZY_USE_EMULATORS'))
+      'EAZY_USE_EMULATORS': const String.fromEnvironment('EAZY_USE_EMULATORS'),
+    if (const bool.hasEnvironment('FIREBASE_AUTH_EMULATOR_HOST'))
+      'FIREBASE_AUTH_EMULATOR_HOST': const String.fromEnvironment(
+        'FIREBASE_AUTH_EMULATOR_HOST',
+      ),
+    if (const bool.hasEnvironment('FIRESTORE_EMULATOR_HOST'))
+      'FIRESTORE_EMULATOR_HOST': const String.fromEnvironment(
+        'FIRESTORE_EMULATOR_HOST',
+      ),
+    if (const bool.hasEnvironment('FIREBASE_DATABASE_EMULATOR_HOST'))
+      'FIREBASE_DATABASE_EMULATOR_HOST': const String.fromEnvironment(
+        'FIREBASE_DATABASE_EMULATOR_HOST',
+      ),
+    if (const bool.hasEnvironment('DATASTORE_EMULATOR_HOST'))
+      'DATASTORE_EMULATOR_HOST': const String.fromEnvironment(
+        'DATASTORE_EMULATOR_HOST',
+      ),
+    'EAZY_STAGING_PROJECT_ID': const String.fromEnvironment(
+      'EAZY_STAGING_PROJECT_ID',
+    ),
+    'FIREBASE_API_KEY': const String.fromEnvironment('FIREBASE_API_KEY'),
+    'FIREBASE_APP_ID': const String.fromEnvironment('FIREBASE_APP_ID'),
+    'FIREBASE_MESSAGING_SENDER_ID': const String.fromEnvironment(
+      'FIREBASE_MESSAGING_SENDER_ID',
+    ),
+    'FIREBASE_AUTH_DOMAIN': const String.fromEnvironment(
+      'FIREBASE_AUTH_DOMAIN',
+    ),
+  });
+
+  AppEnvironment();
+}
+
+class LocalEnvironment extends AppEnvironment {
   LocalEnvironment({
     this.name = 'development',
     this.projectId = 'demo-eazy-local',
@@ -40,8 +105,72 @@ class LocalEnvironment {
     ),
   );
 
+  @override
   final String name;
+  @override
   final String projectId;
   final String emulatorHost;
+  @override
   final Uri apiBase;
+}
+
+class StagingEnvironment extends AppEnvironment {
+  StagingEnvironment(Map<String, String> values)
+    : projectId = values['FIREBASE_PROJECT_ID'] ?? '',
+      apiBase = Uri.parse(values['EAZY_API_BASE_URL'] ?? ''),
+      apiKey = values['FIREBASE_API_KEY'] ?? '',
+      appId = values['FIREBASE_APP_ID'] ?? '',
+      messagingSenderId = values['FIREBASE_MESSAGING_SENDER_ID'] ?? '',
+      authDomain = values['FIREBASE_AUTH_DOMAIN'] ?? '' {
+    final apiUrl = values['EAZY_API_BASE_URL'] ?? '';
+    final dns = RegExp(
+      r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$',
+    );
+    if (values['EAZY_ENV'] != 'staging' ||
+        values.values.any(
+          (value) => RegExp(r'[\x00-\x20\x7f]').hasMatch(value),
+        ) ||
+        !RegExp(r'^[a-z][a-z0-9-]{4,28}[a-z0-9]$').hasMatch(projectId) ||
+        projectId.startsWith('demo-') ||
+        values['EAZY_STAGING_PROJECT_ID'] != projectId ||
+        values.keys.any(
+          (key) =>
+              key == 'EAZY_EMULATOR_HOST' ||
+              key == 'EAZY_USE_EMULATORS' ||
+              key.endsWith('_EMULATOR_HOST'),
+        ) ||
+        apiBase.scheme != 'https' ||
+        !RegExp(r'^https://[a-z0-9.-]+(?::443)?/api/v1$').hasMatch(apiUrl) ||
+        !dns.hasMatch(apiBase.host) ||
+        RegExp(r'^[0-9.]+$').hasMatch(apiBase.host) ||
+        apiBase.host.endsWith('.localhost') ||
+        apiBase.host.endsWith('.local') ||
+        apiBase.userInfo.isNotEmpty ||
+        apiBase.hasQuery ||
+        apiBase.hasFragment ||
+        apiBase.path != '/api/v1' ||
+        (apiBase.hasPort && apiBase.port != 443) ||
+        apiBase.authority.endsWith(':') ||
+        RegExp(r'[\x00-\x20\x7f\\]').hasMatch(apiUrl) ||
+        !RegExp(r'^AIza[0-9A-Za-z_-]{35}$').hasMatch(apiKey) ||
+        !RegExp(r'^[0-9]{6,15}$').hasMatch(messagingSenderId) ||
+        !RegExp('^1:$messagingSenderId:(web|android):[a-f0-9]+\$')
+            .hasMatch(appId) ||
+        authDomain != '$projectId.firebaseapp.com') {
+      throw ArgumentError(
+        'Explicit Staging HTTPS and Firebase configuration is required.',
+      );
+    }
+  }
+
+  @override
+  String get name => 'staging';
+  @override
+  final String projectId;
+  @override
+  final Uri apiBase;
+  final String apiKey;
+  final String appId;
+  final String messagingSenderId;
+  final String authDomain;
 }

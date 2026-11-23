@@ -193,8 +193,13 @@ class _MonitoringPageState extends State<MonitoringPage>
           live!['name']?.toString() ?? 'Monitoring point',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const Text(
-          'SIMULATION · Test data, not verified physical measurements',
+        Text(
+          !widget.api.environment.isStaging ||
+                  reading['provenance'] == 'LOCAL_SIMULATOR'
+              ? 'SIMULATION · Test data, not verified physical measurements'
+              : reading.isEmpty
+              ? 'STAGING · No sensor readings available'
+              : 'STAGING · Unverified data source; physical measurement not confirmed',
         ),
         Text('Reporting: ${live!['freshness']} · Quality: ${live!['quality']}'),
         Text('Device: ${live!['device_label'] ?? 'No assigned device'}'),

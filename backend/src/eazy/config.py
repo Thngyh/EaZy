@@ -62,6 +62,12 @@ class Settings(BaseSettings):
         if self.device_telemetry_enabled:
             raise ValueError("Device ingress is outside C1")
         if self.is_staging:
+            # Check raw input before strip/urlsplit can hide controls or Unicode whitespace.
+            if any(
+                ord(char) < 32 or ord(char) == 127 or (char.isspace() and char != " ")
+                for char in self.web_origins
+            ):
+                raise ValueError("Staging origins cannot contain controls or non-ASCII whitespace")
             self.assert_staging_environment()
             if (
                 self.use_emulators

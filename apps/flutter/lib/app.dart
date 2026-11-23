@@ -16,7 +16,13 @@ class EaZyApp extends StatelessWidget {
     theme: eazyTheme(),
     routes: {
       '/test-admin': (_) => Scaffold(
-        body: IdentityBoundary(identity: identity, api: api, testAdmin: true),
+        body: api.environment.isStaging
+            ? const EmptyView(
+                title: 'Finance unavailable',
+                message:
+                    'Simulated finance administration is disabled in Staging.',
+              )
+            : IdentityBoundary(identity: identity, api: api, testAdmin: true),
       ),
     },
     home: _FoundationShell(identity: identity, api: api),
@@ -49,7 +55,9 @@ class _FoundationShellState extends State<_FoundationShell> {
         builder: (context, snapshot) {
           if (snapshot.hasError) {
             return ErrorView(
-              message: 'Local API unavailable.',
+              message: widget.api.environment.isStaging
+                  ? 'Staging API unavailable or configuration mismatch.'
+                  : 'Local API unavailable.',
               onRetry: () => setState(() {
                 health = observeRequest(widget.api.health());
               }),
@@ -59,7 +67,9 @@ class _FoundationShellState extends State<_FoundationShell> {
             return const LoadingView();
           }
           return EmptyView(
-            title: 'Stage 1 · local foundation',
+            title: widget.api.environment.isStaging
+                ? 'Staging · cloud preparation'
+                : 'Stage 1 · local foundation',
             message:
                 '${snapshot.data}\n${widget.api.environment.projectId}\nProperty and tenancy management is available after sign-in in Identity.',
           );
@@ -72,7 +82,13 @@ class _FoundationShellState extends State<_FoundationShell> {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(title: const Text('EaZy · Development emulators')),
+      appBar: AppBar(
+        title: Text(
+          widget.api.environment.isStaging
+              ? 'EaZy · STAGING · Finance disabled'
+              : 'EaZy · Development emulators',
+        ),
+      ),
       body: Row(
         children: [
           if (wide)
