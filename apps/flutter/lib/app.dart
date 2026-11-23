@@ -5,6 +5,8 @@ import 'auth/identity_gateway.dart';
 import 'core/api_client.dart';
 import 'design/states.dart';
 import 'design/theme.dart';
+import 'design/components.dart';
+import 'product/capabilities.dart';
 
 class EaZyApp extends StatelessWidget {
   const EaZyApp({required this.identity, required this.api, super.key});
@@ -14,6 +16,20 @@ class EaZyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'EaZy',
     theme: eazyTheme(),
+    onUnknownRoute: (settings) => MaterialPageRoute<void>(
+      settings: settings,
+      builder: (_) => Scaffold(
+        body: IdentityBoundary(
+          identity: identity,
+          api: api,
+          initialPage:
+              ProductPage.values
+                  .where((page) => page.route == settings.name)
+                  .firstOrNull ??
+              ProductPage.overview,
+        ),
+      ),
+    ),
     routes: {
       '/test-admin': (_) => Scaffold(
         body: api.environment.isStaging
@@ -49,6 +65,23 @@ class _FoundationShellState extends State<_FoundationShell> {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 720;
+    if (selected == 1) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            onPressed: () => setState(() => selected = 0),
+            tooltip: 'Back to environment',
+            icon: const Icon(Icons.arrow_back),
+          ),
+          title: Text(
+            widget.api.environment.isStaging
+                ? 'EaZy · STAGING · Finance disabled'
+                : 'EaZy · Development emulators',
+          ),
+        ),
+        body: IdentityBoundary(identity: widget.identity, api: widget.api),
+      );
+    }
     final pages = [
       FutureBuilder<String>(
         future: health,
@@ -66,12 +99,37 @@ class _FoundationShellState extends State<_FoundationShell> {
           if (!snapshot.hasData) {
             return const LoadingView();
           }
-          return EmptyView(
-            title: widget.api.environment.isStaging
-                ? 'Staging · cloud preparation'
-                : 'Stage 1 · local foundation',
-            message:
-                '${snapshot.data}\n${widget.api.environment.projectId}\nProperty and tenancy management is available after sign-in in Identity.',
+          return ProductBody(
+            children: [
+              const PageHeading(
+                'Electricity, in perspective',
+                'Property access and per-point monitoring for Owners and Tenants.',
+              ),
+              SectionCard(
+                title: widget.api.environment.isStaging
+                    ? 'Staging · cloud preparation'
+                    : 'Stage 1 · local foundation',
+                icon: Icons.bolt_outlined,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(snapshot.data!),
+                    const SizedBox(height: 12),
+                    Text(widget.api.environment.projectId),
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: () => setState(() => selected = 1),
+                      icon: const Icon(Icons.login),
+                      label: const Text('Open your workspace'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+              const Notice(
+                'Readings may be simulated or unknown. Finance and physical electricity control do not establish real payments or hardware availability.',
+              ),
+            ],
           );
         },
       ),

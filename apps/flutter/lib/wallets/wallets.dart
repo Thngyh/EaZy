@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../core/api_client.dart';
 import '../auth/identity_gateway.dart';
 import '../design/states.dart';
+import '../design/components.dart';
 
 typedef WalletData = Map<String, Object?>;
 const receiptFields = <String, String>{
@@ -122,11 +123,18 @@ class _WalletHomeState extends State<WalletHome> {
               subtitle: const Text('Simulated funds'),
             ),
             Card(
-              child: ListTile(
-                title: const Text('Personal Wallet'),
-                subtitle: Text(money(personal['available_sen'] as int)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => open(personal, homes),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 32,
+                  ),
+                  title: const Text('Personal Wallet'),
+                  subtitle: Text(money(personal['available_sen'] as int)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => open(personal, homes),
+                ),
               ),
             ),
             if (personal['available_sen'] == 0)
@@ -168,7 +176,7 @@ class _WalletHomeState extends State<WalletHome> {
               ListTile(
                 title: Text(money(request['amount_sen'] as int)),
                 subtitle: Text(
-                  '${request['status'] == 'pending' ? 'Pending verification' : request['status']} · ${request['created_at']}',
+                  '${request['status'] == 'pending' ? 'Pending verification' : request['status']} · ${formatMyt(request['created_at'])}',
                 ),
                 trailing: request['receipt_id'] == null
                     ? null
@@ -268,7 +276,10 @@ class _WalletDetailState extends State<WalletDetail> {
               money(row['available_sen'] as int),
               style: Theme.of(context).textTheme.displaySmall,
             ),
-            Text('FYP test credit · ${row['status']}'),
+            StatusPill(
+              'FYP test credit · ${row['status']}',
+              icon: Icons.science_outlined,
+            ),
             if (!personal)
               Text('Monitoring Point ${row['monitoring_point_id']}'),
             const SizedBox(height: 16),
@@ -682,7 +693,7 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
                 '${money(row['delta_sen'] as int)} · ${row['transaction_type']}',
               ),
               subtitle: Text(
-                '${row['status']} · ${row['posted_at']}\n${row['transaction_id']}\n${row['reason']}',
+                '${row['status']} · ${formatMyt(row['posted_at'])}\n${row['transaction_id']}\n${row['reason']}',
               ),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -875,7 +886,7 @@ class _TestAdminPageState extends State<TestAdminPage> {
                         '${money(row['amount_sen'] as int)} · Pending verification',
                       ),
                       SelectableText(
-                        'Request ${row['id']}\nRequester ${row['requester_uid']}\nDestination ${row['destination_wallet_id']}\n${row['created_at']}',
+                        'Request ${row['id']}\nRequester ${row['requester_uid']}\nDestination ${row['destination_wallet_id']}\n${formatMyt(row['created_at'])}',
                       ),
                       Wrap(
                         spacing: 8,
