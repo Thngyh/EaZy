@@ -1,3 +1,6 @@
+import '../auth/account_gateway.dart';
+import '../auth/account_settings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../auth/identity_gateway.dart';
@@ -528,8 +531,10 @@ class AccountPage extends StatelessWidget {
     required this.profile,
     required this.identity,
     required this.staging,
+    this.api,
     super.key,
   });
+  final ApiClient? api;
   final IdentityProfile profile;
   final IdentityGateway identity;
   final bool staging;
@@ -540,42 +545,57 @@ class AccountPage extends StatelessWidget {
         'Your account',
         'Your account role is verified by the backend. Use a separate login for another role.',
       ),
-      SectionCard(
-        title: 'Identity & access',
-        icon: Icons.verified_user_outlined,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            StatusPill(
-              profile.role == 'OWNER' ? 'Owner account' : 'Tenant account',
-              icon: Icons.person_outline,
-            ),
-            const SizedBox(height: 20),
-            const Text('Account reference'),
-            const SizedBox(height: 8),
-            SelectableText(profile.uid),
-            const SizedBox(height: 20),
-            Text(
-              staging
-                  ? 'Staging · operator-provisioned identity'
-                  : 'Local · emulator test identity',
-            ),
-            const SizedBox(height: 12),
-            const Text(
-              'Email, display-name editing and account recovery are not supplied by the current profile API.',
-            ),
-            const SizedBox(height: 20),
-            OutlinedButton(
-              onPressed: () => explainFeature(
-                context,
-                'Account access',
-                'Ask your project operator to provision or recover an account. The app cannot create accounts or change Owner/Tenant roles.',
-              ),
-              child: const Text('Get account help'),
-            ),
-          ],
+      if (api != null && identity is AccountIdentityGateway) ...[
+        AccountSettings(
+          api: api!,
+          identity: identity as AccountIdentityGateway,
         ),
-      ),
+        const SizedBox(height: 24),
+        SectionCard(
+          title: 'Account role',
+          child: Text(
+            profile.role == 'OWNER'
+                ? 'Owner · managed by the backend'
+                : 'Tenant · managed by the backend',
+          ),
+        ),
+      ] else
+        SectionCard(
+          title: 'Identity & access',
+          icon: Icons.verified_user_outlined,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              StatusPill(
+                profile.role == 'OWNER' ? 'Owner account' : 'Tenant account',
+                icon: Icons.person_outline,
+              ),
+              const SizedBox(height: 20),
+              const Text('Account reference'),
+              const SizedBox(height: 8),
+              SelectableText(profile.uid),
+              const SizedBox(height: 20),
+              Text(
+                staging
+                    ? 'Staging · operator-provisioned identity'
+                    : 'Local · emulator test identity',
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'Email, display-name editing and account recovery are not supplied by the current profile API.',
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton(
+                onPressed: () => explainFeature(
+                  context,
+                  'Account access',
+                  'Ask your project operator to provision or recover an account. The app cannot create accounts or change Owner/Tenant roles.',
+                ),
+                child: const Text('Get account help'),
+              ),
+            ],
+          ),
+        ),
       const SizedBox(height: 24),
       const SectionCard(
         title: 'Preferences',

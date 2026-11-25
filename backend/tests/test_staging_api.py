@@ -185,6 +185,12 @@ def test_composition_selects_only_cloud_defaults_and_cleans_up_partial_startup(m
     identity_constructor = Mock(return_value=identity)
     repository_constructor = Mock(return_value=repository)
     projection_constructor = Mock(return_value=projection)
+    # This composition test has no real Auth SDK: explicitly double the newly
+    # composed read-only boundaries, preserving all original HTTP assertions.
+    token_constructor = Mock(return_value=identity)
+    role_constructor = Mock(return_value=identity)
+    monkeypatch.setattr("eazy.main.FirebaseAccountTokenVerifier", token_constructor)
+    monkeypatch.setattr("eazy.main.VerifiedAccountRoles", role_constructor)
     for name, constructor in (
         ("CloudRuntime", runtime_constructor),
         ("CloudIdentityAdapter", identity_constructor),
@@ -209,6 +215,8 @@ def test_composition_selects_only_cloud_defaults_and_cleans_up_partial_startup(m
     ):
         assert constructor.call_count == 1
     assert identity.close.call_count == repository.close.call_count == 1
+    token_constructor.assert_called_once_with(identity)
+    role_constructor.assert_called_once()
     projection_constructor.side_effect = AppError("PROJECTION_UNAVAILABLE", "Contract", 503)
     with pytest.raises(AppError):
         with TestClient(create_app(staging())):

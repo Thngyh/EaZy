@@ -123,3 +123,65 @@ provider/device re-authentication validation; production IAM, retention, backup,
 indexes, rate limiting and load sizing; future manual settlement/reversal policy.
 Outstanding settlement, reference thresholds, automatic transfer and hardware
 control remain deferred and are not enabled by wallet funding.
+
+
+## Account registration candidate — 24 November 2026
+
+OI-19 remains **PARTIAL / not cloud-accepted**. The local candidate adds Firebase
+Email/Password registration/recovery and a separately privileged, coordinated
+once-only role writer; see [account authentication](accounts/ACCOUNT_AUTHENTICATION.md).
+Legal/provider policy, legacy eligibility migration, actual worker IAM/header
+validation, delivery/Android UAT and the existing A1 exposure/cost gates remain
+open. An isolated onboarding concurrency sample returned `[503,503]`; later
+instrumented samples passed, which does not resolve that unclassified anomaly.
+The historical Device Binding concurrency regression also remains OPEN and was
+observed in the unchanged emulator test. No Wallet/Device logic or assertion was
+changed to address either result. All implementation is local/unpublished.
+
+24 November 2026 account follow-up: the user approved durable, self-only initial
+registration intent before email verification (no role/eligibility grant), and
+English Display names with common name punctuation. Missing unrecoverable signup
+intent now blocks an implicit permanent-role default. Generic legacy approval is
+preserved; the two disposable Staging users are for manual deletion, not migration.
+A fixed ten-trial diagnostic retained Auth/Firestore/lock state before cleanup but
+did not reproduce the historical onboarding double503; its original cause remains
+OPEN. An explicitly injected post-claims finish failure reproduces double503 with
+an uncertain intent and held lock, demonstrating one known path and safe recovery,
+not proving the historical cause. Full local RTDB acceptance is possible using the
+original jar and unchanged deny-all rules, with proxy/TLS settings preserved.
+Device Binding concurrency remains OPEN despite a later passing integration run.
+No Staging/Production acceptance or publication is asserted.
+
+The follow-up ten-trial sample subsequently reproduced same-role double503 in
+trials4 and5 with retained pre-cleanup state and transaction events: ten total
+Aborted commits (five per caller), then DATABASE_UNAVAILABLE; zero claims writes,
+no onboarding/lock record, original server signup intent retained. This classifies
+a real pre-claims reservation retry-exhaustion path. Account-only replay backoff
+now preserves the existing five-attempt budget; no Wallet/Device/shared-repository
+change is included. The original uncaptured incident cannot be assigned this exact
+cause retrospectively. All failing and passing validation rounds remain evidence;
+public release still requires the revised report's complete acceptance gates.
+
+25 November 2026 Web completion: signed-in release reload requires early, public
+Firebase Web SDK emulator initialization before FlutterFire waits for restored
+Auth. Responsive identity stream stability, initial protected deep-link routing,
+navigation semantics and bounded email-send UX are covered in the focused
+candidate; see [Web/session/environment contracts](accounts/WEB_SESSION_AND_ENVIRONMENTS.md).
+The dated local completion report must distinguish executed Web checks from
+Android/Windows, live hosted mail/action, actual cloud IAM, legal and public
+abuse/cost prerequisites. Browser session restoration settings are not a universal
+logout guarantee. No Staging/Production readiness or Device Binding closure is
+implied by local passing runs; all original concurrency evidence remains retained.
+
+25 November strict registration remediation: the user approved mandatory F-01
+server-side durable intent and F-08 pre-verification timing. The local candidate
+uses a pending/confirmed proof around an authoritative post-commit Auth read,
+retains the first role on uncertain ordering and denies unsupported timing with
+409. The worker independently verifies fresh-user proof; API legacy/cutover
+configuration cannot override it. Initial verification email now follows backend
+confirmation. Final exact-source tests and publication artifacts must be reviewed;
+this entry is not cloud acceptance or Git-publication authorization. Older pending
+or unattested roleless drafts need controlled review; do not automatically grant
+roles or discard historical claims locks. Android/Windows execution, cloud IAM,
+provider delivery/legal and distributed abuse/cost gates remain open. Device
+Binding concurrency remains OPEN.

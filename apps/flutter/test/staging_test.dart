@@ -63,10 +63,15 @@ class FakeIdentity implements IdentityGateway {
 class FakeBootstrap implements FirebaseBootstrap {
   final calls = <String>[];
   FirebaseOptions? options;
+  String? localWebAuthHost;
   @override
-  Future<void> initialize(FirebaseOptions value) async {
+  Future<void> initialize(
+    FirebaseOptions value, {
+    String? localWebAuthHost,
+  }) async {
     calls.add('initialize');
     options = value;
+    this.localWebAuthHost = localWebAuthHost;
   }
 
   @override
@@ -176,6 +181,7 @@ void main() {
         expect(sdk.options!.projectId, 'eazy-staging-contract');
         expect(sdk.options!.databaseURL, isNull);
         expect(sdk.options!.appId, contains(android ? ':android:' : ':web:'));
+        expect(sdk.localWebAuthHost, isNull);
       }
     },
   );
@@ -214,6 +220,7 @@ void main() {
           'databases:localhost',
         ]);
         expect(sdk.options!.projectId, 'demo-eazy-local');
+        expect(sdk.localWebAuthHost, android ? isNull : 'localhost');
         expect(
           sdk.options!.databaseURL,
           'http://localhost:9000?ns=demo-eazy-local',
