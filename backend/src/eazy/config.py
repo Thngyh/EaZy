@@ -59,6 +59,8 @@ class Settings(BaseSettings):
         return self.validate_profile()
 
     def validate_profile(self) -> Self:
+        if self.project_id == "eazy-1d9af":
+            raise ValueError("Production is not an allowed target")
         if self.device_telemetry_enabled:
             raise ValueError("Device ingress is outside C1")
         if self.is_staging:

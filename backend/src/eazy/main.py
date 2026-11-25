@@ -11,6 +11,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException
 
+from eazy.accounts.api import router as account_router
+from eazy.accounts.firebase_reader import (
+    FirebaseAccountReader,
+    FirebaseAccountTokenVerifier,
+    VerifiedAccountRoles,
+)
+from eazy.accounts.models import configured_registration_epoch
+from eazy.accounts.proxy import PrivateOnboardingProxy
+from eazy.accounts.service import AccountService
 from eazy.api import (
     ErrorDetail,
     ErrorResponse,
@@ -50,6 +59,7 @@ def create_app(
     scopes: ScopeRepository | None = None,
     management_repository: ManagementRepository | None = None,
     telemetry_projection: LatestProjection | None = None,
+    account_service: AccountService | None = None,
 ) -> FastAPI:
     config = settings or load_settings()
     if config.is_staging:
@@ -79,7 +89,10 @@ def create_app(
                     else FirebaseIdentityAdapter(config)
                 )
                 stack.callback(adapter.close)
-                app.state.authentication = AuthenticationService(adapter, adapter)
+                app.state.authentication = AuthenticationService(
+                    FirebaseAccountTokenVerifier(adapter),
+                    VerifiedAccountRoles(FirebaseAccountReader(adapter)),
+                )
             else:
                 app.state.authentication = AuthenticationService(verifier, identities)
             database = None
@@ -98,6 +111,16 @@ def create_app(
                 FirestoreScopeRepository(database) if database else DenyAllScopeRepository()
             )
             app.state.authorization = AuthorizationService(scopes or default_scopes)
+            app.state.accounts = account_service
+            if account_service is None and adapter is not None and database is not None:
+                gateway = PrivateOnboardingProxy.configured(runtime) if runtime else None
+                app.state.accounts = AccountService(
+                    adapter,
+                    FirebaseAccountReader(adapter),
+                    database,
+                    gateway,
+                    registration_epoch=configured_registration_epoch(),
+                )
             try:
                 yield
             finally:
@@ -219,6 +242,7 @@ def create_app(
         # Platform is diagnostic context only, never role selection or authorization.
         return IdentityResponse(uid=principal.uid, role=principal.role)
 
+    app.include_router(account_router, prefix=config.api_prefix)
     app.include_router(management_router, prefix=config.api_prefix)
     app.include_router(telemetry_router, prefix=config.api_prefix)
     app.include_router(wallet_router, prefix=config.api_prefix)

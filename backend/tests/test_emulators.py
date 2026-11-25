@@ -30,7 +30,13 @@ def local_identity():
     uid = "integration-" + uuid.uuid4().hex
     password = uuid.uuid4().hex
     try:
-        auth.create_user(uid=uid, email=uid + "@eazy.test", password=password, app=adapter.app)
+        auth.create_user(
+            uid=uid,
+            email=uid + "@eazy.test",
+            password=password,
+            email_verified=True,
+            app=adapter.app,
+        )
         auth.set_custom_user_claims(uid, {"eazy_role": "TENANT"}, app=adapter.app)
         signed_in = httpx.post(
             f"http://{config.auth_host}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",

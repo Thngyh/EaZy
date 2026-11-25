@@ -197,6 +197,7 @@ class _ProductShellState extends State<ProductShell> {
       reports: true,
     ),
     ProductPage.account => AccountPage(
+      api: widget.api,
       profile: widget.profile,
       identity: widget.identity,
       staging: widget.api.environment.isStaging,
@@ -384,35 +385,41 @@ class _ProductShellState extends State<ProductShell> {
                     ),
                   ),
                   Expanded(
-                    child: NavigatorPopHandler<void>(
-                      onPopWithResult: (_) => navigator.currentState?.pop(),
-                      child: Navigator(
-                        key: navigator,
-                        onGenerateInitialRoutes: (_, _) => [
-                          MaterialPageRoute<void>(
-                            settings: RouteSettings(name: initialPage.route),
-                            builder: (_) => content(initialPage),
-                          ),
-                        ],
-                        initialRoute: initialPage.route,
-                        onGenerateRoute: (settings) {
-                          final page = ProductPage.values
-                              .where(
-                                (p) =>
-                                    p.route == settings.name &&
-                                    p.allowed(widget.profile.role),
-                              )
-                              .firstOrNull;
-                          return MaterialPageRoute<void>(
-                            settings: settings,
-                            builder: (_) => page == null
-                                ? const EmptyView(
-                                    title: 'Page unavailable',
-                                    message: 'This route is unavailable for your current account. Choose an area from navigation.',
-                                  )
-                                : content(page),
-                          );
-                        },
+                    // Contain the nested route's modal semantics so it cannot
+                    // hide the surrounding account navigation/sign-out controls.
+                    child: Semantics(
+                      container: true,
+                      explicitChildNodes: true,
+                      child: NavigatorPopHandler<void>(
+                        onPopWithResult: (_) => navigator.currentState?.pop(),
+                        child: Navigator(
+                          key: navigator,
+                          onGenerateInitialRoutes: (_, _) => [
+                            MaterialPageRoute<void>(
+                              settings: RouteSettings(name: initialPage.route),
+                              builder: (_) => content(initialPage),
+                            ),
+                          ],
+                          initialRoute: initialPage.route,
+                          onGenerateRoute: (settings) {
+                            final page = ProductPage.values
+                                .where(
+                                  (p) =>
+                                      p.route == settings.name &&
+                                      p.allowed(widget.profile.role),
+                                )
+                                .firstOrNull;
+                            return MaterialPageRoute<void>(
+                              settings: settings,
+                              builder: (_) => page == null
+                                  ? const EmptyView(
+                                      title: 'Page unavailable',
+                                      message: 'This route is unavailable for your current account. Choose an area from navigation.',
+                                    )
+                                  : content(page),
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),

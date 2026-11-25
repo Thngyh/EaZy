@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import 'auth/identity_boundary.dart';
 import 'auth/identity_gateway.dart';
+import 'auth/web_emulator_stub.dart'
+    if (dart.library.js_interop) 'auth/web_emulator.dart'
+    as web_emulator;
 import 'core/api_client.dart';
+import 'core/environment.dart';
 import 'design/states.dart';
 import 'design/theme.dart';
 import 'design/components.dart';
@@ -16,6 +21,36 @@ class EaZyApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'EaZy',
     theme: eazyTheme(),
+    builder: (context, child) {
+      if (!kIsWeb || api.environment is! LocalEnvironment) return child!;
+      final warning = web_emulator.warningInset();
+      // Depend on the viewport: the SDK's banner wraps at mobile widths.
+      final height = MediaQuery.sizeOf(context).height;
+      return Padding(
+        padding: EdgeInsets.only(
+          bottom: warning > 0 ? (warning + 8).clamp(0.0, height) : 0,
+        ),
+        child: child,
+      );
+    },
+    // Initial deep links do not go through onUnknownRoute. Resolve known app
+    // routes here so refresh keeps /account, behind the same identity boundary.
+    onGenerateRoute: (settings) {
+      final page = ProductPage.values
+          .where((page) => page.route == settings.name)
+          .firstOrNull;
+      if (page == null) return null;
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => Scaffold(
+          body: IdentityBoundary(
+            identity: identity,
+            api: api,
+            initialPage: page,
+          ),
+        ),
+      );
+    },
     onUnknownRoute: (settings) => MaterialPageRoute<void>(
       settings: settings,
       builder: (_) => Scaffold(

@@ -260,3 +260,15 @@ Keep artifact provenance, hashes, preparation commands and build/runtime logs in
 the local validation report directory. Do not commit wheel binaries, private CA
 material or credentials. Actual Firebase/IAM/Cloud Run, deployment, approved
 Hosting/CORS domains, Android and Git publication remain separate decisions.
+
+## Account onboarding candidate supersedes direct claim writers
+
+24 November 2026: the user approved an independently privileged, coordinated
+claims boundary for the local account-registration candidate. The earlier direct
+SDK provisioning steps above describe the historical C1 workflow; **do not run
+that workflow concurrently with the new onboarding writer**. Before activating
+this candidate, all manual/automatic claim writers must use the same UID lock,
+existing role histories/eligible roleless accounts must be reviewed, and the
+ordinary API must retain read-only Auth rights. No Console/IAM/cloud action is
+authorized by this note. See [account authentication](accounts/ACCOUNT_AUTHENTICATION.md)
+for migration, uncertainty recovery and approval requirements.

@@ -3,6 +3,7 @@ abstract class AppEnvironment {
   String get projectId;
   Uri get apiBase;
   bool get isStaging => name == 'staging';
+  bool get accountRegistrationEnabled => !isStaging;
 
   factory AppEnvironment.fromValues(Map<String, String> values) {
     if (values['EAZY_ENV'] == 'staging') {
@@ -57,6 +58,10 @@ abstract class AppEnvironment {
     ),
     'FIREBASE_AUTH_DOMAIN': const String.fromEnvironment(
       'FIREBASE_AUTH_DOMAIN',
+    ),
+    'EAZY_ACCOUNT_REGISTRATION_ENABLED': const String.fromEnvironment(
+      'EAZY_ACCOUNT_REGISTRATION_ENABLED',
+      defaultValue: 'false',
     ),
   });
 
@@ -121,17 +126,25 @@ class StagingEnvironment extends AppEnvironment {
       apiKey = values['FIREBASE_API_KEY'] ?? '',
       appId = values['FIREBASE_APP_ID'] ?? '',
       messagingSenderId = values['FIREBASE_MESSAGING_SENDER_ID'] ?? '',
-      authDomain = values['FIREBASE_AUTH_DOMAIN'] ?? '' {
+      authDomain = values['FIREBASE_AUTH_DOMAIN'] ?? '',
+      accountRegistrationEnabled =
+          values['EAZY_ACCOUNT_REGISTRATION_ENABLED'] == 'true' {
     final apiUrl = values['EAZY_API_BASE_URL'] ?? '';
     final dns = RegExp(
       r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$',
     );
-    if (values['EAZY_ENV'] != 'staging' ||
+    if (!{
+          'true',
+          'false',
+        }.contains(values['EAZY_ACCOUNT_REGISTRATION_ENABLED'] ?? 'false') ||
+        (accountRegistrationEnabled && projectId != 'eazy-staging-4aca4') ||
+        values['EAZY_ENV'] != 'staging' ||
         values.values.any(
           (value) => RegExp(r'[\x00-\x20\x7f]').hasMatch(value),
         ) ||
         !RegExp(r'^[a-z][a-z0-9-]{4,28}[a-z0-9]$').hasMatch(projectId) ||
         projectId.startsWith('demo-') ||
+        projectId == 'eazy-1d9af' ||
         values['EAZY_STAGING_PROJECT_ID'] != projectId ||
         values.keys.any(
           (key) =>
@@ -173,4 +186,6 @@ class StagingEnvironment extends AppEnvironment {
   final String appId;
   final String messagingSenderId;
   final String authDomain;
+  @override
+  final bool accountRegistrationEnabled;
 }

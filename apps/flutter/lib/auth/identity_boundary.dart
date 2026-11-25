@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
@@ -8,8 +10,11 @@ import '../design/components.dart';
 import '../design/theme.dart';
 import '../wallets/wallets.dart';
 import 'identity_gateway.dart';
+import 'account_forms.dart';
+import 'account_gateway.dart';
+import 'account_session.dart';
 
-class IdentityBoundary extends StatelessWidget {
+class IdentityBoundary extends StatefulWidget {
   const IdentityBoundary({
     required this.identity,
     required this.api,
@@ -23,8 +28,28 @@ class IdentityBoundary extends StatelessWidget {
   final ApiClient api;
 
   @override
+  State<IdentityBoundary> createState() => _IdentityBoundaryState();
+}
+
+class _IdentityBoundaryState extends State<IdentityBoundary> {
+  late Stream<AppIdentity?> changes;
+  @override
+  void initState() {
+    super.initState();
+    changes = widget.identity.changes;
+  }
+
+  @override
+  void didUpdateWidget(covariant IdentityBoundary oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.identity, widget.identity)) {
+      changes = widget.identity.changes;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => StreamBuilder<AppIdentity?>(
-    stream: identity.changes,
+    stream: changes,
     builder: (context, snapshot) {
       if (snapshot.hasError) {
         return const ErrorView(message: 'Authentication state unavailable.');
@@ -33,15 +58,36 @@ class IdentityBoundary extends StatelessWidget {
         return const LoadingView();
       }
       final user = snapshot.data;
+      if (user == null && widget.identity is AccountIdentityGateway) {
+        return AccountAccessScreen(
+          identity: widget.identity as AccountIdentityGateway,
+          registrationEnabled:
+              widget.api.environment.accountRegistrationEnabled,
+        );
+      }
+      if (user != null &&
+          widget.identity is AccountIdentityGateway &&
+          !widget.testAdmin) {
+        return AccountSession(
+          key: ValueKey(user.uid),
+          identity: widget.identity as AccountIdentityGateway,
+          api: widget.api,
+          uid: user.uid,
+          initialPage: widget.initialPage,
+        );
+      }
       if (user == null) {
-        return _SignIn(identity: identity, staging: api.environment.isStaging);
+        return _SignIn(
+          identity: widget.identity,
+          staging: widget.api.environment.isStaging,
+        );
       }
       return _VerifiedIdentity(
         key: ValueKey(user.uid),
-        identity: identity,
-        api: api,
-        testAdmin: testAdmin,
-        initialPage: initialPage,
+        identity: widget.identity,
+        api: widget.api,
+        testAdmin: widget.testAdmin,
+        initialPage: widget.initialPage,
       );
     },
   );

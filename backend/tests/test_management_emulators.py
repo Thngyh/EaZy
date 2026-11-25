@@ -37,7 +37,13 @@ def live():
     try:
         for label, role in (("owner", "OWNER"), ("other", "OWNER"), ("tenant", "TENANT")):
             uid, password = uuid4().hex, uuid4().hex
-            auth.create_user(uid=uid, email=uid + "@eazy.test", password=password, app=identity.app)
+            auth.create_user(
+                uid=uid,
+                email=uid + "@eazy.test",
+                password=password,
+                email_verified=True,
+                app=identity.app,
+            )
             auth.set_custom_user_claims(uid, {"eazy_role": role}, app=identity.app)
             result = httpx.post(
                 f"http://{config.auth_host}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
