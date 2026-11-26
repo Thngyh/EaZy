@@ -6,6 +6,7 @@ import time
 from datetime import UTC, datetime
 from decimal import Decimal
 
+from eazy.alerts.service import AlertService
 from eazy.config import load_settings
 from eazy.domain import Principal, Role
 from eazy.firebase_identity import FirebaseIdentityAdapter
@@ -46,6 +47,11 @@ def main() -> None:
     parser.add_argument("--count", type=int, default=4)
     parser.add_argument("--baseline-kwh", default="100")
     parser.add_argument("--recover", action="store_true")
+    parser.add_argument(
+        "--evaluate-alerts",
+        action="store_true",
+        help="Explicit local in-app rule evaluation after each observation; no external delivery",
+    )
     parser.add_argument("--cursor", help="Recovery continuation binding ID")
     parser.add_argument(
         "--file",
@@ -71,6 +77,20 @@ def main() -> None:
         if args.scenario == "network-retry":
             projection = FailOnceProjection(projection)
         service = TelemetryService(repository, projection)
+
+        def ingest(observation: Observation) -> None:
+            print(json.dumps(service.ingest_local(actor, observation)))
+            if args.evaluate_alerts:
+                print(
+                    json.dumps(
+                        {
+                            "rule_evaluation": AlertService(repository).evaluate(
+                                actor, observation.monitoring_point_id
+                            )
+                        }
+                    )
+                )
+
         if args.recover:
             print(json.dumps(service.recover(after=args.cursor)))
             return
@@ -91,13 +111,7 @@ def main() -> None:
                 for line in source:
                     if len(line) > 4096:
                         raise ValueError("Observation line exceeds 4096 characters")
-                    print(
-                        json.dumps(
-                            service.ingest_local(
-                                actor, Observation.model_validate_json(line)
-                            )
-                        )
-                    )
+                    ingest(Observation.model_validate_json(line))
             return
         energy_epoch = binding["energy_epoch"]
         epoch = repository.run(lambda tx: tx.get("energyEpochs", energy_epoch))
@@ -146,11 +160,7 @@ def main() -> None:
             if identity.current_role(args.owner_uid) != Role.OWNER:
                 raise RuntimeError("Operator target no longer has OWNER role.")
             try:
-                print(
-                    json.dumps(
-                        service.ingest_local(actor, Observation.model_validate(row))
-                    )
-                )
+                ingest(Observation.model_validate(row))
             except ValidationError:
                 print(
                     json.dumps(

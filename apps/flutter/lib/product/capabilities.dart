@@ -45,12 +45,11 @@ abstract final class ProductCapabilities {
   static CapabilityState state(ProductPage page, {required bool staging}) =>
       switch (page) {
         ProductPage.finance => CapabilityState.localOnly,
-        ProductPage.reports ||
+        ProductPage.alerts || ProductPage.notifications =>
+          staging ? CapabilityState.future : CapabilityState.localOnly,
         ProductPage.insights ||
         ProductPage.supply ||
-        ProductPage.alerts ||
-        ProductPage.autoTransfer ||
-        ProductPage.notifications => CapabilityState.future,
+        ProductPage.autoTransfer => CapabilityState.future,
         _ => CapabilityState.available,
       };
 }

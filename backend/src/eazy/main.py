@@ -20,6 +20,7 @@ from eazy.accounts.firebase_reader import (
 from eazy.accounts.models import configured_registration_epoch
 from eazy.accounts.proxy import PrivateOnboardingProxy
 from eazy.accounts.service import AccountService
+from eazy.alerts.api import router as alert_router
 from eazy.api import (
     ErrorDetail,
     ErrorResponse,
@@ -247,4 +248,5 @@ def create_app(
     app.include_router(telemetry_router, prefix=config.api_prefix)
     app.include_router(wallet_router, prefix=config.api_prefix)
     app.include_router(pricing_router, prefix=config.api_prefix)
+    app.include_router(alert_router, prefix=config.api_prefix)
     return app
