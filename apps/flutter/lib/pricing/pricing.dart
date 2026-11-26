@@ -245,7 +245,7 @@ class _PricingPageState extends State<PricingPage> {
                         'PARTIAL observations are not a complete monthly bill.',
                       ),
                       const Text(
-                        'TNB-based estimate — not an official TNB bill.',
+                        'Custom-rate preview only when available. TNB calculations remain unverified; this is not an official bill.',
                       ),
                     ],
                   ),

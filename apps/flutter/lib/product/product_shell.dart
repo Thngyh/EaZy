@@ -196,6 +196,10 @@ class _ProductShellState extends State<ProductShell> {
       owner: owner,
       reports: true,
     ),
+    ProductPage.alerts || ProductPage.notifications =>
+      widget.api.environment.isStaging
+          ? FutureFeaturePage(key: ValueKey(page), page: page, owner: owner)
+          : PointPickerPage(api: widget.api, owner: owner, alerts: true),
     ProductPage.account => AccountPage(
       api: widget.api,
       profile: widget.profile,

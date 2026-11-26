@@ -1,5 +1,7 @@
 import '../auth/account_gateway.dart';
 import '../auth/account_settings.dart';
+import '../alerts/alerts.dart';
+import '../reports/reports.dart';
 
 import 'package:flutter/material.dart';
 
@@ -232,6 +234,33 @@ class _OverviewPageState extends State<OverviewPage> {
             ],
           ),
           const SizedBox(height: 24),
+          ResponsiveGrid(
+            minimum: 300,
+            children: [
+              SectionCard(
+                title: 'Usage reports',
+                subtitle: 'Today, the last 7 days and monthly observations for one approved point.',
+                child: OutlinedButton.icon(
+                  onPressed: () => widget.navigate(ProductPage.reports),
+                  icon: const Icon(Icons.bar_chart_outlined),
+                  label: const Text('Open point reports'),
+                ),
+              ),
+              if (!widget.api.environment.isStaging)
+                SectionCard(
+                  title: owner ? 'Point rules & alerts' : 'Your point alerts',
+                  subtitle: owner
+                      ? 'Configure deterministic rules. Consumption and connectivity are evaluated separately.'
+                      : 'View historical detections only for your currently approved monitoring points.',
+                  child: OutlinedButton.icon(
+                    onPressed: () => widget.navigate(ProductPage.notifications),
+                    icon: const Icon(Icons.notifications_none),
+                    label: const Text('Open point alerts'),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 24),
           const Notice(
             'Recent account activity is not available as a feed. Open a property to inspect actual requests, tenancies and invitation history.',
           ),
@@ -248,10 +277,11 @@ class PointPickerPage extends StatefulWidget {
     required this.owner,
     this.pricing = false,
     this.reports = false,
+    this.alerts = false,
     super.key,
   });
   final ApiClient api;
-  final bool owner, pricing, reports;
+  final bool owner, pricing, reports, alerts;
   @override
   State<PointPickerPage> createState() => _PointPickerPageState();
 }
@@ -283,7 +313,9 @@ class _PointPickerPageState extends State<PointPickerPage> {
   Widget build(BuildContext context) => ProductBody(
     children: [
       PageHeading(
-        widget.reports
+        widget.alerts
+            ? 'Point alerts'
+            : widget.reports
             ? 'Usage reports'
             : widget.pricing
             ? 'Point pricing'
@@ -353,20 +385,23 @@ class _PointPickerPageState extends State<PointPickerPage> {
             subtitle: rows.isEmpty
                 ? 'No properties are currently authorized. Create a property or request access first.'
                 : 'Unit membership does not automatically grant monitoring access.',
-            child: DropdownButtonFormField<String>(
-              key: ValueKey(propertyId),
-              initialValue: propertyId,
-              isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Select property'),
-              items: rows
-                  .map(
-                    (row) => DropdownMenuItem(
-                      value: id(row),
-                      child: Text(value(row, 'name')),
-                    ),
-                  )
-                  .toList(),
-              onChanged: rows.isEmpty ? null : select,
+            child: Semantics(
+              container: true,
+              child: DropdownButtonFormField<String>(
+                key: ValueKey(propertyId),
+                initialValue: propertyId,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: 'Select property'),
+                items: rows
+                    .map(
+                      (row) => DropdownMenuItem(
+                        value: id(row),
+                        child: Text(value(row, 'name')),
+                      ),
+                    )
+                    .toList(),
+                onChanged: rows.isEmpty ? null : select,
+              ),
             ),
           );
         },
@@ -407,26 +442,37 @@ class _PointPickerPageState extends State<PointPickerPage> {
                       ),
                     ),
                   for (final row in snapshot.data!)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.bolt_outlined),
-                      title: Text(value(row, 'name')),
-                      subtitle: const Text(
-                        'Coverage unverified · per-point observations',
-                      ),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => widget.pricing
-                              ? PricingPage(
-                                  api: widget.api,
-                                  pointId: id(row),
-                                  owner: widget.owner,
-                                )
-                              : MonitoringPage(
-                                  api: widget.api,
-                                  pointId: id(row),
-                                ),
+                    Semantics(
+                      container: true,
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(Icons.bolt_outlined),
+                        title: Text(value(row, 'name')),
+                        subtitle: const Text(
+                          'Coverage unverified · per-point observations',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => widget.pricing
+                                ? PricingPage(
+                                    api: widget.api,
+                                    pointId: id(row),
+                                    owner: widget.owner,
+                                  )
+                                : widget.reports
+                                ? ReportsPage(api: widget.api, pointId: id(row))
+                                : widget.alerts
+                                ? AlertsPage(
+                                    api: widget.api,
+                                    pointId: id(row),
+                                    owner: widget.owner,
+                                  )
+                                : MonitoringPage(
+                                    api: widget.api,
+                                    pointId: id(row),
+                                  ),
+                          ),
                         ),
                       ),
                     ),
@@ -1070,7 +1116,7 @@ class HelpPage extends StatelessWidget {
         child: Column(
           children: [
             for (final entry in const <String, String>{
-              'How do I get an account?': 'Your project operator provisions accounts. EaZy does not offer public registration or client role selection.',
+              'How do I get an account?': 'Register with email and password, confirm your permanent Owner or Tenant intent, verify your email and complete secure onboarding. Your role cannot be changed from the app.',
               'Why can I not see a property?': 'A Tenant needs an active, Owner-approved tenancy. Unit membership does not imply access to a monitoring point. Refresh access or submit a join request.',
               'Why is a reading unknown?': 'The point may have no accepted observation, a missing interval or unverified physical evidence. Unknown values are never filled with zero.',
               'Is a wallet a real payment account?': 'No. Local wallets use FYP test credit under explicit simulation controls. Finance is disabled in Staging.',
