@@ -181,6 +181,10 @@ class _AlertsPageState extends State<AlertsPage> {
         : ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              if (widget.api.environment.isPreview)
+                const Notice(
+                  'DEMO MODE — SIMULATED DATA. Readings, detections and estimated prices are invented; no monitoring worker, billing or device operation runs.',
+                ),
               const PageHeading(
                 'Rules & detection history',
                 'Deterministic rules · in-app only · no AI or power control',
@@ -200,7 +204,8 @@ class _AlertsPageState extends State<AlertsPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (widget.owner) ...[
+                      if (widget.owner &&
+                          !widget.api.environment.isPreview) ...[
                         for (var i = 0; i < kinds.length; i++) ...[
                           CheckboxListTile(
                             contentPadding: EdgeInsets.zero,
@@ -241,8 +246,10 @@ class _AlertsPageState extends State<AlertsPage> {
                           child: const Text('Save point rules'),
                         ),
                       ] else ...[
-                        const Text(
-                          'Owner manages rules. Your access is limited to this approved point.',
+                        Text(
+                          widget.api.environment.isPreview
+                              ? 'Read-only synthetic rule configuration. No rule worker runs in Preview.'
+                              : 'Owner manages rules. Your access is limited to this approved point.',
                         ),
                         for (final rule in config!['rules'] as List)
                           Text(
@@ -252,7 +259,11 @@ class _AlertsPageState extends State<AlertsPage> {
                       const SizedBox(height: 16),
                       OutlinedButton(
                         onPressed: () => load(evaluate: true),
-                        child: const Text('Evaluate accepted evidence'),
+                        child: Text(
+                          widget.api.environment.isPreview
+                              ? 'Reload demo detections'
+                              : 'Evaluate accepted evidence',
+                        ),
                       ),
                       const Text(
                         'Evaluation runs only on this action or the local operator command. Up to 128 samples; insufficient evidence never proves sustained usage. No background notification service.',

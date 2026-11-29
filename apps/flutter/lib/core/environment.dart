@@ -3,6 +3,8 @@ abstract class AppEnvironment {
   String get projectId;
   Uri get apiBase;
   bool get isStaging => name == 'staging';
+  // Selected only by the independent Preview entrypoint, never environment defines.
+  bool get isPreview => false;
   bool get accountRegistrationEnabled => !isStaging;
 
   factory AppEnvironment.fromValues(Map<String, String> values) {

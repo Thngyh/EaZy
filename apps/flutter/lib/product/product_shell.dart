@@ -188,8 +188,8 @@ class _ProductShellState extends State<ProductShell> {
     ProductPage.tenancies => MyTenanciesPage(api: widget.api),
     ProductPage.join => JoinPage(api: widget.api),
     ProductPage.finance =>
-      widget.api.environment.isStaging
-          ? const FinanceUnavailablePage()
+      widget.api.environment.isPreview || widget.api.environment.isStaging
+          ? FinanceUnavailablePage(preview: widget.api.environment.isPreview)
           : WalletHome(api: widget.api, profile: widget.profile),
     ProductPage.reports => PointPickerPage(
       api: widget.api,
@@ -206,7 +206,7 @@ class _ProductShellState extends State<ProductShell> {
       identity: widget.identity,
       staging: widget.api.environment.isStaging,
     ),
-    ProductPage.help => const HelpPage(),
+    ProductPage.help => HelpPage(preview: widget.api.environment.isPreview),
     _ => FutureFeaturePage(key: ValueKey(page), page: page, owner: owner),
   };
   Future<void> signOut() async {
@@ -363,11 +363,15 @@ class _ProductShellState extends State<ProductShell> {
                           ),
                         ),
                         Tooltip(
-                          message: widget.api.environment.isStaging
+                          message: widget.api.environment.isPreview
+                              ? 'Standalone public demonstration · no accounts or services'
+                              : widget.api.environment.isStaging
                               ? 'Staging · finance and device ingress disabled'
                               : 'Local development · simulated data only',
                           child: StatusPill(
-                            widget.api.environment.isStaging
+                            widget.api.environment.isPreview
+                                ? 'Preview'
+                                : widget.api.environment.isStaging
                                 ? 'Staging'
                                 : 'Local',
                             icon: Icons.circle_outlined,

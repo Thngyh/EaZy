@@ -95,7 +95,9 @@ class _OverviewPageState extends State<OverviewPage> {
                 MetricTile(
                   owner ? 'Owned properties' : 'Authorized properties',
                   '${rows!.length}',
-                  'Current backend access',
+                  widget.api.environment.isPreview
+                      ? 'Demonstration scope only'
+                      : 'Current backend access',
                   icon: Icons.apartment_outlined,
                 ),
                 const MetricTile(
@@ -508,7 +510,9 @@ class _MyTenanciesPageState extends State<MyTenanciesPage> {
     children: [
       PageHeading(
         'My tenancies',
-        'Current active access, verified by the backend.',
+        widget.api.environment.isPreview
+            ? 'Synthetic tenancy scope held in this tab memory only.'
+            : 'Current active access, verified by the backend.',
         actions: [
           IconButton(
             onPressed: refresh,
@@ -587,11 +591,20 @@ class AccountPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ProductBody(
     children: [
-      const PageHeading(
+      PageHeading(
         'Your account',
-        'Your account role is verified by the backend. Use a separate login for another role.',
+        api?.environment.isPreview == true
+            ? 'Demonstration persona only. No account, password, ID token or backend role exists.'
+            : 'Your account role is verified by the backend. Use a separate login for another role.',
       ),
-      if (api != null && identity is AccountIdentityGateway) ...[
+      if (api?.environment.isPreview == true)
+        SectionCard(
+          title: 'Demo persona information',
+          child: Text(
+            'Selected ${profile.role} walkthrough. All data is public and synthetic. Account editing, registration, recovery and privileged actions are disabled. Reload resets demo state.',
+          ),
+        )
+      else if (api != null && identity is AccountIdentityGateway) ...[
         AccountSettings(
           api: api!,
           identity: identity as AccountIdentityGateway,
@@ -667,12 +680,23 @@ class AccountPage extends StatelessWidget {
 }
 
 class FinanceUnavailablePage extends StatelessWidget {
-  const FinanceUnavailablePage({super.key});
+  const FinanceUnavailablePage({this.preview = false, super.key});
+  final bool preview;
   @override
   Widget build(BuildContext context) => ProductBody(
     children: [
-      const PageHeading('Wallets & finance', 'Staging · disabled'),
-      const Notice(ProductCapabilities.financeReason, icon: Icons.lock_outline),
+      PageHeading(
+        'Wallets & finance',
+        preview
+            ? 'Static demonstration · transactions disabled'
+            : 'Staging · disabled',
+      ),
+      Notice(
+        preview
+            ? 'DEMO MODE — SIMULATED DATA. No wallet balance, posting, payment, top-up or transfer exists in this Preview.'
+            : ProductCapabilities.financeReason,
+        icon: Icons.lock_outline,
+      ),
       const SizedBox(height: 24),
       ResponsiveGrid(
         children: const [
@@ -1095,10 +1119,15 @@ class _FutureFeaturePageState extends State<FutureFeaturePage> {
 String _percentage(double value) => '${value.round()} percent, preview only';
 
 class HelpPage extends StatelessWidget {
-  const HelpPage({super.key});
+  const HelpPage({this.preview = false, super.key});
+  final bool preview;
   @override
   Widget build(BuildContext context) => ProductBody(
     children: [
+      if (preview)
+        const Notice(
+          "DEMO MODE — SIMULATED DATA. This public walkthrough has no Firebase accounts, backend, payments or physical devices. Persona selection is not authentication. Reload resets memory.",
+        ),
       const PageHeading(
         'Help & about EaZy',
         'Electricity monitoring and property management for Owners and Tenants.',

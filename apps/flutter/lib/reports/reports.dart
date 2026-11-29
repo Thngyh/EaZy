@@ -144,6 +144,10 @@ class _ReportsPageState extends State<ReportsPage> {
         : ListView(
             padding: const EdgeInsets.all(20),
             children: [
+              if (widget.api.environment.isPreview)
+                const Notice(
+                  'DEMO MODE — SIMULATED DATA. Readings, detections and estimated prices are invented; no monitoring worker, billing or device operation runs.',
+                ),
               const PageHeading(
                 'Usage & cost evidence',
                 'One authorized point · Asia/Kuala_Lumpur',

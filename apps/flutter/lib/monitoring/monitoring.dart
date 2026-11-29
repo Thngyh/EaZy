@@ -34,11 +34,13 @@ class _MonitoringPageState extends State<MonitoringPage>
     windowEnd = DateTime.now().toUtc();
     WidgetsBinding.instance.addObserver(this);
     unawaited(load());
-    timer = Timer.periodic(const Duration(seconds: 10), (_) {
-      if (active && !busy && mounted) {
-        unawaited(load());
-      }
-    });
+    if (!widget.api.environment.isPreview) {
+      timer = Timer.periodic(const Duration(seconds: 10), (_) {
+        if (active && !busy && mounted) {
+          unawaited(load());
+        }
+      });
+    }
   }
 
   @override

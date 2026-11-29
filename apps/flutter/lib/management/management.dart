@@ -234,11 +234,13 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
   void initState() {
     super.initState();
     workspace = observeRequest(load());
-    timer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (!refreshing && mounted) {
-        refresh();
-      }
-    });
+    if (!widget.api.environment.isPreview) {
+      timer = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (!refreshing && mounted) {
+          refresh();
+        }
+      });
+    }
   }
 
   @override
@@ -354,8 +356,10 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Valid for 24 hours. Share privately. A request still requires your approval.',
+              Text(
+                widget.api.environment.isPreview
+                    ? 'Public synthetic demo code. No private invitation or real access is created.'
+                    : 'Valid for 24 hours. Share privately. A request still requires your approval.',
               ),
               const SizedBox(height: 12),
               SelectableText(value(row, 'code')),
@@ -367,8 +371,12 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
             onPressed: () async {
               if (await confirm(
                         dialog,
-                        'Copy private invitation?',
-                        'This places a private one-time code on your clipboard. Share only with the intended Tenant.',
+                        widget.api.environment.isPreview
+                            ? 'Copy public demo code?'
+                            : 'Copy private invitation?',
+                        widget.api.environment.isPreview
+                            ? 'This public synthetic code only changes this tab memory. It grants no real access.'
+                            : 'This places a private one-time code on your clipboard. Share only with the intended Tenant.',
                       ) ==
                       null ||
                   !mounted) {
@@ -514,7 +522,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                               ),
                               child: const Text('Edit point'),
                             ),
-                          if (widget.owner)
+                          if (widget.owner && !widget.api.environment.isPreview)
                             TextButton(
                               onPressed: () async {
                                 await assignDevice(context, widget.api, row);
@@ -524,7 +532,9 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                               },
                               child: const Text('Assign / replace device'),
                             ),
-                          if (widget.owner && row['active_binding_id'] != null)
+                          if (widget.owner &&
+                              !widget.api.environment.isPreview &&
+                              row['active_binding_id'] != null)
                             TextButton(
                               onPressed: () async {
                                 if (await confirm(
@@ -1020,12 +1030,18 @@ class _JoinPageState extends State<JoinPage> {
             children: [
               TextField(
                 controller: code,
-                obscureText: true,
+                obscureText: !widget.api.environment.isPreview,
                 enableSuggestions: false,
                 autocorrect: false,
                 maxLength: 64,
-                decoration: const InputDecoration(
-                  labelText: 'Private invitation code',
+                decoration: InputDecoration(
+                  labelText: widget.api.environment.isPreview
+                      ? 'Public demo invitation code'
+                      : 'Private invitation code',
+                  helperText: widget.api.environment.isPreview
+                      ? 'Demo Owner can create a public code in this tab. No real access is granted.'
+                      : null,
+                  helperMaxLines: 3,
                 ),
               ),
               const Text(
@@ -1127,28 +1143,33 @@ class _DeviceCatalogState extends State<DeviceCatalog> {
                   '${value(row, 'provisioning_status')} · physical control unavailable\n${row['active_binding_id'] == null ? 'Unassigned' : 'Assigned'}\n${id(row)}',
                   [
                     TextButton(
-                      onPressed: () async {
-                        final fields = await editFields(
-                          context,
-                          title: 'Rename device',
-                          kind: 'device',
-                          row: row,
-                        );
-                        if (fields == null || !context.mounted) {
-                          return;
-                        }
-                        await perform(
-                          context,
-                          () => widget.api.request(
-                            'PATCH',
-                            'devices/${id(row)}',
-                            body: {...fields, 'expected_version': version(row)},
-                          ),
-                        );
-                        if (mounted) {
-                          refresh();
-                        }
-                      },
+                      onPressed: widget.api.environment.isPreview
+                          ? null
+                          : () async {
+                              final fields = await editFields(
+                                context,
+                                title: 'Rename device',
+                                kind: 'device',
+                                row: row,
+                              );
+                              if (fields == null || !context.mounted) {
+                                return;
+                              }
+                              await perform(
+                                context,
+                                () => widget.api.request(
+                                  'PATCH',
+                                  'devices/${id(row)}',
+                                  body: {
+                                    ...fields,
+                                    'expected_version': version(row),
+                                  },
+                                ),
+                              );
+                              if (mounted) {
+                                refresh();
+                              }
+                            },
                       child: const Text('Rename'),
                     ),
                   ],
@@ -1246,11 +1267,13 @@ class _ResourceDetailState extends State<ResourceDetail> {
   void initState() {
     super.initState();
     refresh();
-    timer = Timer.periodic(const Duration(seconds: 30), (_) {
-      if (mounted) {
-        refresh();
-      }
-    });
+    if (!widget.api.environment.isPreview) {
+      timer = Timer.periodic(const Duration(seconds: 30), (_) {
+        if (mounted) {
+          refresh();
+        }
+      });
+    }
   }
 
   @override

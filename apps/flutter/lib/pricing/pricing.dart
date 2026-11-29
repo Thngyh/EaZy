@@ -251,7 +251,9 @@ class _PricingPageState extends State<PricingPage> {
                   ),
                 ),
               const SizedBox(height: 24),
-              if (widget.owner && pricing != null)
+              if (widget.owner &&
+                  pricing != null &&
+                  !widget.api.environment.isPreview)
                 SectionCard(
                   title: 'Schedule pricing',
                   child: Column(

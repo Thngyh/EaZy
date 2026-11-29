@@ -33,6 +33,13 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
   }) async {
+    if (environment.isPreview) {
+      throw const ApiFailure(
+        'Preview cannot use the real HTTP client.',
+        status: 403,
+        code: 'PREVIEW_TRANSPORT_DISABLED',
+      );
+    }
     if (environment.isStaging && authenticated) {
       if (RegExp(r'^(wallets|financial|admin/topup-requests)(/|$)')
           .hasMatch(path)) {
