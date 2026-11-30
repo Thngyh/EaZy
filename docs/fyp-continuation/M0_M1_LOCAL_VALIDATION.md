@@ -45,12 +45,12 @@ alert. They remain deterministic rules, not ML or confirmed electrical faults.
 | Complete genuine Firebase suite |40 passed: real Auth, Firestore, RTDB, unchanged rules |
 | Injected timing/loss/account group |89 passed; separate3 binding no-op/revocation/role tests pass |
 | Device client contracts |20 passed, including corrupt ACK, loss/restart,401/409/429/503 and closed endpoint guards |
-| Flutter analysis |Passed on real Flutter3.47.8/Dart3.13.7 |
+| Flutter analysis |Final-source CI caught two test lint issues after an earlier local pass; narrow correction locally analyzed successfully, updated-head CI pending |
 | Flutter tests |154 passed, existing assertions preserved |
 | Normal release Web |main.dart genuine JS build passed; no resources CDN for rendering assets |
 | Ruff / mypy / repository guards |Passed; mypy65 source files; Markdown and secret-pattern scan |
 | Browser desktop/mobile |Actual Chromium156, Owner1440×1000 / Tenant390×1000, real Firebase SDK12.12.0: passed |
-| Windows / Android local native |Unavailable; no native execution claim. Exact-head hosted CI pending publication |
+| Windows / Android |Local native unavailable; hosted Windows job succeeded on b561289; Android step succeeded but build versus skip cannot be confirmed without inaccessible logs |
 | Firmware / physical / real cloud |Not part of this PASS; separately gated |
 
 The genuine emulator TLS tests exercise an actual socket and reject the private
@@ -179,3 +179,30 @@ public endpoint/cost/legal decisions, real notifications/payments, physical safe
 acceptance and main merge under their separate gates. Continue advisory AI,
 notifications, isolated prepaid/control demo and academic evidence under the full
 development authorization. Do not declare the overall project complete at M0/M1.
+
+## First published exact-head CI and retained correction
+
+Canonical push head `b561289f3e4846a39a6380724d2f477329ca6c96`,
+[run46364463540](https://github.com/Thngyh/EaZy/actions/runs/46364463540),
+finished **FAILURE**. Windows startup/timezone and backend regression job succeeded.
+Foundation backend safeguards and genuine emulator step succeeded; Flutter tests
+and Web build steps succeeded. Android conditional step succeeded, but metadata
+alone does not establish whether an APK was actually built. No Android build or
+device-execution acceptance is claimed from that metadata.
+
+Flutter analysis failed. Local execution reproduced missing braces and an untyped
+empty collection in `test/reports_pilot_test.dart`; the final analysis check had
+been missed after the latest test additions. The two-line test-only correction
+adds braces and `Map<String, Object?>` typing. No assertion, lint setting,
+application behavior or dependency changed. Real local `flutter analyze` and both
+report tests passed after correction. The original failed run is retained; a new
+head must independently pass its checks.
+
+Complete workflow logs and artifact download were attempted with normal GitHub
+CLI access. Both redirected Actions log storage and artifact storage returned
+HTTP403 under the enforced network policy. No TLS/proxy bypass was attempted.
+Job/step status is verified API metadata, not a replacement for inaccessible logs,
+JUnit counts or Android build output. Logs and JUnit retrieval remain blocked.
+Original manifest identity before this test-only correction was
+`a0ef4f82f6e8b7f5ca534d19555cc05d5fac4748c66378bdab3bb49e7cc54b38`.
+The current source manifest records the corrected exact test bytes.

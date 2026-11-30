@@ -192,3 +192,45 @@ Publication checkpoint: M0 055d76f4a4b64a5c3fd3f06d692e504d14138406; M1
 3537b593c4438563273ccb287334d83e0c802885. Both committed after local source/tests
 preflight. No existing PR or original worktree changed. CI workflow commit follows
 this checkpoint; get actual HEAD/remote/Actions state rather than assuming results.
+
+## Published development head — 30 November
+
+Normal first push succeeded: integration/fyp2-completion at
+b561289f3e4846a39a6380724d2f477329ca6c96 (CI commit; parent M1
+3537b593c4438563273ccb287334d83e0c802885). Remote SHA independently matched.
+Only this new branch pushed; no PR created or historical PR modified, no main merge.
+Exact-head push workflow46364463540 in progress:
+https://github.com/Thngyh/EaZy/actions/runs/46364463540 . Do not call it PASS yet.
+Preserve execution logs/outcomes; continue M2 while CI runs. Avoid another push
+that cancels this run before exact-head evidence is collected.
+
+Canonical worktree was clean at push. This checkpoint edit is subsequent local
+documentation, not published yet. M0/M1 sources still match the published manifest.
+
+User's “先继续使用假设” authorizes explicitly labelled development assumptions
+only; physical mapping/outputs remain unverified, inactive and unapproved.
+Firmware phase reads C3–C9 complete. Core6.2.0 installed in own venv; SDK registry
+probe proxy403 and pio pkg install espressif32@8.0.0 timed out45sec. Telemetry off,
+strict proxy SSL true, no registry/CA/proxy change. Host g++ ready, no firmware
+module created yet. Next: create clean versioned core with bounded durable queue,
+sequence/ACK/reboot/fault cases, protocol tests and disabled hardware defaults,
+then genuine ESP32 compilation where authorized toolchain is available.
+
+## Superseding CI and firmware checkpoint
+
+Run46364463540 at b561289 finished FAILURE: Flutter analysis caught missing
+braces and empty-collection type in reports_pilot_test.dart, reproduced locally.
+Earlier local analysis did not cover that final test addition. Fixed only those
+lints; actual analyze and2 report tests PASS. Preserve the failed run. Windows
+startup/timezone/backend job SUCCESS; foundation backend/emulators/tests/Web steps
+SUCCESS by API metadata. Android conditional step SUCCESS is not proof of an APK.
+Normal GitHub CLI workflow-log/artifact downloads failed at enforced storage
+HTTP403; exact execution counts/Android real-build evidence remain unavailable.
+No security/network bypass. Test lint correction + source manifest/report publish
+next, firmware explicitly excluded from that commit.
+
+Firmware module now exists UNTRACKED and INCOMPLETE: portable PZEM/decimal/date/
+CRC/record core compiled with strict host compiler; no host suite or ESP32 build
+claim yet. Arduino main is inactive scaffold; hardware-confirmed flag false and
+no physical actuator GPIO. Continue durable queue/ACK/reboot/fault core and actual
+contract tests. Local PlatformIO platform package acquisition remains BLOCKED.

@@ -15,9 +15,12 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         final api = apiWith((request) async {
-          if (request.url.path.endsWith('/billing/preview'))
+          if (request.url.path.endsWith('/billing/preview')) {
             return json(preview());
-          if (request.url.path.endsWith('/alerts')) return json({'items': []});
+          }
+          if (request.url.path.endsWith('/alerts')) {
+            return json({'items': <Map<String, Object?>>[]});
+          }
           return json({
             'provenance': 'PZEM_PILOT',
             'data_origin': 'SYNTHETIC_TEST',
