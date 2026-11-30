@@ -4,6 +4,7 @@ import '../core/api_client.dart';
 import '../design/components.dart';
 import '../design/states.dart';
 import '../management/management.dart' show Data, failure;
+import '../monitoring/provenance.dart';
 
 /// Reads the existing per-point aggregate and non-posting preview contracts.
 class ReportsPage extends StatefulWidget {
@@ -36,6 +37,7 @@ class _ReportsPageState extends State<ReportsPage> {
   Future<void> load({bool more = false}) async {
     if (busy) return;
     final previous = more ? List<Data>.of(rows) : <Data>[];
+    final previousSource = usage?['provenance'];
     final next = more ? cursor : null;
     if (!more) {
       final now = DateTime.now().toUtc().add(const Duration(hours: 8));
@@ -84,6 +86,11 @@ class _ReportsPageState extends State<ReportsPage> {
           widget.api.request('GET', '$base/alerts', query: {'limit': '50'}),
       ]);
       if (!mounted) return;
+      if (more && results[0]['provenance'] != previousSource) {
+        setState(() => busy = false);
+        await load();
+        return;
+      }
       setState(() {
         usage = results[0];
         preview = results[1];
@@ -177,9 +184,17 @@ class _ReportsPageState extends State<ReportsPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text('${formatMyt(start)} to ${formatMyt(end)}'),
-                    const Text(
-                      'LOCAL SIMULATOR provenance where present. No hardware accuracy claim.',
+                    Text(
+                      telemetryOriginLabel({
+                        ...?usage,
+                        if (usage?['provenance'] == null)
+                          'provenance': 'LOCAL_SIMULATOR',
+                      }),
                     ),
+                    if (usage?['provenance'] == 'PZEM_PILOT')
+                      const Notice(
+                        'Pilot usage is excluded from Stage 5A pricing. The cost preview below uses separate simulator evidence and does not price these pilot readings.',
+                      ),
                     if (usage?['has_quarantined_epochs'] == true)
                       const Notice(
                         'Quarantined evidence exists; some consumption remains unknown.',
@@ -262,7 +277,7 @@ class _ReportsPageState extends State<ReportsPage> {
                           '${event['rule']} · ${event['observed_value']} ${event['unit']}',
                         ),
                         subtitle: Text(
-                          '${formatMyt(event['event_at'])} · ${event['category']} · ${event['status']}',
+                          '${formatMyt(event['event_at'])} · ${event['category']} · ${event['status']}\n${telemetryOriginLabel(event)}',
                         ),
                       ),
                   ],

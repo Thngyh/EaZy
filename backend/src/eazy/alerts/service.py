@@ -12,6 +12,7 @@ from eazy.alerts.models import ConfigureRules
 from eazy.domain import AppError, Principal
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
+from eazy.telemetry.sources import PZEM_PILOT, binding_origin, binding_source, epoch_collection
 from eazy.telemetry.validation import FRESH_SECONDS
 
 SAMPLE_LIMIT = 128
@@ -99,7 +100,9 @@ class AlertService:
             if not binding_id:
                 return result
             binding = self.management.required(tx, "deviceBindings", binding_id)
-            epoch = tx.get("energyEpochs", binding["energy_epoch"])
+            source = binding_source(binding)
+            epoch = tx.get(epoch_collection(source), binding["energy_epoch"])
+            stream = tx.get("deviceTelemetryStreams", binding_id) if source == PZEM_PILOT else None
             samples: list[Record] = []
             next_id = epoch["last_checkpoint_id"] if epoch else None
             while next_id and len(samples) < SAMPLE_LIMIT:
@@ -124,6 +127,7 @@ class AlertService:
                 and not (epoch and epoch["blocked"])
                 and age <= FRESH_SECONDS
                 and "STALE" not in latest["flags"]
+                and (not stream or stream["latest_event"]["quality"] == "ACCEPTED")
             )
             result["evidence_status"] = (
                 "ACCEPTED_PARTIAL"
@@ -215,7 +219,8 @@ class AlertService:
                     "status": "DETECTED",
                     "category": "CONNECTIVITY" if connectivity else "CONSUMPTION",
                     "reading_id": latest["id"] if latest else None,
-                    "provenance": "LOCAL_SIMULATOR",
+                    "provenance": source,
+                    "data_origin": binding_origin(binding),
                     "quality": "MISSING_OR_STALE" if connectivity else "ACCEPTED",
                     "historical_detection_only": True,
                 }

@@ -185,3 +185,36 @@ or unattested roleless drafts need controlled review; do not automatically grant
 roles or discard historical claims locks. Android/Windows execution, cloud IAM,
 provider delivery/legal and distributed abuse/cost gates remain open. Device
 Binding concurrency remains OPEN.
+
+
+## 30 November 2026 — continuation and user-confirmed external action
+
+The user supplied [autonomous software authorization v2.0](fyp-continuation/AUTHORIZATION_2026-11-30.md).
+The new canonical candidate starts from PR #17 and remains **UNVERIFIED DEVELOPMENT
+BASELINE — NOT MERGE READY**. Existing Wallet/Device Binding risks are not closed
+by inherited CI conclusions. See [current execution checkpoint](fyp-continuation/CURRENT_STATE.md).
+
+**USER-CONFIRMED COMPLETE — STAGING AUTH TEST USER CLEANUP**: the user reports
+manually deleting the two disposable Staging Authentication accounts. This is not
+independently verified, not a migration, and not authorization for another deletion,
+real Auth/database inspection or cloud changes. Other accounts, Firestore/RTDB
+records and deployment status remain unverified. Earlier dated entries above are
+retained as historical evidence. Stage 5B P01–P11 and physical/cloud/human acceptance
+remain separately gated; continue independent authorized software work.
+
+## 30 November 2026 — bounded concurrency correction and Local telemetry integration
+
+Wallet and Device Binding remain **OPEN, locally mitigated**. The new isolated
+canonical branch preserves original PRs/worktrees and the approved Wallet P1
+repository implementation. A fixed400-trial matrix reproduced natural read aborts
+and commit-budget exhaustion; the separate correction sample retains one blocked
+observer trial and99 complete passing trials. See the dated
+[concurrency review](fyp-continuation/CONCURRENCY_REVIEW.md) and its evidence limits.
+No successful rerun or CI result closes either historical risk.
+
+PR11 telemetry is reconciled as Local opt-in only, with a dedicated verified-TLS
+listener, immutable synthetic origin, scoped user reads and pilot financial
+isolation. Genuine emulator/backend and Flutter desktop/mobile browser checks are
+recorded in the continuation checkpoint. Staging ingress, real posting, external
+notifications, AI execution and physical control remain disabled. Actual cloud,
+ESP32 hardware, native runtime and human acceptance are independent gates.

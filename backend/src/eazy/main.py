@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import ExitStack, asynccontextmanager
+from ipaddress import IPv4Address
 from typing import Annotated
 from uuid import uuid4
 
@@ -47,6 +48,8 @@ from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
 from eazy.staging_security import StagingRequestLimits, StagingRequestLog
 from eazy.telemetry.api import router as telemetry_router
+from eazy.telemetry.device_api import router as device_router
+from eazy.telemetry.device_transport import pilot_address
 from eazy.telemetry.ports import LatestProjection
 from eazy.telemetry.rtdb import RtdbProjection
 from eazy.wallets.api import router as wallet_router
@@ -61,8 +64,20 @@ def create_app(
     management_repository: ManagementRepository | None = None,
     telemetry_projection: LatestProjection | None = None,
     account_service: AccountService | None = None,
+    device_peers: frozenset[IPv4Address] | None = None,
 ) -> FastAPI:
     config = settings or load_settings()
+    device_listener = device_peers is not None
+    if device_listener:
+        # Recheck even model_copy/model_construct callers before creating adapters.
+        config.validate_profile()
+        if (
+            config.environment not in {"development", "test"}
+            or not config.device_telemetry_enabled
+            or not device_peers
+            or any(pilot_address(str(peer)) != peer for peer in device_peers)
+        ):
+            raise ValueError("Pilot ingress requires Local opt-in and explicit private peers")
     if config.is_staging:
         config.assert_staging_environment()
     logger = configure_logging()
@@ -83,7 +98,9 @@ def create_app(
                 runtime = CloudRuntime(config)
                 stack.callback(runtime.close)
             adapter: FirebaseIdentity | None = None
-            if verifier is None or identities is None:
+            if device_listener:
+                app.state.device_peers = device_peers
+            elif verifier is None or identities is None:
                 adapter = (
                     CloudIdentityAdapter(config, runtime)
                     if runtime
@@ -132,16 +149,16 @@ def create_app(
         title="EaZy Staging API" if config.is_staging else "EaZy Local API",
         version="0.4.0",
         lifespan=lifespan,
-        docs_url=None if config.is_staging else "/docs",
-        redoc_url=None if config.is_staging else "/redoc",
-        openapi_url=None if config.is_staging else "/openapi.json",
+        docs_url=None if config.is_staging or device_listener else "/docs",
+        redoc_url=None if config.is_staging or device_listener else "/redoc",
+        openapi_url=None if config.is_staging or device_listener else "/openapi.json",
         responses={
             status: {"model": ErrorResponse} for status in (401, 403, 404, 409, 422, 429, 500, 503)
         },
     )
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=config.origins,
+        allow_origins=[] if device_listener else config.origins,
         allow_credentials=False,
         allow_methods=["GET", "POST", "PATCH"],
         allow_headers=["Authorization", "Content-Type"],
@@ -161,6 +178,8 @@ def create_app(
             )
         )
         headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else {}
+        if error.code == "DEVICE_RATE_LIMITED":
+            headers["Retry-After"] = "60"
         headers["X-Request-ID"] = request.state.request_id
         return JSONResponse(status_code=error.status, content=body.model_dump(), headers=headers)
 
@@ -178,6 +197,8 @@ def create_app(
                 request, AppError("INTERNAL_ERROR", "Request could not be completed.", 500)
             )
         response.headers["X-Request-ID"] = request.state.request_id
+        if device_listener:
+            response.headers["Cache-Control"] = "no-store"
         if config.is_staging:
             response.headers["Cache-Control"] = (
                 "no-store"
@@ -221,6 +242,10 @@ def create_app(
         return failure(
             request, AppError(code, "HTTP request could not be completed.", error.status_code)
         )
+
+    if device_listener:
+        app.include_router(device_router, prefix=config.api_prefix)
+        return app
 
     @app.get(config.api_prefix + "/health", response_model=HealthResponse)
     def health() -> HealthResponse:

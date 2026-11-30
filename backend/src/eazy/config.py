@@ -61,7 +61,7 @@ class Settings(BaseSettings):
     def validate_profile(self) -> Self:
         if self.project_id == "eazy-1d9af":
             raise ValueError("Production is not an allowed target")
-        if self.device_telemetry_enabled:
+        if self.device_telemetry_enabled and self.is_staging:
             raise ValueError("Device ingress is outside C1")
         if self.is_staging:
             # Check raw input before strip/urlsplit can hide controls or Unicode whitespace.

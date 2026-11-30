@@ -4,6 +4,7 @@ import '../core/api_client.dart';
 import '../design/components.dart';
 import '../design/states.dart';
 import '../management/management.dart' show Data, failure;
+import '../monitoring/provenance.dart';
 
 class AlertsPage extends StatefulWidget {
   const AlertsPage({
@@ -287,7 +288,7 @@ class _AlertsPageState extends State<AlertsPage> {
                             '${event['rule']} · ${event['observed_value']} ${event['unit']}',
                           ),
                           subtitle: Text(
-                            '${formatMyt(event['event_at'])}\nThreshold ${event['threshold']} · ${event['status']} · ${event['category']}\nPoint ${event['monitoring_point_id']} · rule v${event['rule_version']} · ${event['provenance']}',
+                            '${formatMyt(event['event_at'])}\nThreshold ${event['threshold']} · ${event['status']} · ${event['category']}\nPoint ${event['monitoring_point_id']} · rule v${event['rule_version']} · ${event['provenance']}\n${telemetryOriginLabel(event)}',
                           ),
                         ),
                       if (cursor != null)

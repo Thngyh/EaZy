@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, field_validator, model_validator
 
 from eazy.management.models import Input
 from eazy.telemetry.models import Number
+from eazy.telemetry.sources import DataOrigin, Source
 
 Kind = Literal["HIGH_POWER", "POWER_INCREASE", "SUSTAINED_HIGH", "STALE_REPORTING"]
 
@@ -62,7 +63,8 @@ class AlertView(BaseModel):
     status: Literal["DETECTED"] = "DETECTED"
     category: Literal["CONSUMPTION", "CONNECTIVITY"]
     reading_id: str | None
-    provenance: Literal["LOCAL_SIMULATOR"] = "LOCAL_SIMULATOR"
+    provenance: Source = "LOCAL_SIMULATOR"
+    data_origin: DataOrigin | None = None
     quality: Literal["ACCEPTED", "MISSING_OR_STALE"]
     historical_detection_only: Literal[True] = True
 
