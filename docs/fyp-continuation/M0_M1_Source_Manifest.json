@@ -3,7 +3,7 @@
   "date": "2026-11-30 Asia/Kuala_Lumpur",
   "base_commit": "32c6f8772d58554f8ef08c248db00009112caab0",
   "m0_commit": "055d76f4a4b64a5c3fd3f06d692e504d14138406",
-  "source_manifest_sha256": "2f21cb6eaa1e2bb93af24d18232d3266b55e4e4cbb10fe85671116482235c557",
+  "source_manifest_sha256": "0678de99e923efc27fc9706a7cc597bad7ac64b7d83d94fdab36eeb21da9665d",
   "scope": "All tracked/nonignored backend, Flutter, simulator, scripts and Firebase source/config files plus listed root dependency/runtime/ignore templates. Excludes review documentation, this derived manifest, ignored artifacts, and separate CI workflow change.",
   "unchanged_critical_files": {
     "backend/src/eazy/management/firestore.py": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
@@ -21,7 +21,7 @@
     "firebase/firestore.rules": "7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9",
     "firebase/database.rules.json": "baafba819b7e9cd03209b6e9968d641a58e91e20dfc2d9290a21d92d350cd3a5"
   },
-  "prepared_ci_workflow_sha256": "29b17fc2fb9d905816456fcbdbb23cf527a996889c3cedb846db20f769378679",
+  "prepared_ci_workflow_sha256": "3c8f278a3cd0cfc18968284b87ab7fc16500f4bf4e7c99b36da935ec2261007a",
   "files": {
     ".env.example": "9d5a4fe8831ae3c30afc263fa247346d3338e891e75bcd0de3c8fc091cb79858",
     ".gitignore": "4d3872e87d873a3655a83bc525ed90e6a41330ca2f1a7081b387e877e1db0d41",
@@ -244,6 +244,7 @@
     "simulator/device_client.py": "2407056ac0000db0ae444972fd1bd764d6938157e7d5febd00f9b5f681d20714",
     "simulator/fixtures.py": "e58d2cc29e183e2a11b233973e6bac502ebae2dc110ff28a6aa5fbf427fb75a1",
     "simulator/run.py": "6dc12b3f8aceb6077f66ef848492e634b0dcfc21ff67ee91f3195a80ee19359d",
-    "simulator/scenarios.py": "7c3ff9f7aface6575f701f2462a74742febbcf2713699398c4b824dc99440487"
+    "simulator/scenarios.py": "7c3ff9f7aface6575f701f2462a74742febbcf2713699398c4b824dc99440487",
+    "scripts/ci_evidence.py": "f683a44969f64aa9a0583566bf09ac499361b2268e2c1365172f51c9ad2883dd"
   }
 }

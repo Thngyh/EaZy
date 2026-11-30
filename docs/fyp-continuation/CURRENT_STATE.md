@@ -234,3 +234,26 @@ CRC/record core compiled with strict host compiler; no host suite or ESP32 build
 claim yet. Arduino main is inactive scaffold; hardware-confirmed flag false and
 no physical actuator GPIO. Continue durable queue/ACK/reboot/fault core and actual
 contract tests. Local PlatformIO platform package acquisition remains BLOCKED.
+
+## M1 CI resolved / M2 compile publication
+
+Exact published ee999103b0e34ef6ee99bc86203584a8f35293eb passed workflow46366461118:
+https://github.com/Thngyh/EaZy/actions/runs/46366461118 . Both foundation and
+windows-timezone SUCCESS. Earlier b561 analysis failure remains retained. Full
+logs/JUnit storage access still blocked403; Android conditional step success is
+not proof of actual APK build. New workflow supplements logs with accessible
+non-secret annotations after executed JUnit suites / real binary existence checks.
+No assertion changes or environment skip promoted to PASS.
+
+M2 software implementation now includes portable core, SD/RTC/PZEM/OLED/Wi-Fi/HTTPS
+adapters, inactive main, empty private config template and separate pinned toolchain.
+48 actual native C++ tests PASS with ASan/UBSan; emitted60-event mixed-status batch
+accepted by actual backend schema. Arduino adapters NOT locally compiled; local
+registry denied, no bypass. Firmware CI job compiles real target without upload.
+All physical initialization still blocked by kHardwareConfirmed=false; no actuator
+GPIO. SD power-loss/FAT durability not claimed; ambiguous replacement fails closed.
+New firmware CI publication next; preserve old complete run, no cancellation.
+All10 original worktrees rehashed unchanged before this publication. App source/
+critical hashes unchanged; manifest extended only with scripts/ci_evidence.py.
+Continue M2 compile/fix/software integration, then M4/M5 independent software work.
+Do not stop whole project at this checkpoint; goal remains active.

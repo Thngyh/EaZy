@@ -206,3 +206,13 @@ JUnit counts or Android build output. Logs and JUnit retrieval remain blocked.
 Original manifest identity before this test-only correction was
 `a0ef4f82f6e8b7f5ca534d19555cc05d5fac4748c66378bdab3bb49e7cc54b38`.
 The current source manifest records the corrected exact test bytes.
+
+
+Correction head `ee999103b0e34ef6ee99bc86203584a8f35293eb` subsequently completed
+[run46366461118](https://github.com/Thngyh/EaZy/actions/runs/46366461118) **SUCCESS**:
+Windows job and foundation job succeeded, including Flutter analysis. The Android
+step remains conditional: without its execution log, actual APK construction is
+still unverified. This does not erase the failed first run or close concurrency
+risks. A subsequent CI-only evidence helper records fresh JUnit counts and binary
+hashes through normal Actions annotations to distinguish build from skip; full
+logs/artifacts remain required where accessible.

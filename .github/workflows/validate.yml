@@ -12,6 +12,7 @@ on:
       - 'backend/**'
       - 'simulator/**'
       - 'firebase/**'
+      - 'firmware/**'
       - 'scripts/**'
       - 'package.json'
       - 'package-lock.json'
@@ -26,6 +27,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  firmware-software:
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PLATFORMIO_SETTING_ENABLE_TELEMETRY: 'no'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+        with:
+          version: '0.12.23'
+          enable-cache: false
+      - name: Portable firmware logic and actual backend contract
+        run: |
+          uv sync --project backend --frozen
+          uv run --project backend python firmware/tools/run_host_tests.py --sanitize
+      - name: Install pinned isolated firmware tool
+        run: |
+          python3 -m venv /tmp/eazy-firmware-tools
+          /tmp/eazy-firmware-tools/bin/python -m pip install -r firmware/requirements-build.txt
+      - name: Compile ESP32 development target without upload
+        run: |
+          /tmp/eazy-firmware-tools/bin/pio run --project-dir firmware
+          python3 scripts/ci_evidence.py artifact firmware/.pio/build/esp32dev/firmware.bin ESP32_FIRMWARE_COMPILED
+      - name: Require unchanged source and dependency locks
+        run: git diff --exit-code
   windows-timezone:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: windows-2025
@@ -48,7 +78,9 @@ jobs:
       - name: Install locked Python test dependencies
         run: uv sync --project backend --frozen
       - name: Windows Python regression tests
-        run: uv run --project backend --frozen pytest -c backend/pyproject.toml backend/tests -m 'not emulator'
+        run: uv run --project backend --frozen pytest -c backend/pyproject.toml backend/tests -m 'not emulator' --junitxml="${{ runner.temp }}/windows-results.xml"
+      - name: Record executed Windows regression count
+        run: uv run --project backend --frozen python scripts/ci_evidence.py junit "${{ runner.temp }}/windows-results.xml" WINDOWS_BACKEND
       - name: Require unchanged dependency files
         run: git diff --exit-code -- backend/pyproject.toml backend/uv.lock
   foundation:
@@ -81,8 +113,9 @@ jobs:
           uv run --project backend ruff format --check backend simulator scripts/check_repository.py
           uv run --project backend ruff check backend simulator scripts/check_repository.py
           uv run --project backend mypy --config-file backend/pyproject.toml backend/src simulator
-          uv run --project backend pytest -c backend/pyproject.toml backend/tests -m 'not emulator'
+          uv run --project backend pytest -c backend/pyproject.toml backend/tests -m 'not emulator' --junitxml="${{ runner.temp }}/backend-results.xml"
           python scripts/check_repository.py
+          python scripts/ci_evidence.py junit "${{ runner.temp }}/backend-results.xml" LINUX_BACKEND
       - name: Install Firebase CLI tooling
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Real Auth, Firestore and RTDB security tests
@@ -97,6 +130,8 @@ jobs:
           path: emulator-results.xml
           retention-days: 1
           if-no-files-found: warn
+      - name: Record executed emulator count
+        run: python scripts/ci_evidence.py junit emulator-results.xml FIREBASE_EMULATORS
       - name: Release unused runner disk space
         if: ${{ !cancelled() }}
         run: |
@@ -170,8 +205,10 @@ jobs:
         run: |
           if [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME" ]; then
             flutter build apk --debug --dart-define-from-file=config/development.android.json
+            python ../../scripts/ci_evidence.py artifact build/app/outputs/flutter-apk/app-debug.apk ANDROID_APK_BUILT
           else
             echo 'Android debug build SKIPPED: Android SDK is unavailable.'
+            echo '::warning title=ANDROID_BUILD_BLOCKED::Android SDK unavailable; no APK build executed.'
             echo 'Android debug build SKIPPED: Android SDK unavailable.' >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Require committed SDK-generated configuration
