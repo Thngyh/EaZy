@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     runtime_service_account: str | None = Field(None, alias="EAZY_RUNTIME_SERVICE_ACCOUNT")
     device_telemetry_enabled: bool = Field(False, alias="EAZY_DEVICE_TELEMETRY_ENABLED")
     financial_simulation: bool = Field(False, alias="EAZY_FINANCIAL_SIMULATION")
+    control_demo_enabled: bool = Field(False, alias="EAZY_CONTROL_DEMO_ENABLED")
     test_verifier_uids: str = Field("", alias="EAZY_TEST_VERIFIER_UIDS")
     max_financial_sen: int = Field(100_000, ge=1, le=100_000_000, alias="EAZY_MAX_FINANCIAL_SEN")
     recent_auth_seconds: int = Field(300, ge=1, le=300, alias="EAZY_RECENT_AUTH_SECONDS")
@@ -59,6 +60,16 @@ class Settings(BaseSettings):
         return self.validate_profile()
 
     def validate_profile(self) -> Self:
+        if type(self.control_demo_enabled) is not bool:
+            raise ValueError("Synthetic demonstration flag must be a validated boolean")
+        if self.control_demo_enabled and (
+            self.environment not in {"development", "test"}
+            or not self.use_emulators
+            or self.project_id != "demo-eazy-local"
+        ):
+            raise ValueError(
+                "Synthetic control demonstration requires the explicit Local demo profile"
+            )
         if self.project_id == "eazy-1d9af":
             raise ValueError("Production is not an allowed target")
         if self.device_telemetry_enabled and self.is_staging:

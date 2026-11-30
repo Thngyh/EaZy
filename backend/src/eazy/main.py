@@ -37,6 +37,9 @@ from eazy.cloud import (
     CloudRuntime,
 )
 from eazy.config import Settings, load_settings
+from eazy.demonstrations.api import capabilities_router as demonstration_capabilities_router
+from eazy.demonstrations.api import router as control_demo_router
+from eazy.demonstrations.service import ControlDemonstrations
 from eazy.domain import AppError, IdentityRepository, Principal, ScopeRepository, TokenVerifier
 from eazy.firebase_identity import FirebaseIdentity, FirebaseIdentityAdapter
 from eazy.logging import configure_logging
@@ -68,6 +71,8 @@ def create_app(
 ) -> FastAPI:
     config = settings or load_settings()
     device_listener = device_peers is not None
+    if config.control_demo_enabled:
+        config.validate_profile()
     if device_listener:
         # Recheck even model_copy/model_construct callers before creating adapters.
         config.validate_profile()
@@ -122,6 +127,10 @@ def create_app(
                 )
                 stack.callback(database.close)
             app.state.management_repository = management_repository or database
+            if config.control_demo_enabled and not device_listener:
+                app.state.control_demonstrations = ControlDemonstrations(
+                    app.state.management_repository
+                )
             app.state.telemetry_projection = telemetry_projection or (
                 CloudRtdbProjection(config, runtime) if runtime else RtdbProjection(config)
             )
@@ -274,4 +283,11 @@ def create_app(
     app.include_router(wallet_router, prefix=config.api_prefix)
     app.include_router(pricing_router, prefix=config.api_prefix)
     app.include_router(alert_router, prefix=config.api_prefix)
+    if (
+        config.environment in {"development", "test"}
+        and config.use_emulators
+        and config.project_id == "demo-eazy-local"
+    ):
+        app.include_router(demonstration_capabilities_router, prefix=config.api_prefix)
+        app.include_router(control_demo_router, prefix=config.api_prefix)
     return app

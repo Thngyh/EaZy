@@ -350,3 +350,44 @@ emit actual public SDK metadata. No local SDK acquisition, network bypass, secre
 firmware upload or physical initialization. Sources/manifests and preservation
 preflight, selective M0/M2 commit/push next; exclude paused M4two files. Continue
 M4/M5 after exact-head CI starts; the whole authorized goal is still active.
+
+
+## Resumed 1 December 2026 (Asia/Kuala_Lumpur)
+
+Environment restarted and became ready; canonical HEAD/remote preserved at
+5df7a963f1b015b3a63d3678909dbadaaecea61a. Prior M0/M2 follow-up was committed
+and pushed normally (24-file allowlist); only the2 paused M4 files remain untracked.
+Exact-head workflow46373355067 finished SUCCESS in all3 jobs. API annotations
+retrieved, including REAL default+full-adapter link binaries, native49/backend
+contract60events, Linux/Windows806 and emulator41, real Android APK and resolved
+public SDK versions. CI_5df7a96_Summary.json has exact execution/hash evidence.
+No Android device/hardware/cloud acceptance; historical risks remain OPEN.
+Do not repeat completed M0/M2 work. Full goal remains active. Resume M4 isolated
+non-posting control/credit demo integration with actual scope checks and default-off
+Local-only gate; no Stage5B denominator, deductions, policy or physical output.
+Then M5 advisory ML/notifications and M6 integrated evidence. Old PRs/worktrees
+must remain untouched. New note/report files are subsequent local documentation.
+
+
+## Current continuation — 1 December 2026 (Asia/Kuala_Lumpur)
+
+Published HEAD5df7a963f1b015b3a63d3678909dbadaaecea61a has genuine all-job
+CI46373355067 SUCCESS: Linux806, Windows806, Auth/Firestore/RTDB41, native
+firmware49 plus60 encoded contract events. Actual two ESP32 builds and Android
+debug APK succeeded; no Android device or hardware execution. See
+CI_5df7a96_Summary.json; restricted artifact-host downloads remain a limitation.
+
+M4 Local-only synthetic prepaid/control vertical slice now implemented and locally
+validated, not yet committed at this checkpoint. See M4_CONTROL_DEMONSTRATION.md
+and M4_Source_Manifest.json:17 changed source/test/helper files; full backend864,
+Flutter163, genuine emulators42, genuine Owner desktop/Tenant mobile browser PASS.
+Retain initial Flutter layout failures, schema-equality failure and first browser
+observer failure. No assertions removed or weakened. Default Local/Staging builds
+compile, both default/demo and Staging isolation tests pass. No current-source
+container or native platform acceptance is claimed here.
+
+Ten original worktrees, PR9–17, main and14 critical files checked unchanged.
+Next: finish exact source/diff preflight, commit/push only authorized canonical
+development branch and observe exact-head CI; continue M5 analysis/notifications
+and M6 evidence. Do not stop at CI or describe the full goal complete. Firmware
+hardware/M3 remains human-gated; Wallet/Binding risks OPEN, P01–P11 unapproved.

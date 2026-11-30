@@ -25,13 +25,21 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--evidence-dir", required=True, type=Path)
     parser.add_argument("--browser-python", required=True, type=Path)
+    parser.add_argument(
+        "--control-demo",
+        action="store_true",
+        help="Run the explicit Local non-posting demo journey",
+    )
     args = parser.parse_args()
     OUT = args.evidence_dir.resolve()
     if not OUT.is_relative_to(Path(tempfile.gettempdir()).resolve()):
         parser.error("Private synthetic evidence must stay in the OS temporary directory")
     if not args.browser_python.is_file():
         parser.error("Supply an existing browser-tool Python interpreter")
-    if not (ROOT / "apps/flutter/build/fyp2-telemetry/index.html").is_file():
+    web_root = (
+        ROOT / "apps/flutter/build" / ("fyp2-prepaid" if args.control_demo else "fyp2-telemetry")
+    )
+    if not (web_root / "index.html").is_file():
         parser.error("Build the genuine main.dart Web candidate before starting acceptance")
     OUT.mkdir(mode=0o700, exist_ok=False)
     os.environ["EAZY_WEB_EVIDENCE_DIR"] = str(OUT)
@@ -54,6 +62,7 @@ def main() -> int:
     os.environ["EAZY_ONBOARDING_REGISTRATION_EPOCH"] = str(int(time.time()) - 1)
     os.environ["EAZY_WEB_ORIGINS"] = "http://127.0.0.1:8145,http://localhost:8145"
     os.environ["EAZY_DEVICE_TELEMETRY_ENABLED"] = "false"
+    os.environ["EAZY_CONTROL_DEMO_ENABLED"] = "true" if args.control_demo else "false"
     servers = []
     threads = []
 
@@ -92,12 +101,11 @@ def main() -> int:
     repository = None
     try:
         start(create_local_worker(), 18002)
-        start(create_local_api(), 18000)
+        normal_app = create_local_api()
+        start(normal_app, 18000)
         static = ThreadingHTTPServer(
             ("127.0.0.1", 8145),
-            functools.partial(
-                QuietFiles, directory=str(ROOT / "apps/flutter/build/fyp2-telemetry")
-            ),
+            functools.partial(QuietFiles, directory=str(web_root)),
         )
         static_thread = threading.Thread(target=static.serve_forever, daemon=True)
         static_thread.start()
@@ -143,12 +151,26 @@ def main() -> int:
         hidden = api(
             "POST", f"properties/{prop['id']}/monitoring-points", {"name": "Owner-only pilot point"}
         )
+        control_point = (
+            api(
+                "POST",
+                f"properties/{prop['id']}/monitoring-points",
+                {"name": "Shared fictional prepaid", "prepaid_enabled": True},
+            )
+            if args.control_demo
+            else None
+        )
         invite = api("POST", f"properties/{prop['id']}/join-codes", {})
         request = api("POST", "join-requests", {"code": invite["code"]}, "tenant")
         lease = api(
             "POST",
             f"join-requests/{request['id']}/approve",
-            {"monitoring_point_ids": [point["id"]]},
+            {
+                "monitoring_point_ids": [
+                    point["id"],
+                    *([control_point["id"]] if control_point else []),
+                ]
+            },
         )
         repository = FirestoreManagementRepository(Settings(_env_file=None))
         management = ManagementService(repository)
@@ -202,6 +224,7 @@ def main() -> int:
             "point_id": point["id"],
             "hidden_point_id": hidden["id"],
             "tenancy_id": lease["id"],
+            **({"control_point_id": control_point["id"]} if control_point else {}),
         }
         (OUT / "pilot-resources.json").write_text(json.dumps(resources, indent=2) + "\n")
         evidence = {
@@ -214,8 +237,40 @@ def main() -> int:
         }
         assert evidence["financial_state_unchanged"]
         (OUT / "pilot-api-evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        if args.control_demo:
+            from eazy.domain import AppError
+
+            demonstrations = normal_app.state.control_demonstrations
+            original_snapshot = demonstrations.snapshot
+            injected = {"post_demo_effect_response_loss": False, "real_financial_posting": False}
+
+            def snapshot(actor, key, entry, outcome=None):
+                result = original_snapshot(actor, key, entry, outcome)
+                if (
+                    outcome == "SIMULATED_TOP_UP_RECORDED"
+                    and actor.role == Role.TENANT
+                    and not injected["post_demo_effect_response_loss"]
+                ):
+                    injected["post_demo_effect_response_loss"] = True
+                    (OUT / "injected-demo-loss.json").write_text(
+                        json.dumps(injected, indent=2) + "\n"
+                    )
+                    raise AppError(
+                        "INJECTED_DEMO_RESPONSE_LOSS",
+                        "Injected failure after synthetic-only effect.",
+                        503,
+                        True,
+                    )
+                return result
+
+            demonstrations.snapshot = snapshot
         browser_python = str(args.browser_python)
-        browser_command = [browser_python, str(ROOT / "backend/tools/telemetry_browser_journey.py")]
+        journey = (
+            "control_demo_browser_journey.py"
+            if args.control_demo
+            else "telemetry_browser_journey.py"
+        )
+        browser_command = [browser_python, str(ROOT / "backend/tools" / journey)]
         result = subprocess.run(browser_command, cwd=ROOT, timeout=300, check=False)
         assert financial_fingerprint(repository) == before
         return result.returncode

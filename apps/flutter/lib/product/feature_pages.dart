@@ -2,6 +2,7 @@ import '../auth/account_gateway.dart';
 import '../auth/account_settings.dart';
 import '../alerts/alerts.dart';
 import '../reports/reports.dart';
+import '../demonstrations/control_demo.dart';
 
 import 'package:flutter/material.dart';
 
@@ -278,10 +279,11 @@ class PointPickerPage extends StatefulWidget {
     this.pricing = false,
     this.reports = false,
     this.alerts = false,
+    this.controlDemo = false,
     super.key,
   });
   final ApiClient api;
-  final bool owner, pricing, reports, alerts;
+  final bool owner, pricing, reports, alerts, controlDemo;
   @override
   State<PointPickerPage> createState() => _PointPickerPageState();
 }
@@ -313,7 +315,9 @@ class _PointPickerPageState extends State<PointPickerPage> {
   Widget build(BuildContext context) => ProductBody(
     children: [
       PageHeading(
-        widget.alerts
+        widget.controlDemo
+            ? 'Supply demonstration'
+            : widget.alerts
             ? 'Point alerts'
             : widget.reports
             ? 'Usage reports'
@@ -454,7 +458,13 @@ class _PointPickerPageState extends State<PointPickerPage> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => widget.pricing
+                            builder: (_) => widget.controlDemo
+                                ? ControlDemoPage(
+                                    api: widget.api,
+                                    pointId: id(row),
+                                    owner: widget.owner,
+                                  )
+                                : widget.pricing
                                 ? PricingPage(
                                     api: widget.api,
                                     pointId: id(row),

@@ -1,9 +1,17 @@
+bool _controlDemoFlag(String value) {
+  if (value != 'true' && value != 'false') {
+    throw ArgumentError('Use an explicit boolean for the Local demonstration.');
+  }
+  return value == 'true';
+}
+
 abstract class AppEnvironment {
   String get name;
   String get projectId;
   Uri get apiBase;
   bool get isStaging => name == 'staging';
   bool get accountRegistrationEnabled => !isStaging;
+  bool get controlDemoEnabled => false;
 
   factory AppEnvironment.fromValues(Map<String, String> values) {
     if (values['EAZY_ENV'] == 'staging') {
@@ -14,6 +22,9 @@ abstract class AppEnvironment {
       projectId: values['FIREBASE_PROJECT_ID'] ?? 'demo-eazy-local',
       emulatorHost: values['EAZY_EMULATOR_HOST'] ?? 'localhost',
       apiUrl: values['EAZY_API_BASE_URL'] ?? 'http://localhost:8000/api/v1',
+      controlDemoEnabled: _controlDemoFlag(
+        values['EAZY_CONTROL_DEMO_ENABLED'] ?? 'false',
+      ),
     );
   }
 
@@ -51,6 +62,10 @@ abstract class AppEnvironment {
     'EAZY_STAGING_PROJECT_ID': const String.fromEnvironment(
       'EAZY_STAGING_PROJECT_ID',
     ),
+    if (const bool.hasEnvironment('EAZY_CONTROL_DEMO_ENABLED'))
+      'EAZY_CONTROL_DEMO_ENABLED': const String.fromEnvironment(
+        'EAZY_CONTROL_DEMO_ENABLED',
+      ),
     'FIREBASE_API_KEY': const String.fromEnvironment('FIREBASE_API_KEY'),
     'FIREBASE_APP_ID': const String.fromEnvironment('FIREBASE_APP_ID'),
     'FIREBASE_MESSAGING_SENDER_ID': const String.fromEnvironment(
@@ -74,6 +89,7 @@ class LocalEnvironment extends AppEnvironment {
     this.projectId = 'demo-eazy-local',
     this.emulatorHost = 'localhost',
     String apiUrl = 'http://localhost:8000/api/v1',
+    this.controlDemoEnabled = false,
   }) : apiBase = Uri.parse(apiUrl) {
     const hosts = {'localhost', '127.0.0.1', '10.0.2.2'};
     if (!{'development', 'test'}.contains(name) ||
@@ -108,6 +124,12 @@ class LocalEnvironment extends AppEnvironment {
       'EAZY_API_BASE_URL',
       defaultValue: 'http://localhost:8000/api/v1',
     ),
+    controlDemoEnabled: _controlDemoFlag(
+      const String.fromEnvironment(
+        'EAZY_CONTROL_DEMO_ENABLED',
+        defaultValue: 'false',
+      ),
+    ),
   );
 
   @override
@@ -117,6 +139,8 @@ class LocalEnvironment extends AppEnvironment {
   final String emulatorHost;
   @override
   final Uri apiBase;
+  @override
+  final bool controlDemoEnabled;
 }
 
 class StagingEnvironment extends AppEnvironment {
@@ -133,7 +157,9 @@ class StagingEnvironment extends AppEnvironment {
     final dns = RegExp(
       r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$',
     );
-    if (!{
+    if ((values['EAZY_CONTROL_DEMO_ENABLED'] != null &&
+            values['EAZY_CONTROL_DEMO_ENABLED'] != 'false') ||
+        !{
           'true',
           'false',
         }.contains(values['EAZY_ACCOUNT_REGISTRATION_ENABLED'] ?? 'false') ||

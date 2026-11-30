@@ -1,0 +1,373 @@
+{
+  "date": "2026-12-01 Asia/Kuala_Lumpur",
+  "evidence_root": "/tmp/eazy-fyp2-m4-20261201",
+  "source_manifest_sha256": "b8c1c76ab2853a4a5541c5cb635152c1b94780a3e74a616058f135b111fdd237",
+  "backend_complete": {
+    "passed": 864,
+    "failed": 0,
+    "emulator_deselected": 42
+  },
+  "flutter_complete": {
+    "passed": 163,
+    "analysis": "PASS"
+  },
+  "genuine_emulators": {
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0
+  },
+  "genuine_browser": [
+    {
+      "role": "OWNER",
+      "viewport": 1440,
+      "status": "PASS"
+    },
+    {
+      "role": "TENANT",
+      "viewport": 390,
+      "status": "PASS"
+    }
+  ],
+  "retained_failures": [
+    "Initial focused Flutter run: 4 passed/5 failed, new page unbounded height; corrected scoped layout, original assertions retained. Full excessive raw output not retained; initial summary/source preserved.",
+    "First full backend run: 863 passed/1 failed, Local-only experimental routes entered shared OpenAPI. Corrected new routers schema visibility; original schema-equality assertion unchanged.",
+    "First genuine browser run: both marked FAIL at coupled owner assertion. Screenshot and actual API show Owner Stop active; corrected merged-semantics observer only.",
+    "Extra out-of-CI broad lint sweep found 27 historical account browser helper issues under root rules. CI lint scope passes; historical helpers unchanged."
+  ],
+  "worktree_preservation": {
+    "worktrees": {
+      "/workspace/EaZy": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "17b257cd72907227edb313b6cf443f2fda841b23",
+        "diff_sha256": "87d7fa2074af8751140cbad364ed2b67f966cbe6e9387e9fc2ad1963ebd6144a",
+        "files": 150
+      },
+      "/workspace/EaZy-a1-hardening": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "43b15af1dd62adb240f3722c1b77914fa06bd4c2",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 173
+      },
+      "/workspace/EaZy-a1-readiness": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 170
+      },
+      "/workspace/EaZy-account-onboarding": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 219
+      },
+      "/workspace/EaZy-c2-c3": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "17b257cd72907227edb313b6cf443f2fda841b23",
+        "diff_sha256": "97c76ca66c19735f3a358854255932f845a2fbe5b5a5c1c5dd18d22bcfb4d188",
+        "files": 160
+      },
+      "/workspace/EaZy-full-ui": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 169
+      },
+      "/workspace/EaZy-fyp-local": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "32c6f8772d58554f8ef08c248db00009112caab0",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 236
+      },
+      "/workspace/EaZy-integrated-review": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 161
+      },
+      "/workspace/EaZy-staging-preparation": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 173
+      },
+      "/workspace/EaZy-static-preview": {
+        "unchanged": true,
+        "differing_fields": [],
+        "head": "594f211e6ba2231c75936321b471d106b008672f",
+        "diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "files": 249
+      }
+    },
+    "critical_files": {
+      "backend/src/eazy/management/firestore.py": true,
+      "backend/tests/test_firestore_retry.py": true,
+      "backend/src/eazy/accounts/transactions.py": true,
+      "backend/src/eazy/accounts/writer.py": true,
+      "backend/src/eazy/accounts/firebase_writer.py": true,
+      "backend/src/eazy/staging_security.py": true,
+      "backend/pyproject.toml": true,
+      "backend/uv.lock": true,
+      "apps/flutter/pubspec.yaml": true,
+      "apps/flutter/pubspec.lock": true,
+      "package.json": true,
+      "package-lock.json": true,
+      "firebase/firestore.rules": true,
+      "firebase/database.rules.json": true
+    }
+  },
+  "pr_preservation": [
+    {
+      "number": 17,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "32c6f8772d58554f8ef08c248db00009112caab0"
+    },
+    {
+      "number": 16,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d"
+    },
+    {
+      "number": 15,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "43b15af1dd62adb240f3722c1b77914fa06bd4c2"
+    },
+    {
+      "number": 14,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241"
+    },
+    {
+      "number": 13,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "b6e67dea18b014e2e702a56fd939c33260067a4b"
+    },
+    {
+      "number": 12,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "17b257cd72907227edb313b6cf443f2fda841b23"
+    },
+    {
+      "number": 11,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "f55837c119976555d24ab054228c5b446366ce1f"
+    },
+    {
+      "number": 10,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "d3a53dc86f6a18c22351f2a29d12536943971227"
+    },
+    {
+      "number": 9,
+      "unchanged": true,
+      "differing_fields": [],
+      "head": "18c955726687b5f34f5948adc77fda8805e7935b"
+    }
+  ],
+  "evidence_files": {
+    "api-core-current.log": {
+      "bytes": 925,
+      "sha256": "b7f24afeba7c32d502351da93ae0f1186a6bd8e7b511aeae8771c4238ae80f5a"
+    },
+    "api-core-current.xml": {
+      "bytes": 43990,
+      "sha256": "e463612b8933a395777ee36c586cb8a41188b101037c1ffa0841576a4f51b426"
+    },
+    "backend-complete-schema-fixed.log": {
+      "bytes": 1493,
+      "sha256": "49d5c7955b3b9bbe49587d582103bd6a12c9b8c32b96327c089d746d7f5c6bbb"
+    },
+    "backend-complete-schema-fixed.xml": {
+      "bytes": 120864,
+      "sha256": "c8a614c01f893ba70d43fee78a575ca380a3466f26960e0a119df2319f9d4d84"
+    },
+    "backend-complete.log": {
+      "bytes": 2990,
+      "sha256": "ce9f935d4d77efa677a7bc090d2cf6da58ab6953c3c00e444ccd213bdc858a81"
+    },
+    "backend-complete.xml": {
+      "bytes": 122858,
+      "sha256": "07fb87b0a5068910c86537253cee5d2698695f342784c6bb6e24fed71bb3f182"
+    },
+    "commands.jsonl": {
+      "bytes": 5575,
+      "sha256": "67c81726d886d667bf5777501b94b087c172ff6e738880de027a066eb7104373"
+    },
+    "complete-emulators.log": {
+      "bytes": 1384,
+      "sha256": "9c6c9f7f496ef9f5b951ca27f437c681d4e6b76f633e1d791384e1fc5b43c0d2"
+    },
+    "complete-emulators.xml": {
+      "bytes": 6184,
+      "sha256": "bc6557805d0b552d2c4b2e4bbe9443c57d524167ddd978a87752f4c1d6afcf78"
+    },
+    "default-local-web-build.log": {
+      "bytes": 1306,
+      "sha256": "5c1d7bdcba837538b282f8cc432bb43eb87ebefeb2fe86444458bfab6a340552"
+    },
+    "flutter-analysis-current.log": {
+      "bytes": 96,
+      "sha256": "40bbb3c2256cfd52d7e7ec89ba44c939374e2f26b6c4aa4324a9146b9ba581a0"
+    },
+    "flutter-analyze-layout-fixed.log": {
+      "bytes": 96,
+      "sha256": "bb00d140144f738959bb4e1ac3f221f392b0fb19c8eb881348f0e6a1ff67f3bf"
+    },
+    "flutter-complete.log": {
+      "bytes": 23619,
+      "sha256": "2fdf7868a85c49128a4f6c589baa4385b719d9462e1b8dfb86b877d88614df3c"
+    },
+    "flutter-layout-fixed.log": {
+      "bytes": 753,
+      "sha256": "a99866378bcdec5b7a8adb22fdb81095bbb2ed5a6007b51c9d92e1352a12bd31"
+    },
+    "genuine-browser-first.log": {
+      "bytes": 16810,
+      "sha256": "16a6a0c38c6ca5891eac3dc0595cebf9de3aae3636257e20eb3fcd886fee57d1"
+    },
+    "genuine-browser-second.log": {
+      "bytes": 27812,
+      "sha256": "c1544a0d668e4af1d7934bd6745576484882a24c42a4f28d8cc14b1a34cbc298"
+    },
+    "genuine-control-emulator.log": {
+      "bytes": 603,
+      "sha256": "d9f1fefb3602dc6b5c1743fc8c6e93c348a0840e4ae59c36440e5a70a1c67b45"
+    },
+    "genuine-control-emulator.xml": {
+      "bytes": 413,
+      "sha256": "b19120f19b6529d084a5c1aafb825248cce6891f8401285892a728b43c9af5cb"
+    },
+    "genuine-sdk-https-verified.json": {
+      "bytes": 386,
+      "sha256": "227ba34535447619fc39318455de1609b08c6b9d05f6e3030f4824a113130e6d"
+    },
+    "genuine-sdk-https.json": {
+      "bytes": 206,
+      "sha256": "53f2996a43aca1964df1a231b2d034bac2e2cf69fdd2f0213fe2036c2577ab13"
+    },
+    "initial-flutter-failure-summary.json": {
+      "bytes": 822,
+      "sha256": "974fb8ec70089b5637f47fdc2282598a0bb2e9ab2b04343b2eda97a9fa20c0a4"
+    },
+    "mypy-complete.log": {
+      "bytes": 44,
+      "sha256": "678fe31f7c301580d40b75d6f71bcd76bd575618a9bdc72484a136988d5fd034"
+    },
+    "preservation-local.json": {
+      "bytes": 3299,
+      "sha256": "8989349d3defde61e87b92b3c0a22066daecc76535179f24dd09c0c981198d5a"
+    },
+    "preview-mode-release-build.log": {
+      "bytes": 1300,
+      "sha256": "5faaa2dbb2f9ef435f09bfc090af335f0e517cf6e0389328b2a471364ea558d7"
+    },
+    "prs-current.json": {
+      "bytes": 2979,
+      "sha256": "f88531970be5451f3d91106e45adf1ac9d813b88d0640cecb0e11c747685a5b2"
+    },
+    "prs-preservation.json": {
+      "bytes": 1199,
+      "sha256": "ea35ccf32f649cc8d55f8d27f4ebb810ef28ef1a4ca584b64f3cec1ff14bedcc"
+    },
+    "repository-safeguards.log": {
+      "bytes": 74,
+      "sha256": "f416df87760d8d374a47bc5e0e53b7334803fc516ded40370486ff1d69229c19"
+    },
+    "ruff-ci-scope.log": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "ruff-complete.log": {
+      "bytes": 10311,
+      "sha256": "ba77b4a31f784144125573ec84c34955fdc2438fee1bfd6ced674313b9c2d6a3"
+    },
+    "ruff-format-ci-scope.log": {
+      "bytes": 28,
+      "sha256": "13e464c51f06111cd86ebb779bb2d99cde1fdcb339799360a239e85887946152"
+    },
+    "staging-template-web-build.log": {
+      "bytes": 1309,
+      "sha256": "6cf4c121c6656c4729fa016e9fc5b30d70a700cac75c00cdc45096a6a5c3be58"
+    },
+    "browser-second/screenshots/control-tenant-same-token-scope-revocation-same-token-revoked-demo-cleared.png": {
+      "bytes": 32047,
+      "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+    },
+    "browser-second/screenshots/control-tenant-actual-sdk-login-before-supply-status.png": {
+      "bytes": 52213,
+      "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+    },
+    "browser-second/screenshots/control-owner-refresh-retains-demo-before-supply-status.png": {
+      "bytes": 137590,
+      "sha256": "a1dc6944c4420cc88d0344769e82ffdd65a8c4dc9c1a3e3446f914aa087b716a"
+    },
+    "browser-second/screenshots/control-owner-actual-sdk-login-before-supply-status.png": {
+      "bytes": 138975,
+      "sha256": "0555b95de4845165cf46e73c889887ce4713aa7ce5a75251da7562e894a14658"
+    },
+    "browser-second/screenshots/control-owner-owner-start-and-stop-fictional-stopped-owner-desktop.png": {
+      "bytes": 133692,
+      "sha256": "dfdcb2c52dfd4ea5c7393ecbb8c7f727488e98cd897aa3e5390b20b5c21826f4"
+    },
+    "browser-second/screenshots/control-owner-expiry-offline-and-fictional-observation-fictional-confirmation-physical-unknown.png": {
+      "bytes": 138354,
+      "sha256": "42c8ab3fe7626da51d419948a4c1d477d51513920300e346edc794f2ab14a85d"
+    },
+    "browser-second/screenshots/control-tenant-post-effect503-safe-retry-tenant-mobile-credit-and-owner-stop.png": {
+      "bytes": 59771,
+      "sha256": "9c3932506d9c03f572ecfd708c70f537cc198f37ec8cb88f78fb52e2dd78b67f"
+    },
+    "browser-second/screenshots/control-owner-safety-restore-blocked-safety-blocked-restoration.png": {
+      "bytes": 134883,
+      "sha256": "f64b0a71dd1bec88aa288d078d9048e71c22bc45ea5cd8294a773693576f736a"
+    },
+    "browser-second/screenshots/control-tenant-post-effect503-safe-retry-genuine-injected503.png": {
+      "bytes": 49069,
+      "sha256": "2a60e7efccdbc9fecb745eba11c948b10c977e7a0765c24883a071385b4426c2"
+    },
+    "browser-first/control-browser-summary.json": {
+      "bytes": 306,
+      "sha256": "555b7011e12acc08d0340b48c2b144b2694f671d08c68f7c7e1fb25687619cfc"
+    },
+    "browser-first/control-owner-results.json": {
+      "bytes": 6139,
+      "sha256": "68f42db7d875a1df8f1987f5a0cb357c172a437c1647a11eb3cdee5408ce424a"
+    },
+    "browser-first/control-tenant-results.json": {
+      "bytes": 4991,
+      "sha256": "2ea29327d0418d4aec9259f497e2655d089475707c1fc4e6cfa86818f82dc388"
+    },
+    "browser-second/control-browser-summary.json": {
+      "bytes": 106,
+      "sha256": "54e31d3ea63b3ec5c56f3617cfbe4a30a4b43fe74cfc8d0edf330bd7d96cafd7"
+    },
+    "browser-second/control-owner-results.json": {
+      "bytes": 17142,
+      "sha256": "e7602ead4c2fe670db6286c955f094dc3e3095d7a998c51c81fbb9e66eb603b4"
+    },
+    "browser-second/control-tenant-results.json": {
+      "bytes": 9297,
+      "sha256": "da4d4bcdd60e1146d6a3b0ab45f8cc6fda60503fd68d5431de59c17e34e9fa95"
+    },
+    "browser-second/injected-demo-loss.json": {
+      "bytes": 80,
+      "sha256": "f759fe55572e0547f84ac2a2cdac67ca88e96ad1dca0cde24e71f287cbb2db77"
+    }
+  }
+}

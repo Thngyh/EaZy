@@ -207,6 +207,11 @@ class _ProductShellState extends State<ProductShell> {
       staging: widget.api.environment.isStaging,
     ),
     ProductPage.help => const HelpPage(),
+    ProductPage.supply =>
+      widget.api.environment.controlDemoEnabled &&
+              !widget.api.environment.isStaging
+          ? PointPickerPage(api: widget.api, owner: owner, controlDemo: true)
+          : FutureFeaturePage(key: ValueKey(page), page: page, owner: owner),
     _ => FutureFeaturePage(key: ValueKey(page), page: page, owner: owner),
   };
   Future<void> signOut() async {
