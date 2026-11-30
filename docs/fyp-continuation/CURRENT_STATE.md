@@ -7,7 +7,8 @@
 - Worktree `/workspace/EaZy-fyp2`; canonical `integration/fyp2-completion`.
 - Starting base `32c6f8772d58554f8ef08c248db00009112caab0` (PR17). M0 committed
   `055d76f4a4b64a5c3fd3f06d692e504d14138406` after exact staged738-case validation.
-  M1/CI commits and first new-branch push follow; no remote publication yet at this checkpoint.
+  M1 committed `3537b593c4438563273ccb287334d83e0c802885`. CI commit and first
+  new-branch push follow; no remote publication yet at this checkpoint.
   Do not reapply existing patches.
 - Main verified `15037f05be3bf746e841bfebe6fafb9a3f7cad0f`. PR12–16 already
   ancestors of PR17; do not import them again. PR11 telemetry is reconciled from
@@ -144,9 +145,9 @@ backend/.venv; Flutter3.47.8 at /tmp/eazy-flutter-3478-toolchain/flutter;
 PUB_CACHE=/tmp/eazy-flutter-3478-toolchain/pub-cache. Cloud root workspace ready.
 
 At most2 major packages. M0 implementation/sampling finished with OPEN risks;
-M1 final evidence/publication checks then M2 firmware. M0 committed; M1/CI publication preflight pending.
+M1 final evidence/publication checks then M2 firmware. M0 and M1 committed; CI commit / first new-branch push pending.
 Next: inspect permanent-browser result, final diff/security/manifest and preservation;
-commit M1, canonical-only validation CI trigger separately;
+commit canonical-only validation CI trigger separately;
 push only new authorized development branch normally; observe exact-head CI.
 No final consolidated main Draft until integration candidate ready; no main merge.
 Then continue M2, not stop at one commit/CI. Original PR9–17 untouched.
@@ -186,3 +187,8 @@ M0/M1 code/tests now locally complete; commit/push preflight and exact-head CI n
 then M2. Source manifests must be generated before source publication.
 
 M0/M1 source manifest: a0ef4f82f6e8b7f5ca534d19555cc05d5fac4748c66378bdab3bb49e7cc54b38; 222 source/config files.
+
+Publication checkpoint: M0 055d76f4a4b64a5c3fd3f06d692e504d14138406; M1
+3537b593c4438563273ccb287334d83e0c802885. Both committed after local source/tests
+preflight. No existing PR or original worktree changed. CI workflow commit follows
+this checkpoint; get actual HEAD/remote/Actions state rather than assuming results.
