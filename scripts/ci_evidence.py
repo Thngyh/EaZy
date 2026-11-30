@@ -37,7 +37,12 @@ def main() -> None:
             key: sum(int(s.attrib.get(key, "0")) for s in suites)
             for key in ["tests", "failures", "errors", "skipped"]
         }
-        if not counts["tests"] or counts["errors"] or counts["failures"]:
+        if (
+            not counts["tests"]
+            or counts["errors"]
+            or counts["failures"]
+            or counts["skipped"]
+        ):
             raise SystemExit("JUnit does not record a successful executed suite")
         evidence.update(counts)
     print(f"::notice title={args.label}::{json.dumps(evidence, sort_keys=True)}")

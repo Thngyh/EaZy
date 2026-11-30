@@ -10,6 +10,7 @@ from decimal import Decimal
 
 from eazy.alerts.models import ConfigureRules
 from eazy.domain import AppError, Principal
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
 from eazy.telemetry.sources import PZEM_PILOT, binding_origin, binding_source, epoch_collection
@@ -239,4 +240,4 @@ class AlertService:
                 result["evidence_status"] += "_WINDOW_BOUNDED"
             return result
 
-        return self.repository.run(evaluate)
+        return run_contended(self.repository, evaluate)

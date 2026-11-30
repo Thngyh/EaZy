@@ -1,7 +1,9 @@
 # M2 firmware software validation
 
-30 November 2026, Asia/Kuala_Lumpur. **PARTIAL — HOST-SIDE TEST VERIFIED;
-ESP32 COMPILATION PENDING; HARDWARE VALIDATION PENDING.**
+30 November 2026, Asia/Kuala_Lumpur. **HOST-SIDE TEST VERIFIED; FIRMWARE COMPILED;
+PORTABLE CONTRACT VERIFIED; HARDWARE VALIDATION PENDING.** Overall FYP PARTIAL.
+Target compilation refers to published d1fa932; the subsequent ACK/linkcheck
+follow-up still requires its own exact-head target build.
 
 The user replied “先继续使用假设” to the missing-firmware/pinout question.
 This authorizes explicitly labelled software assumptions, not wiring, upload or
@@ -39,8 +41,8 @@ HTTPS, normal CA/identity/validity verification, bounded ACK body/nesting, SDK
 I/O timeouts, credential association checks and backoff. No real credential,
 Firebase configuration, cloud connection, secret, device command or upload is
 included. The entrypoint remains inactive until separately authorized hardware
-confirmation and private provisioning. Adapter code is **IMPLEMENTED BUT UNVERIFIED**
-until genuine target compilation and runtime evidence are available.
+confirmation and private provisioning. Adapter runtime behavior is **IMPLEMENTED BUT UNVERIFIED** on
+physical hardware. Genuine target compilation subsequently passed below.
 
 ## Actual execution
 
@@ -78,7 +80,8 @@ required before publication. No old PR modifications or main merge are permitted
 
 ## Remaining acceptance gates
 
-- Genuine ESP32 target compile; actual resolved SDK/tool versions and binary size.
+- Retrieve complete target build logs/resolved SDK versions when storage access
+  permits. Exact pinned target compilation and binary size are now verified.
 - Confirm exact ESP32 board/PSRAM and all pins, electrical levels, module versions,
   PZEM/RTC addresses and display geometry with qualified physical review.
 - Actual non-secret provisioning process, same-binding credential rotation,
@@ -92,5 +95,70 @@ required before publication. No old PR modifications or main merge are permitted
 - No mains wiring, physical upload/actuation or hardware safety acceptance is
   authorized here. Wallet/Device Binding historical concurrency risks stay OPEN.
 
-Overall M2 is PARTIAL until compilation and applicable software integration gates
-pass. No cloud/Staging/Production or physical readiness is claimed.
+M2 portable software, target compilation and contract gates passed within the
+stated scope. Physical adapter acceptance remains pending. The overall candidate
+is PARTIAL, including the extended concurrency failures recorded below. No cloud,
+Staging/Production or physical readiness is claimed.
+
+
+## Subsequent genuine execution evidence
+
+Published head `d1fa9328788d97d8d5540cb5128162d308cc9b22` completed
+[workflow46368806107](https://github.com/Thngyh/EaZy/actions/runs/46368806107)
+with all three jobs SUCCESS. The normal Actions annotations are independently
+readable through GitHub API even though full log/artifact storage is HTTP403.
+[Sanitized exact-head evidence](CI_d1fa932_Summary.json) retains their values.
+
+- Real `pio run --project-dir firmware` completed and verified the generated
+  firmware file:396272 bytes, SHA256
+  `6713a7e19db7e6bf3cfde530d77c128ae4d487f6690270a9a0d1154071a07b30`.
+- Same-head native48 tests and60-event schema contract succeeded with sanitizers.
+- Windows778 and Linux778 backend tests executed,0 failures/errors/skips.
+- Genuine Firebase suite40 executed,0 failures/errors/skips.
+- Flutter analysis, tests and Web build steps succeeded; full execution logs
+  remain inaccessible. Same unchanged Flutter source had154 local tests pass.
+- Real Android APK build, not a conditional skip:157318141 bytes, SHA256
+  `5aef3e78ee3cd1905eb645b0361795dc3227b9a2f22aa8c730ce7fd9b5a73d11`.
+  No Android device/emulator execution or physical firmware upload occurred.
+
+A new local permanent test compiles the actual C++ encoder/queue/ACK sources,
+passes generated synthetic observations through Python's normal verified TLS
+transport into real Auth/Firestore/RTDB, and feeds actual server receipts back
+into the C++ ACK core. Injected503 after a durable partial commit preserves the
+exact original batch. Replay returns correct duplicate receipts, exactly three
+accepted readings, latest NO_DATA, synthetic origin, billing_eligible:false and
+unchanged financial fingerprint. **1 executed/passed**. This is portable-contract
+integration; ESP32 TLS/network and SD drivers were not executed by Python.
+The first command omitted --run-emulator and skipped1; retained as SKIPPED,
+then corrected to execute the test in a fresh emulator session.
+
+A subsequent once-planned full local suite returned **39 passed,2 failed** at
+original join-approval and pricing-CAS concurrency assertions. It is preserved
+and does not become a pass because the earlier CI was green. Provider logs are
+retained; that failed run did not capture full Firestore/Auth state before its
+fixture cleanup, which cannot be reconstructed afterward. Bounded subsequent
+observations and narrow pacing follow-up are documented in
+[extended concurrency](EXTENDED_CONCURRENCY_REVIEW.md). Historical Wallet and
+Device Binding remain OPEN. Source manifests distinguish subsequent test-only
+bridge additions from the exact d1fa932 compiled target.
+
+
+## Final source follow-up before publication
+
+Review found C++ accepted an illegal nonempty original_quality on a non-DUPLICATE
+receipt, while the unchanged backend DeviceAck rejects it. The new permanent
+negative case reproduced48 pass/1 fail. The first harness version captured failed
+stdout without printing it; that evidence gap was corrected, and the deterministic
+failure was observed and retained. The one-condition enum guard now matches the
+backend contract. **49 native tests plus60-event schema check pass**, and the
+actual C++ wire/ACK→verified TLS→emulator test was executed again and passed1 on
+the modified core. No queue cursor or financial/authorization behavior was relaxed.
+
+The default disabled image can dead-strip unused adapters. A separate compile-only
+`esp32dev-linkcheck` profile now retains their full symbol graph, including SD,
+RTC, PZEM, display, TLS and SHA256. Its retained function is never called by setup,
+loop, tests or an external command; the normal hardware-confirmed flag staysfalse.
+It performs no physical action or upload. **This new full-adapter link build is
+pending the next exact-head CI**, rather than inferred from the earlier396272-byte
+inactive image. A metadata-only helper reports resolved public package names,
+versions and manifest hashes after the real build. It reads no private config.

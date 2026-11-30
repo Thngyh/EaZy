@@ -257,3 +257,96 @@ All10 original worktrees rehashed unchanged before this publication. App source/
 critical hashes unchanged; manifest extended only with scripts/ci_evidence.py.
 Continue M2 compile/fix/software integration, then M4/M5 independent software work.
 Do not stop whole project at this checkpoint; goal remains active.
+
+## Live checkpoint — extended contention and firmware link gate
+
+Published HEAD remains d1fa9328788d97d8d5540cb5128162d308cc9b22. Exact-head run
+46368806107 finished SUCCESS for foundation, windows-timezone and firmware-software.
+CI_d1fa932_Summary.json records readable API annotations: Linux778, Windows778,
+Firebase40 each0 fail/errors/skips, native48, firmware396272 bytes/SHA6713a7e...
+and a REAL Android APK157318141 bytes/SHA5aef3e78... . No Android device execution.
+Full logs/JUnit artifact storage403 remains; annotations supplement, not replace.
+
+M2 new permanent C++ wire/ACK→Python verified HTTPS→real emulators test passed1.
+Initial missing --run-emulator command skipped1 and is retained. First new full
+local suite39pass/2fail at JOIN_DECISION and pricing CAS [503,503]. Its provider
+logs retained, but full pre-cleanup state was NOT captured before fixture cleanup.
+
+Read-only follow-up: candidate6/6 and PR17/currentSDK6/6 original tests pass with
+pre-cleanup DB/Auth and unchanged financial state. Same pre-read pacing then opted
+into only JOIN_DECISION + Pricing.configure. Its fixed6-case sample had4pass/2fail:
+JOIN and pricing passed, but2 combined trials failed later at property PATCH.
+Those exact natural failures have pre-cleanup capture: both PATCH callers each
+5 commit Aborted callbacks, DATABASE_UNAVAILABLE503, propertyversion1 unchanged,
+1 approved join/1 ACTIVE tenancy, financial fingerprint unchanged. No sixth attempt.
+Then opt-in ONLY PROPERTY_EDITED as another reproduced path. New combined3/3 pass
+with pre-cleanup capture. All21 records retained, no replacement or closure claim.
+81 injected callback/pacing/original-P1 cases PASS; publishable non-emu799 PASS.
+
+Once-planned final whole suite then40pass/1fail: original alert concurrent evaluate
+raised DATABASE_UNAVAILABLE503 at AlertService.evaluate, not a firmware failure.
+Keep exact failure; no full pre-cleanup export was captured on this suite either.
+A separate alert observer wraps direct evaluate calls and captures minimal DB/Auth
+before teardown; candidate unpaced3/3 pass with natural commit aborts. PR17 alert3
+trials currently running (session96354). Fixed observer/outputs under evidence root.
+AlertService.evaluate now locally opts into same helper ONLY (no algorithm/rule,
+permission, cooldown or immutable-event change). Seven new injected alert cases
+plus prior81 are running (session12123). Next: inspect results, predeclare/run3
+paced alert trials, then ONCE run full suite for actual modified source and record
+all outcomes. No rerun-until-green. Full report remains PARTIAL with OPEN risks.
+
+Uncommitted M0 files: management/service.py action set JOIN_DECISION/PROPERTY_EDITED,
+pricing/service.py one write-call helper, alerts/service.py one evaluate-call helper,
+contention.py docstring, test_join_pricing_contention.py21 + test_alert_contention.py7.
+Original management/firestore.py, original39 P1 test file, accounts pacing/worker,
+config/CORS/security rules, app dependencies/locks untouched. Source manifests need
+refresh after selective staging and before next commit; NOT current while dirty.
+
+M2 follow-up uncommitted: firmware/tests/host.cpp bridge modes, README/report,
+platformio.ini two build profiles, src/linkcheck.cpp retained but never called,
+firmware/tools/build_evidence.py public package metadata only. Default hardware
+flag remainsfalse. Added linkcheck profile roots adapter symbols that disabled
+main otherwise strips; genuine compile/link must be verified by next head CI.
+CI emits ESP32_ADAPTERS_LINKED and actual resolved public SDK metadata after build.
+scripts/ci_evidence.py now refuses skipped JUnit cases; workflow changes pending.
+No local SDK installed (canonical registry403), no TLS/proxy bypass or upload.
+
+M4 work PAUSED during reliability follow-up: only untracked simulator/control_demo.py
+and backend/tests/test_control_demo.py (28 PASS; mypy/ruff pass). Pure in-memory
+synthetic model, no I/O/import to normal app/API/UI yet. No Stage5B policy, percentage
+reference or actual wallet effect. Preserve these files; EXCLUDE from next M0/M2
+commit until independently integrated/validated. At most2 major active packages.
+Next publication should stage ONLY reviewed M0/M2 code/tests/CI/docs; verify exact
+published-source manifest independently of this paused untracked work.
+
+Remaining complete authorized goal continues beyond M0/M2/CI into M4 integration,
+M5 advisory ML/notifications and M6 evidence. Do not stop goal at a single commit.
+No old PR9–17 mutation, main merge, real Firebase access, IAM/Billing/cloud write,
+physical upload/actuation, production data or paid notification/payment authority.
+
+
+## Superseding final local prepublication result
+
+Alert natural comparison completed: unpaced3/3, PR17/currentSDK3/3, paced3/3 PASS,
+pre-cleanup DB/Auth captured in all9, exactly2 alert events and financial unchanged.
+Final full emulator suite41 PASS (alerts-final-complete-emulators.xml, session75222
+finished), publishable backend806 PASS (session22946 finished; M4untracked28 ignored).
+88 injected actual-callback/shared-helper/original-P1 group PASS. All original
+assertions preserved. Both failed full runs and2 failed intermediate property
+trials remain; extended risks OPEN/LOCALLY_MITIGATED. Total30 pre-cleanup follow-up
+trials across both extended groups, no replacement. No unsafe financial state.
+
+C++ ACK review reproduced invalid original_quality acceptance: first48pass/1fail
+harness hid captured stdout; improved harness observed the same deterministic FAIL.
+Added only enum guard. Final native49 PASS with ASan/UBSan and actual backend60event
+schema; actual C++/verifiedTLS/emulator test1 PASS again (session76091 finished).
+The former whole41 suite had identical backend code but predates only that native
+ACK guard; targeted genuine test verified modified core afterward. Do not rerun
+full suites without new justification; exact-head CI follows publication.
+
+New full-adapter linkcheck profile NOT yet compiled; earlier d1fa932 binary was
+inactive default396272 bytes. CI will compile both profiles, prove each binary and
+emit actual public SDK metadata. No local SDK acquisition, network bypass, secrets,
+firmware upload or physical initialization. Sources/manifests and preservation
+preflight, selective M0/M2 commit/push next; exclude paused M4two files. Continue
+M4/M5 after exact-head CI starts; the whole authorized goal is still active.

@@ -1,4 +1,4 @@
-"""Opt-in callback pacing for contended Wallet and device-assignment operations.
+"""Opt-in callback pacing for reproduced contended mutation paths.
 
 The repository/SDK retains sole ownership of retry eligibility and the original
 five-attempt budget. This function never catches exceptions, starts an outer

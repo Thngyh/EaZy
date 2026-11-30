@@ -7,8 +7,8 @@ mains operation is authorized. The user allowed explicit development assumptions
 
 The portable C++ core preserves the existing v4-A schema and native PZEM integer
 register units. Arduino adapters implement read-only PZEM, DS3231, assumed SSD1306
-128x64, SD, Wi-Fi and verified HTTPS. **Adapters are implemented but not yet
-ESP32-compiled or physically verified.** The entrypoint returns before hardware
+128x64, SD, Wi-Fi and verified HTTPS. **The target compiled successfully in exact-head CI; adapters are
+not physically verified.** The entrypoint returns before hardware
 or networking initialization because `kHardwareConfirmed=false`.
 
 PlatformIO6.2.0, official Espressif32v8.0.0 and ArduinoJson7.4.3 are pinned.
@@ -69,3 +69,11 @@ module addresses, interfaces/levels, credentials/CA provisioning, persistent
 storage behavior and supervised electrical safety. These are not inferred from
 compilation or historical user-reported measurements. Physical outputs stay
 inactive or simulated throughout software work.
+
+
+Current follow-up:49 native tests passed after a reproduced ACK enum defect was
+corrected, and the actual portable C++/TLS/emulator contract passed. Both default
+and additional `esp32dev-linkcheck` profiles are built by the next CI. The latter
+retains all adapters' link graph through an uncalled function; it never enables
+hardware. Earlier exact-head CI compiled the default image only. The new source
+and full-adapter link profile must obtain their own exact-head build result.

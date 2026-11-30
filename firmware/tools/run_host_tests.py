@@ -44,8 +44,11 @@ def main() -> int:
             ]
         print("COMMAND", json.dumps(command), flush=True)
         subprocess.run(command, check=True)
-        result = subprocess.run([binary], check=True, capture_output=True, text=True)
+        result = subprocess.run([binary], check=False, capture_output=True, text=True)
         print(result.stdout, end="")
+        if result.stderr:
+            print(result.stderr, file=sys.stderr, end="")
+        result.check_returncode()
         count = re.search(
             r"^RESULT (\d+) passed, 0 failed$", result.stdout, re.MULTILINE
         )

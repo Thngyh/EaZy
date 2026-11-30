@@ -144,6 +144,7 @@ bool Queue::acknowledge(const BatchReceipt& receipt) {
     const auto expected = sha256_(association_.device_id + ":" + association_.energy_epoch + ":" + std::to_string(events[i].sequence));
     if (!hex_id(expected, true) || ack.sequence != events[i].sequence || ack.reading_id != expected ||
         (!final_quality(ack.quality) && ack.quality != "DUPLICATE" && ack.quality != "REJECTED" && ack.quality != "QUARANTINED") ||
+        (!ack.original_quality.empty() && !final_quality(ack.original_quality)) ||
         (ack.quality == "DUPLICATE" && !final_quality(ack.original_quality))) return fail(QueueError::AckMismatch);
     terminal = terminal || ack.quality == "REJECTED" || ack.quality == "QUARANTINED";
   }

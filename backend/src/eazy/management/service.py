@@ -160,7 +160,7 @@ class ManagementService:
 
         return (
             run_contended(self.repository, apply)
-            if action == "DEVICE_ASSIGNMENT_CHANGED"
+            if action in {"DEVICE_ASSIGNMENT_CHANGED", "JOIN_DECISION", "PROPERTY_EDITED"}
             else self.repository.run(apply)
         )
 

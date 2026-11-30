@@ -218,3 +218,14 @@ isolation. Genuine emulator/backend and Flutter desktop/mobile browser checks ar
 recorded in the continuation checkpoint. Staging ingress, real posting, external
 notifications, AI execution and physical control remain disabled. Actual cloud,
 ESP32 hardware, native runtime and human acceptance are independent gates.
+
+
+## 30 November 2026 — additional transaction contention remains OPEN
+
+Original join-approval, pricing-CAS, property-edit and alert-evaluation concurrency
+checks exposed visible503 outcomes. Narrow opt-in pre-read pacing preserves the
+five-attempt budget and all original scope/CAS/event/financial semantics. Final
+bounded checks pass, but the failures remain historical evidence and are not
+closed by green samples/CI. See the [extended review](fyp-continuation/EXTENDED_CONCURRENCY_REVIEW.md)
+and its explicit pre-cleanup evidence gaps. Wallet and Device Binding remain OPEN.
+No unsafe financial state was observed; Staging/Production readiness is not claimed.

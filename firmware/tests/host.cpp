@@ -179,12 +179,12 @@ void register_tests() {
    require(q.capture(valid_event(124)));Queue reboot(s,sha);require(reboot.open(association()));require(wire_batch(association(),reboot.batch())==body);
    auto r=receipt(reboot);r.acks[0].quality="DUPLICATE";r.acks[0].original_quality="ACCEPTED";require(reboot.acknowledge(r));require(reboot.batch().front().sequence==1);
  });
- for(const std::string field : {"partial","sequence","reading_id","binding","epoch","schema","quality","duplicate","projection","order"}) {
+ for(const std::string field : {"partial","sequence","reading_id","binding","epoch","schema","quality","duplicate","original_quality","projection","order"}) {
    test("bad_ack_"+field,[field] {
      MemoryStore s;Queue q(s,sha);require(q.open(association(),true));require(q.capture(valid_event()));require(q.capture(valid_event(124)));auto r=receipt(q);const auto before=s.files;
      if(field=="partial") r.acks.pop_back();else if(field=="sequence")r.acks[0].sequence=99;else if(field=="reading_id")r.acks[0].reading_id=std::string(64,'0');
      else if(field=="binding")r.binding_id=std::string(32,'c');else if(field=="epoch")r.energy_epoch=std::string(32,'c');else if(field=="schema")r.schema_version=2;
-     else if(field=="quality")r.acks[0].quality="IGNORED";else if(field=="duplicate")r.acks[0].quality="DUPLICATE";else if(field=="projection")r.projection_status="OK";else std::swap(r.acks[0],r.acks[1]);
+     else if(field=="quality")r.acks[0].quality="IGNORED";else if(field=="duplicate")r.acks[0].quality="DUPLICATE";else if(field=="original_quality")r.acks[0].original_quality="IGNORED";else if(field=="projection")r.projection_status="OK";else std::swap(r.acks[0],r.acks[1]);
      require(!q.acknowledge(r));require(!q.acknowledged());require(s.files==before);
    });
  }
@@ -218,7 +218,24 @@ void register_tests() {
  test("physical_outputs_inactive",[] { require(!eazy::fw::assumptions::kHardwareConfirmed);require(!eazy::fw::assumptions::kPhysicalActuationAllowed);SimulatedActuator a;require(!a.physical_command(true));require(std::string(a.confirmed_supply())=="UNKNOWN"); });
 }
 }  // namespace
-int main(int argc, char**) {
+int main(int argc, char** argv) {
+ if(argc==9 && (std::string(argv[1])=="--wire" || std::string(argv[1])=="--ack")) {
+   const Association a{argv[2],argv[3],argv[3]};MemoryStore store;Queue q(store,sha);
+   if(!q.open(a,true))return 2;
+   for(unsigned i=0;i<5;++i) {
+     auto e=valid_event(1000+i);e.measured_at=argv[4+i];e.uptime_ms=i*1000;
+     if(i==0 || i==4){e.sensor=i==0?SensorStatus::Warmup:SensorStatus::NoData;e.measurements.reset();}
+     if(!q.capture(e))return 3;
+   }
+   const auto body=wire_batch(a,q.batch());if(body.empty())return 4;
+   if(std::string(argv[1])=="--wire"){std::cout<<body<<'\n';return 0;}
+   BatchReceipt r;unsigned count=0;
+   if(!(std::cin>>r.schema_version>>r.binding_id>>r.energy_epoch>>r.projection_status>>count) || count>60)return 5;
+   for(unsigned i=0;i<count;++i){Ack ack;if(!(std::cin>>ack.sequence>>ack.reading_id>>ack.quality>>ack.original_quality))return 6;if(ack.original_quality=="-")ack.original_quality.clear();r.acks.push_back(ack);}
+   std::string extra;if(std::cin>>extra)return 7;
+   if(!q.acknowledge(r))return 8;
+   std::cout<<"{\"accepted\":true,\"remaining\":"<<q.batch().size()<<",\"pending\":"<<(q.projection_pending()?"true":"false")<<",\"halted\":"<<(q.halted()?"true":"false")<<",\"next_sequence\":"<<q.next_sequence()<<"}\n";return 0;
+ }
  if(argc>1) { std::vector<Event> events;for(unsigned i=0;i<60;++i) { auto e=valid_event(i);e.sequence=i;if(i%4) { e.sensor=static_cast<SensorStatus>(i%4);e.measurements.reset(); }if(i%5==0) { e.clock=ClockStatus::RtcUntrusted;e.measured_at.clear(); }events.push_back(e); } std::cout<<wire_batch(association(),events)<<'\n';return 0; }
  register_tests();unsigned failed=0;
  for(const auto& entry:tests) { try { entry.second();std::cout<<"PASS "<<entry.first<<'\n'; }catch(const std::exception& e) {++failed;std::cout<<"FAIL "<<entry.first<<": "<<e.what()<<'\n';} }

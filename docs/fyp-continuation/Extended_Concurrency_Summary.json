@@ -1,0 +1,890 @@
+{
+  "date": "2026-11-30 Asia/Kuala_Lumpur",
+  "historical_wallet_and_device_risks": "OPEN",
+  "new_join_property_pricing_risks": "OPEN_LOCALLY_MITIGATED",
+  "original_full_suite": {
+    "passed": 39,
+    "failed": 2,
+    "complete_precleanup_db_auth_export": false
+  },
+  "samples": {
+    "candidate": {
+      "evidence_file": "extended-candidate-concurrency.json",
+      "sha256": "c35dae6bcdff21ea3eeb7910d14618a24bad32e1bbcdef7398fad253ba52bb28",
+      "summary": {
+        "completed": 6,
+        "passed": 6,
+        "failed": 0,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 36,
+            "flush:ok": 9,
+            "commit:ok": 6,
+            "commit:Aborted": 3,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 10,
+            "callback:ok": 10,
+            "read:ok": 34,
+            "flush:ok": 8,
+            "commit:ok": 6,
+            "commit:Aborted": 2,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 13,
+            "callback:ok": 13,
+            "read:ok": 44,
+            "flush:ok": 11,
+            "commit:ok": 6,
+            "commit:Aborted": 5,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 3,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        }
+      ]
+    },
+    "pr17": {
+      "evidence_file": "extended-pr17-concurrency.json",
+      "sha256": "ca855d7d5c795c410a7fa0b7a96696d26f174116dacccf5483bce74fcc9717b1",
+      "summary": {
+        "completed": 6,
+        "passed": 6,
+        "failed": 0,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 13,
+            "callback:ok": 13,
+            "read:ok": 44,
+            "flush:ok": 11,
+            "commit:ok": 6,
+            "commit:Aborted": 5,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 3,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 13,
+            "callback:ok": 13,
+            "read:ok": 40,
+            "flush:ok": 11,
+            "commit:ok": 6,
+            "commit:Aborted": 5,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 3,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 36,
+            "flush:ok": 9,
+            "commit:ok": 6,
+            "commit:Aborted": 3,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        }
+      ]
+    },
+    "mitigated": {
+      "evidence_file": "extended-mitigated-concurrency.json",
+      "sha256": "262a47d514eaa4bc20b62e4b897f769e22e9e6790336e42c6aa7699c77b3ea72",
+      "summary": {
+        "completed": 6,
+        "passed": 4,
+        "failed": 2,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 13,
+            "callback:ok": 13,
+            "read:ok": 40,
+            "flush:ok": 11,
+            "commit:ok": 6,
+            "commit:Aborted": 5,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 3,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 2,
+          "outcome": "FAIL_ORIGINAL_ASSERTION",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 19,
+            "callback:ok": 19,
+            "read:ok": 54,
+            "flush:ok": 19,
+            "commit:ok": 4,
+            "commit:Aborted": 15,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 5,
+          "failed_responses": [
+            {
+              "request": "join_approval_edits_assignment:PATCH:4",
+              "status": 503,
+              "error": "DATABASE_UNAVAILABLE"
+            },
+            {
+              "request": "join_approval_edits_assignment:PATCH:5",
+              "status": 503,
+              "error": "DATABASE_UNAVAILABLE"
+            }
+          ],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 0,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 5,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 3,
+          "outcome": "FAIL_ORIGINAL_ASSERTION",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 15,
+            "callback:ok": 15,
+            "read:ok": 38,
+            "flush:ok": 15,
+            "commit:ok": 4,
+            "commit:Aborted": 11,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 5,
+          "failed_responses": [
+            {
+              "request": "join_approval_edits_assignment:PATCH:4",
+              "status": 503,
+              "error": "DATABASE_UNAVAILABLE"
+            },
+            {
+              "request": "join_approval_edits_assignment:PATCH:5",
+              "status": 503,
+              "error": "DATABASE_UNAVAILABLE"
+            }
+          ],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 0,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 5,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 19,
+            "callback:ok": 19,
+            "read:ok": 79,
+            "flush:ok": 14,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 2,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 18,
+            "callback:ok": 18,
+            "read:ok": 75,
+            "flush:ok": 13,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        },
+        {
+          "scenario": "pricing_cas",
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 19,
+            "callback:ok": 19,
+            "read:ok": 79,
+            "flush:ok": 14,
+            "commit:ok": 12,
+            "rollback:ok": 5,
+            "commit:Aborted": 2,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 1,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 6,
+            "pricingPolicies": 1,
+            "rateVersions": 2
+          }
+        }
+      ]
+    },
+    "property": {
+      "evidence_file": "extended-property-concurrency.json",
+      "sha256": "a4d3d123afd4ff56c67f0de2105ab2e51b56ea38a1100478006b968599ef9dd3",
+      "summary": {
+        "completed": 3,
+        "passed": 3,
+        "failed": 0,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 14,
+            "callback:ok": 14,
+            "read:ok": 48,
+            "flush:ok": 12,
+            "commit:ok": 6,
+            "commit:Aborted": 6,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 3,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 12,
+            "callback:ok": 12,
+            "read:ok": 40,
+            "flush:ok": 10,
+            "commit:ok": 6,
+            "commit:Aborted": 4,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        },
+        {
+          "scenario": "join_approval_edits_assignment",
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 12,
+            "callback:ok": 12,
+            "read:ok": 38,
+            "flush:ok": 10,
+            "commit:ok": 6,
+            "commit:Aborted": 4,
+            "rollback:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "failed_responses": [],
+          "database_counts": {
+            "properties": 1,
+            "monitoringPoints": 2,
+            "joinRequests": 1,
+            "tenancies": 1,
+            "auditEvents": 9,
+            "pricingPolicies": 0,
+            "rateVersions": 0
+          }
+        }
+      ]
+    }
+  },
+  "alert_followup": {
+    "before": {
+      "evidence_file": "alerts-before-concurrency.json",
+      "sha256": "c1f3e610402a81b6b40c7b6a8e84192adc553e0f81ae25663fba438fa724d529",
+      "summary": {
+        "completed": 3,
+        "passed": 3,
+        "failed": 0,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        },
+        {
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:Aborted": 1,
+            "commit:ok": 5,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        },
+        {
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:Aborted": 1,
+            "commit:ok": 5,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        }
+      ]
+    },
+    "pr17": {
+      "evidence_file": "alerts-pr17-concurrency.json",
+      "sha256": "25b4b27a88d32dd56ff91b34016a3e12f0dfec6e4fe2e1c96a4ee08f07b55d62",
+      "summary": {
+        "completed": 3,
+        "passed": 3,
+        "failed": 0,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        },
+        {
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        },
+        {
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 13,
+            "callback:ok": 13,
+            "read:ok": 128,
+            "rollback:ok": 5,
+            "flush:ok": 8,
+            "commit:Aborted": 3,
+            "commit:ok": 5,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 3,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        }
+      ]
+    },
+    "after": {
+      "evidence_file": "alerts-after-concurrency.json",
+      "sha256": "7f25e954a4449c127c2fef738f10b58756cbd15f2fb3b1489305152d3a5de235",
+      "summary": {
+        "completed": 3,
+        "passed": 3,
+        "failed": 0,
+        "no_closure_claim": true
+      },
+      "trials": [
+        {
+          "trial": 1,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 12,
+            "callback:ok": 12,
+            "read:ok": 111,
+            "rollback:ok": 5,
+            "flush:ok": 7,
+            "commit:Aborted": 2,
+            "commit:ok": 5,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        },
+        {
+          "trial": 2,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        },
+        {
+          "trial": 3,
+          "outcome": "PASS",
+          "captured_before_cleanup": true,
+          "financial_state_unchanged": true,
+          "phase_outcomes": {
+            "begin:ok": 11,
+            "callback:ok": 11,
+            "read:ok": 94,
+            "rollback:ok": 5,
+            "flush:ok": 6,
+            "commit:ok": 5,
+            "commit:Aborted": 1,
+            "query:ok": 2
+          },
+          "max_callbacks_per_operation": 2,
+          "alert_event_count": 2,
+          "alert_state_count": 2
+        }
+      ]
+    }
+  },
+  "intermediate_full_suite": {
+    "passed": 40,
+    "failed": 1,
+    "failed_test": "test_real_alert_transactions_exact_scope_replay_and_same_token_revocation",
+    "complete_precleanup_db_auth_export": false
+  },
+  "final_backend": {
+    "passed": 806,
+    "deselected_emulator": 41,
+    "paused_unpublished_control_demo_tests_ignored": 28
+  },
+  "final_full_emulators": {
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0,
+    "source_note": "Before final C++ original_quality enum guard; backend source identical. Updated C++ contract revalidated separately with actual emulators."
+  },
+  "final_cpp_contract": {
+    "native": 49,
+    "schema_events": 60,
+    "real_tls_emulator_test": 1,
+    "failed_native_reproduction_retained": true
+  }
+}

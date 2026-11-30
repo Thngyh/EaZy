@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation, localcontext
 from zoneinfo import ZoneInfo
 
 from eazy.domain import AppError, Principal
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
 from eazy.telemetry.aggregation import aggregate_key, bounds
@@ -169,7 +170,7 @@ class PricingService:
             )
             return new_rate
 
-        return self.repository.run(write)
+        return run_contended(self.repository, write)
 
     def preview(self, actor: Principal, point_id: str, period: str | None) -> Record:
         now = self.clock().astimezone(UTC)
