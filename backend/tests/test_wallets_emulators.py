@@ -154,7 +154,10 @@ def test_real_auth_concurrent_transfers_approvals_and_reconciliation(wallets):
         "financialDecisions",
         "walletTransactions",
     ]:
-        url = f"http://127.0.0.1:8081/v1/projects/demo-eazy-local/databases/(default)/documents/{collection}/denied"
+        url = (
+            f"http://{repository.host}/v1/projects/{client.app.state.settings.project_id}"
+            f"/databases/(default)/documents/{collection}/denied"
+        )
         assert httpx.get(url, headers=tenant, timeout=10).status_code == 403
         assert httpx.patch(url, headers=tenant, json={"fields": {}}, timeout=10).status_code == 403
 

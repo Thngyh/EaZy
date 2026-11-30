@@ -8,6 +8,7 @@ from typing import Any, NoReturn
 from uuid import uuid4
 
 from eazy.domain import AppError, Principal, Role
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 
 COLLECTIONS = {
@@ -157,7 +158,11 @@ class ManagementService:
                 )
             return result
 
-        return self.repository.run(apply)
+        return (
+            run_contended(self.repository, apply)
+            if action == "DEVICE_ASSIGNMENT_CHANGED"
+            else self.repository.run(apply)
+        )
 
     @staticmethod
     def entity(

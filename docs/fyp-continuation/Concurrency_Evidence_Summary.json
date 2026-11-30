@@ -1,0 +1,927 @@
+{
+  "date": "2026-11-30 Asia/Kuala_Lumpur",
+  "initial": [
+    {
+      "label": "main",
+      "scenario": "wallet",
+      "revision": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "firestore_sha256": "11853be76fabf400b047a8f5ec3cf44fb7d8afcb91b4d928311a70bb36b3307e",
+      "evidence_sha256": "b551c7b9ae75d6c0d27ffc72e1c3e0ed64270c2ddd661037b6a7bcbe1c5ac448",
+      "summary": {
+        "completed": 50,
+        "passed": 39,
+        "failed": 11,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 520,
+        "callback:ok": 520,
+        "read:ok": 2028,
+        "flush:ok": 513,
+        "commit:ok": 350,
+        "commit:Aborted": 163,
+        "rollback:ok": 14,
+        "read:Aborted": 7
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 10,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-11": 1,
+            "operation-10": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 20,
+          "responses": [
+            503,
+            200
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1
+          }
+        },
+        {
+          "trial": 26,
+          "responses": [
+            503,
+            200
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1
+          }
+        },
+        {
+          "trial": 28,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 29,
+          "responses": [
+            503,
+            200
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-11": 1,
+            "operation-10": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 30,
+          "responses": [
+            200,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1
+          }
+        },
+        {
+          "trial": 35,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            200,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 4,
+            "operation-13": 5,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 2,
+            "operation-17": 1
+          }
+        },
+        {
+          "trial": 37,
+          "responses": [
+            503,
+            200
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1
+          }
+        },
+        {
+          "trial": 40,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            503,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 5,
+            "operation-17": 5
+          }
+        },
+        {
+          "trial": 43,
+          "responses": [
+            200,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1
+          }
+        },
+        {
+          "trial": 49,
+          "responses": [
+            503,
+            200
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1
+          }
+        }
+      ]
+    },
+    {
+      "label": "main",
+      "scenario": "binding",
+      "revision": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "firestore_sha256": "11853be76fabf400b047a8f5ec3cf44fb7d8afcb91b4d928311a70bb36b3307e",
+      "evidence_sha256": "15c476d52cd959d5a36689efd07397da370e19cf59d5f52c49dadb545f6b7b77",
+      "summary": {
+        "completed": 50,
+        "passed": 49,
+        "failed": 1,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 187,
+        "callback:ok": 187,
+        "read:ok": 748,
+        "flush:ok": 138,
+        "commit:Aborted": 89,
+        "commit:ok": 49,
+        "rollback:ok": 51
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 7,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "pr13",
+      "scenario": "wallet",
+      "revision": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "firestore_sha256": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "evidence_sha256": "849424fcf9cf4c37dca227bf6e393ffb5c314b2345cb71fa9c070bb958c24568",
+      "summary": {
+        "completed": 50,
+        "passed": 44,
+        "failed": 6,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 582,
+        "callback:ok": 582,
+        "read:ok": 2400,
+        "flush:ok": 576,
+        "commit:ok": 373,
+        "commit:Aborted": 203,
+        "read:Aborted": 6,
+        "rollback:ok": 17
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 13,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            503,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 5,
+            "operation-17": 5
+          }
+        },
+        {
+          "trial": 14,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 15,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 19,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-11": 1,
+            "operation-10": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 38,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            503,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 1,
+            "operation-13": 1,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 5,
+            "operation-17": 5
+          }
+        },
+        {
+          "trial": 39,
+          "responses": [
+            200,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITH_COMMITTED_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "pr13",
+      "scenario": "binding",
+      "revision": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "firestore_sha256": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "evidence_sha256": "d40e701a9b3d33aa4fe27259e94f69d04a02724cfb29d7fb06d9f82398235ba4",
+      "summary": {
+        "completed": 50,
+        "passed": 47,
+        "failed": 3,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 186,
+        "callback:ok": 186,
+        "read:ok": 744,
+        "flush:ok": 139,
+        "commit:Aborted": 92,
+        "commit:ok": 47,
+        "rollback:ok": 53
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 29,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        },
+        {
+          "trial": 30,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        },
+        {
+          "trial": 31,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "pr17",
+      "scenario": "wallet",
+      "revision": "32c6f8772d58554f8ef08c248db00009112caab0",
+      "firestore_sha256": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "evidence_sha256": "9745abadd548587b4f0e4de05fc9c756e2ef40e9d475343ef7d9459d4d6f02df",
+      "summary": {
+        "completed": 50,
+        "passed": 48,
+        "failed": 2,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 565,
+        "callback:ok": 565,
+        "read:ok": 2323,
+        "flush:ok": 561,
+        "commit:ok": 393,
+        "commit:Aborted": 168,
+        "read:Aborted": 4,
+        "rollback:ok": 7
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 22,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            200,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 5,
+            "operation-17": 5
+          }
+        },
+        {
+          "trial": 34,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "pr17",
+      "scenario": "binding",
+      "revision": "32c6f8772d58554f8ef08c248db00009112caab0",
+      "firestore_sha256": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "evidence_sha256": "5cc63ffbb5537a7fbd8ec2a37cd8b897c23b279c68527e1a8486a3776b13a293",
+      "summary": {
+        "completed": 50,
+        "passed": 48,
+        "failed": 2,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 180,
+        "callback:ok": 180,
+        "read:ok": 720,
+        "flush:ok": 132,
+        "commit:Aborted": 83,
+        "commit:ok": 49,
+        "rollback:ok": 51
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 29,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        },
+        {
+          "trial": 50,
+          "responses": [
+            200,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITH_ACTIVE_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "scenario": "wallet",
+      "revision": "32c6f8772d58554f8ef08c248db00009112caab0 + test-only port correction",
+      "firestore_sha256": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "evidence_sha256": "9a5fe0a12a786bad7f0d88e5b32295e99f778bea9e343832466267e4337ce358",
+      "summary": {
+        "completed": 50,
+        "passed": 37,
+        "failed": 13,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 580,
+        "callback:ok": 580,
+        "read:ok": 2338,
+        "flush:ok": 574,
+        "commit:ok": 330,
+        "commit:Aborted": 244,
+        "read:Aborted": 6,
+        "rollback:ok": 32
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 5,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-11": 1,
+            "operation-10": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 7,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            503,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-11": 1,
+            "operation-10": 1,
+            "operation-12": 4,
+            "operation-13": 5,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 5,
+            "operation-17": 5
+          }
+        },
+        {
+          "trial": 10,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-11": 1,
+            "operation-10": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 28,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 29,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 30,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 32,
+          "responses": [
+            200,
+            200
+          ],
+          "transfers": [
+            503,
+            503
+          ],
+          "classification": "NO_503",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 2,
+            "operation-13": 1,
+            "operation-14": 1,
+            "operation-15": 1,
+            "operation-16": 5,
+            "operation-17": 5
+          }
+        },
+        {
+          "trial": 33,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 34,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 35,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 48,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 49,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        },
+        {
+          "trial": 50,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_POSTING",
+          "callback_counts": {
+            "operation-10": 1,
+            "operation-11": 1,
+            "operation-12": 5,
+            "operation-13": 5
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "scenario": "binding",
+      "revision": "32c6f8772d58554f8ef08c248db00009112caab0 + test-only port correction",
+      "firestore_sha256": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "evidence_sha256": "662407b3ccbfaf4a5cdbcad104b771156d644b6bc068b42dc8cd60eabef6e120",
+      "summary": {
+        "completed": 50,
+        "passed": 48,
+        "failed": 2,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "phase_outcomes": {
+        "begin:ok": 175,
+        "callback:ok": 175,
+        "read:ok": 700,
+        "flush:ok": 127,
+        "commit:Aborted": 78,
+        "commit:ok": 49,
+        "rollback:ok": 51
+      },
+      "max_callbacks_per_operation": 5,
+      "complete_before_cleanup": 50,
+      "failed_trials": [
+        {
+          "trial": 28,
+          "responses": [
+            503,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITHOUT_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        },
+        {
+          "trial": 37,
+          "responses": [
+            200,
+            503
+          ],
+          "transfers": [],
+          "classification": "503_WITH_ACTIVE_BINDING",
+          "callback_counts": {
+            "operation-5": 5,
+            "operation-6": 5
+          }
+        }
+      ]
+    }
+  ],
+  "post_mitigation": [
+    {
+      "scenario": "wallet",
+      "summary": {
+        "completed": 49,
+        "passed": 49,
+        "failed": 0,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "first_trial": 2,
+      "phase_outcomes": {
+        "begin:ok": 519,
+        "callback:ok": 519,
+        "read:ok": 2115,
+        "flush:ok": 514,
+        "commit:ok": 392,
+        "commit:Aborted": 122,
+        "read:Aborted": 5,
+        "rollback:ok": 5
+      },
+      "complete_before_cleanup": 49,
+      "max_callbacks_per_operation": 4,
+      "evidence_sha256": "ef9e925c9c04e4763efcf8f43f2f40dd89d25d914a8506339c2d7c53c53c5843"
+    },
+    {
+      "scenario": "binding",
+      "summary": {
+        "completed": 50,
+        "passed": 50,
+        "failed": 0,
+        "unsafe_invariant": false,
+        "observation_blocked": false,
+        "classification": "BOUNDED_SAMPLE_NOT_PROOF_OF_CLOSURE"
+      },
+      "first_trial": 1,
+      "phase_outcomes": {
+        "begin:ok": 157,
+        "callback:ok": 157,
+        "read:ok": 628,
+        "flush:ok": 107,
+        "commit:Aborted": 57,
+        "commit:ok": 50,
+        "rollback:ok": 50
+      },
+      "complete_before_cleanup": 50,
+      "max_callbacks_per_operation": 3,
+      "evidence_sha256": "8fe145e4d5387b0e89992c831fada4630e81753982751848cf30954631a2a0aa"
+    }
+  ],
+  "incomplete_first_post_wallet_trial_retained": true,
+  "historical_risks": "OPEN \u2014 bounded mitigation; not proof of permanent closure",
+  "limits": [
+    "One frozen current SDK for all source revisions, not historical dependency replication.",
+    "Sequential fresh revision sessions, fresh synthetic identities/resources per trial; no controlled performance benchmark.",
+    "Different local workload/scheduling; PR17/candidate identical production sources produce different failure counts.",
+    "Observer logs exception types/phases, not raw RPC details. Provider logs separately contain lock-timeout/conflict classes.",
+    "503_WITH_COMMITTED_POSTING means shared operation exists, not proof the HTTP503 caller committed it.",
+    "Zero-binding failure snapshots contain counts, versions and full-state digest; initial collector did not export full normalized pointer fields for independent no-op equivalence verification."
+  ]
+}

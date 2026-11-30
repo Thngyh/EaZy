@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from eazy.config import Settings
 from eazy.domain import AppError, Principal, Role
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, R, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest, fail
 from eazy.wallets.models import parse_sen
@@ -69,7 +70,7 @@ class WalletService:
         self.guard()
         now, event = self.clock().isoformat(), uuid4().hex
         try:
-            return self.repository.run(lambda tx: callback(tx, now))
+            return run_contended(self.repository, lambda tx: callback(tx, now))
         except AppError as error:
             # A rejected posting rolls back; record sanitized denial separately.
             if error.status in {403, 404, 409, 422}:
