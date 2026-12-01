@@ -22,6 +22,7 @@ from eazy.accounts.models import configured_registration_epoch
 from eazy.accounts.proxy import PrivateOnboardingProxy
 from eazy.accounts.service import AccountService
 from eazy.alerts.api import router as alert_router
+from eazy.analysis.api import router as analysis_router
 from eazy.api import (
     ErrorDetail,
     ErrorResponse,
@@ -46,6 +47,7 @@ from eazy.logging import configure_logging
 from eazy.management.api import router as management_router
 from eazy.management.firestore import FirestoreManagementRepository, FirestoreScopeRepository
 from eazy.management.ports import ManagementRepository
+from eazy.notifications.api import router as notification_router
 from eazy.pricing.api import router as pricing_router
 from eazy.repositories import DenyAllScopeRepository
 from eazy.services import AuthenticationService, AuthorizationService
@@ -71,7 +73,7 @@ def create_app(
 ) -> FastAPI:
     config = settings or load_settings()
     device_listener = device_peers is not None
-    if config.control_demo_enabled:
+    if config.control_demo_enabled or config.analysis_enabled:
         config.validate_profile()
     if device_listener:
         # Recheck even model_copy/model_construct callers before creating adapters.
@@ -290,4 +292,6 @@ def create_app(
     ):
         app.include_router(demonstration_capabilities_router, prefix=config.api_prefix)
         app.include_router(control_demo_router, prefix=config.api_prefix)
+        app.include_router(analysis_router, prefix=config.api_prefix)
+        app.include_router(notification_router, prefix=config.api_prefix)
     return app

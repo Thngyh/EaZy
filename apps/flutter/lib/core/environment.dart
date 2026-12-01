@@ -12,6 +12,7 @@ abstract class AppEnvironment {
   bool get isStaging => name == 'staging';
   bool get accountRegistrationEnabled => !isStaging;
   bool get controlDemoEnabled => false;
+  bool get analysisEnabled => false;
 
   factory AppEnvironment.fromValues(Map<String, String> values) {
     if (values['EAZY_ENV'] == 'staging') {
@@ -24,6 +25,9 @@ abstract class AppEnvironment {
       apiUrl: values['EAZY_API_BASE_URL'] ?? 'http://localhost:8000/api/v1',
       controlDemoEnabled: _controlDemoFlag(
         values['EAZY_CONTROL_DEMO_ENABLED'] ?? 'false',
+      ),
+      analysisEnabled: _controlDemoFlag(
+        values['EAZY_ANALYSIS_ENABLED'] ?? 'false',
       ),
     );
   }
@@ -66,6 +70,10 @@ abstract class AppEnvironment {
       'EAZY_CONTROL_DEMO_ENABLED': const String.fromEnvironment(
         'EAZY_CONTROL_DEMO_ENABLED',
       ),
+    if (const bool.hasEnvironment('EAZY_ANALYSIS_ENABLED'))
+      'EAZY_ANALYSIS_ENABLED': const String.fromEnvironment(
+        'EAZY_ANALYSIS_ENABLED',
+      ),
     'FIREBASE_API_KEY': const String.fromEnvironment('FIREBASE_API_KEY'),
     'FIREBASE_APP_ID': const String.fromEnvironment('FIREBASE_APP_ID'),
     'FIREBASE_MESSAGING_SENDER_ID': const String.fromEnvironment(
@@ -90,6 +98,7 @@ class LocalEnvironment extends AppEnvironment {
     this.emulatorHost = 'localhost',
     String apiUrl = 'http://localhost:8000/api/v1',
     this.controlDemoEnabled = false,
+    this.analysisEnabled = false,
   }) : apiBase = Uri.parse(apiUrl) {
     const hosts = {'localhost', '127.0.0.1', '10.0.2.2'};
     if (!{'development', 'test'}.contains(name) ||
@@ -130,6 +139,12 @@ class LocalEnvironment extends AppEnvironment {
         defaultValue: 'false',
       ),
     ),
+    analysisEnabled: _controlDemoFlag(
+      const String.fromEnvironment(
+        'EAZY_ANALYSIS_ENABLED',
+        defaultValue: 'false',
+      ),
+    ),
   );
 
   @override
@@ -141,6 +156,8 @@ class LocalEnvironment extends AppEnvironment {
   final Uri apiBase;
   @override
   final bool controlDemoEnabled;
+  @override
+  final bool analysisEnabled;
 }
 
 class StagingEnvironment extends AppEnvironment {
@@ -159,6 +176,8 @@ class StagingEnvironment extends AppEnvironment {
     );
     if ((values['EAZY_CONTROL_DEMO_ENABLED'] != null &&
             values['EAZY_CONTROL_DEMO_ENABLED'] != 'false') ||
+        (values['EAZY_ANALYSIS_ENABLED'] != null &&
+            values['EAZY_ANALYSIS_ENABLED'] != 'false') ||
         !{
           'true',
           'false',

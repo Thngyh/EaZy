@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import time
+from datetime import UTC, datetime, timedelta
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
@@ -30,6 +31,9 @@ def main() -> int:
         action="store_true",
         help="Run the explicit Local non-posting demo journey",
     )
+    parser.add_argument(
+        "--analysis", action="store_true", help="Run the Local advisory/inbox journey"
+    )
     args = parser.parse_args()
     OUT = args.evidence_dir.resolve()
     if not OUT.is_relative_to(Path(tempfile.gettempdir()).resolve()):
@@ -37,7 +41,15 @@ def main() -> int:
     if not args.browser_python.is_file():
         parser.error("Supply an existing browser-tool Python interpreter")
     web_root = (
-        ROOT / "apps/flutter/build" / ("fyp2-prepaid" if args.control_demo else "fyp2-telemetry")
+        ROOT
+        / "apps/flutter/build"
+        / (
+            "fyp2-analysis"
+            if args.analysis
+            else "fyp2-prepaid"
+            if args.control_demo
+            else "fyp2-telemetry"
+        )
     )
     if not (web_root / "index.html").is_file():
         parser.error("Build the genuine main.dart Web candidate before starting acceptance")
@@ -63,6 +75,7 @@ def main() -> int:
     os.environ["EAZY_WEB_ORIGINS"] = "http://127.0.0.1:8145,http://localhost:8145"
     os.environ["EAZY_DEVICE_TELEMETRY_ENABLED"] = "false"
     os.environ["EAZY_CONTROL_DEMO_ENABLED"] = "true" if args.control_demo else "false"
+    os.environ["EAZY_ANALYSIS_ENABLED"] = "true" if args.analysis else "false"
     servers = []
     threads = []
 
@@ -160,6 +173,16 @@ def main() -> int:
             if args.control_demo
             else None
         )
+        analysis_points = []
+        if args.analysis:
+            for name in ["Controlled history demonstration", "Statistical anomaly demonstration"]:
+                analysis_points.append(
+                    api(
+                        "POST",
+                        f"properties/{prop['id']}/monitoring-points",
+                        {"name": name, "prepaid_enabled": False},
+                    )
+                )
         invite = api("POST", f"properties/{prop['id']}/join-codes", {})
         request = api("POST", "join-requests", {"code": invite["code"]}, "tenant")
         lease = api(
@@ -169,12 +192,48 @@ def main() -> int:
                 "monitoring_point_ids": [
                     point["id"],
                     *([control_point["id"]] if control_point else []),
+                    *[row["id"] for row in analysis_points],
                 ]
             },
         )
         repository = FirestoreManagementRepository(Settings(_env_file=None))
         management = ManagementService(repository)
         owner = Principal(private["owner"]["uid"], Role.OWNER)
+        if args.analysis:
+            from analysis_support import seed_history
+
+            from eazy.analysis.synthetic import daily_values
+
+            fixture_time = datetime.now(UTC)
+            fixture_management = ManagementService(
+                repository, clock=lambda: fixture_time - timedelta(days=100)
+            )
+            for index, row in enumerate(analysis_points):
+                synthetic_device = fixture_management.provision_local_device(
+                    owner, "SYNTHETIC HISTORY FIXTURE — not actual hardware", uuid4().hex
+                )
+                bound = fixture_management.bind_device(
+                    owner, row["id"], synthetic_device["id"], row["version"]
+                )
+                values = daily_values()
+                if index == 1:
+                    values[50] = 30.0
+                seed_history(repository, bound, values, now=fixture_time)
+            (OUT / "analysis-fixture-provenance.json").write_text(
+                json.dumps(
+                    {
+                        "source": "CONTROLLED_SYNTHETIC_OPERATOR_AGGREGATES",
+                        "days_per_point": 70,
+                        "points": 2,
+                        "fixture_binding_date_is_artificial": True,
+                        "actual_hardware_history": False,
+                        "seventy_day_simulator_ingestion_claimed": False,
+                        "app_sdk_and_api_are_genuine": True,
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
         device = management.provision_local_device(
             owner, "SYNTHETIC TEST HTTPS device", uuid4().hex
         )
@@ -225,6 +284,14 @@ def main() -> int:
             "hidden_point_id": hidden["id"],
             "tenancy_id": lease["id"],
             **({"control_point_id": control_point["id"]} if control_point else {}),
+            **(
+                {
+                    "analysis_point_id": analysis_points[0]["id"],
+                    "anomaly_point_id": analysis_points[1]["id"],
+                }
+                if analysis_points
+                else {}
+            ),
         }
         (OUT / "pilot-resources.json").write_text(json.dumps(resources, indent=2) + "\n")
         evidence = {
@@ -266,12 +333,16 @@ def main() -> int:
             demonstrations.snapshot = snapshot
         browser_python = str(args.browser_python)
         journey = (
-            "control_demo_browser_journey.py"
+            "analysis_browser_journey.py"
+            if args.analysis
+            else "control_demo_browser_journey.py"
             if args.control_demo
             else "telemetry_browser_journey.py"
         )
         browser_command = [browser_python, str(ROOT / "backend/tools" / journey)]
-        result = subprocess.run(browser_command, cwd=ROOT, timeout=300, check=False)
+        result = subprocess.run(
+            browser_command, cwd=ROOT, timeout=450 if args.analysis else 300, check=False
+        )
         assert financial_fingerprint(repository) == before
         return result.returncode
     finally:

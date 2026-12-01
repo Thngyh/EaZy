@@ -391,3 +391,43 @@ Next: finish exact source/diff preflight, commit/push only authorized canonical
 development branch and observe exact-head CI; continue M5 analysis/notifications
 and M6 evidence. Do not stop at CI or describe the full goal complete. Firmware
 hardware/M3 remains human-gated; Wallet/Binding risks OPEN, P01–P11 unapproved.
+
+M4 committed and normally pushed as35c87b319ffffcc75e3f6ecd0d0f763c701abc07;
+remote independently matched. Exact-head CI46471822198 completed all3 jobs
+SUCCESS: Windows864, Linux864, genuine emulators42, firmware49+60 contracts,
+actual Android debug APK157340185 bytes. No Android device/hardware execution.
+M5 now active as uncommitted incremental analysis/notification work on that base.
+Initial model16 and service/API/security groups pass; synthetic original
+unseasonal anomaly method produced16 benign weekly false positives (retained).
+Past-week guardV2 and added causal tests evaluated separately; no real-world
+accuracy claim. ML and three baselines selected by validation, never test data.
+Initial new Flutter component integration had21 compile errors, corrected to use
+actual shared Notice/PageHeading/EmptyView signatures; analysis and12 focused
+widget tests now pass. M5 not yet integration/browser/complete-regression verified.
+Continue from current candidate; do not recreate or republish M4.
+
+M5 first genuine browser journey completed OWNER1440/TENANT390 PASS on real
+Chromium/Firebase Web SDK12.12.0/local API: actual trained ridge on labelled
+controlled aggregates, sparse pilot history unavailable (not zero), saved
+statistical history, per-recipient inbox/read/mock state, actual refresh, same-token
+revocation clearing. Evidence /tmp/eazy-fyp2-m5-20261201/browser-first. No real
+hardware or70-day ingestion claim: synthetic operator aggregate fixture, with
+explicit artificial binding date. Captured browser source hashes separately.
+Visual review moved provenance into the persistent advisory banner and exposed
+notification provenance, reusing existing MYT timestamp formatting; final source
+therefore needs rebuilt Web and a second genuine journey. First PASS preserved.
+Full backend924 passed before later aggregate numeric/period compatibility checks;
+28 service tests now pass, including legitimate1E-9 and Decimal custom-rate
+non-posting estimates. Final full tests and43 real emulator suite still needed.
+
+Final M5 source-labelled browser OWNER/TENANT PASS after the restart; normal HTTPS
+SDK200 with same genuine source hash39024282… verified. Active runtime observed21
+current, but reported network-policy state UNKNOWN; do not assert enforced-state
+attestation. Source flags and all TLS/trust protections preserved. Full backend932,
+genuine emulators43, Flutter175 pass. Later three new-test inference warnings
+corrected with typed empty Data lists only; analyze and focused12 pass. Current
+26-source-file manifest M5_Source_Manifest.json prepared; original worktrees10
+rechecked unchanged. Source-matching73-file wheel built separately and offline
+image built from46 unchanged locked dependency wheels; runtime smoke still pending.
+No Git binaries/evidence/secrets. M5 publication and exact-head CI next, while M6
+container/source/traceability work remains active. Do not mark full goal complete.

@@ -1,0 +1,386 @@
+{
+  "date": "2026-12-01 Asia/Kuala_Lumpur",
+  "source_manifest_sha256": "606a2b9bddea16ff6f3737a0c07d33b3d2a89e60ce812a1c50c9441c6e945c47",
+  "evidence_root": "/tmp/eazy-fyp2-m5-20261201",
+  "backend": {
+    "passed": 932,
+    "emulator_deselected": 43
+  },
+  "flutter": {
+    "passed": 175,
+    "analysis": "PASS after three explicit typed empty-list fixes in new tests; assertions unchanged",
+    "after_test_type_annotations": "12 focused cases PASS; complete175 suite execution also retained"
+  },
+  "genuine_emulators": {
+    "passed": 43,
+    "skipped": 0
+  },
+  "genuine_browser": {
+    "first": "Owner/Tenant PASS",
+    "final_source_labelled": "Owner/Tenant PASS",
+    "sdk": "12.12.0 genuine HTTPS",
+    "history": "Controlled synthetic aggregate fixtures, not elapsed or physical acquisition"
+  },
+  "retained_failure": "Initial new Flutter integration21 compile errors; scoped component/nullability correction. Initial synthetic anomaly method16 benign weekly false positives; original result retained, weekly guard evaluated separately.",
+  "network_after_resume": {
+    "revision": "21",
+    "observed_current": true,
+    "reported_enforcement_state": "unknown",
+    "normal_sdk_https": 200,
+    "tls_or_proxy_bypass": false
+  },
+  "evidence_files": {
+    "aggregate-and-cost-regressions.log": {
+      "bytes": 99,
+      "sha256": "128b182022b92559c52aa68b9a0001c2d01f2cddb57afd3ce6675d07da30f473"
+    },
+    "aggregate-and-cost-regressions.xml": {
+      "bytes": 4473,
+      "sha256": "f3fcf660770b43836928ab9dd4c02d8e05ec26103cc920a0fb685d9e59c4c827"
+    },
+    "analysis-and-notifications-current.log": {
+      "bytes": 604,
+      "sha256": "5715933afc8dfc544192def81422b79b861578fbb157ff261d14f59552ef737f"
+    },
+    "analysis-and-notifications-current.xml": {
+      "bytes": 8476,
+      "sha256": "cf2e03bdad8e58ede16a609f4048224bf26f42a1527325343ff28b29c791e93f"
+    },
+    "analysis-http-first.log": {
+      "bytes": 596,
+      "sha256": "da8b68e4e9429dde175fb48993bcf0161c4d40d18c2ae77e6870ac4985657d1f"
+    },
+    "analysis-http-first.xml": {
+      "bytes": 9731,
+      "sha256": "e26c0c1c94d92b6179c74dd9b20f4609cab111bd4394c42556b41fcd65009fca"
+    },
+    "analysis-notifications-emulators-first.log": {
+      "bytes": 603,
+      "sha256": "0258f99609845e6636999f34b7488c4681deaffd5b6754144bcd543901755162"
+    },
+    "analysis-notifications-emulators-first.xml": {
+      "bytes": 418,
+      "sha256": "8465ba8511013de1138a267faaaa0e538b241a8846293d783458a7d582db9915"
+    },
+    "backend-quality-first.log": {
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "browser-source-before.json": {
+      "bytes": 14604,
+      "sha256": "a1ac2ec8e5860a2a06c57f55796aa22ea2816149e4c2b3a9a015812042f52438"
+    },
+    "commands.jsonl": {
+      "bytes": 8165,
+      "sha256": "e484dbd835c4a8a600539a5e6658b74fec61b8830de405bd81040fb740c0ae56"
+    },
+    "flutter-analysis-components-fixed.log": {
+      "bytes": 96,
+      "sha256": "9b16cc5dd35c5d9d2b3c384b86532cd5596fcc2b64ad71c315e1364b52308911"
+    },
+    "flutter-analysis-final.log": {
+      "bytes": 685,
+      "sha256": "74c4c72c8fd29d5761d6af29f4be7df79cf1f5774c02dd9588b89dc69eec9109"
+    },
+    "flutter-analysis-first.log": {
+      "bytes": 4657,
+      "sha256": "d91db1d6c1dcb900910d32a3a6bca978b0654f2886f38c9b0cbe3a5f71459157"
+    },
+    "flutter-complete-source-labelled.log": {
+      "bytes": 25302,
+      "sha256": "68476804619d45b8928eb7d743f4652d4f0337dc494d623703dd5ff10cf4ef12"
+    },
+    "flutter-focused-first.log": {
+      "bytes": 1080,
+      "sha256": "8686db856f47727a66a7b7678e80dbc9f034cef88250613ba6ebbc8a57aa56f1"
+    },
+    "full-backend-final.log": {
+      "bytes": 1581,
+      "sha256": "48f4bc385699d7056820ac60ea86a8dff7d99c01da2069dfef9488f7510d3948"
+    },
+    "full-backend-final.xml": {
+      "bytes": 130822,
+      "sha256": "4cf946fb0651aa6758d1e8f34542180e6bbacd8f6dec2ac9d24f3468ef376ea3"
+    },
+    "full-backend-first.log": {
+      "bytes": 1581,
+      "sha256": "45385031550b999e2ca29649e24087e8d06692185139c4b076d16b6ce45ceda0"
+    },
+    "full-backend-first.xml": {
+      "bytes": 129552,
+      "sha256": "80cc41d4ff113ca1ed5c35e22b0caf75f57a3347fc028881b9a2622d54e71a3b"
+    },
+    "full-emulators-final.log": {
+      "bytes": 1384,
+      "sha256": "3a26eac162acc77ff2fecd3d3714c5c5394663cfcf7db94f32856d67a19d15c5"
+    },
+    "full-emulators-final.xml": {
+      "bytes": 6354,
+      "sha256": "bbd6c22183de6a84a20c89dee2c682f6fdf6a5c6c0e8bda559bcfef5db240292"
+    },
+    "genuine-browser-first.log": {
+      "bytes": 33397,
+      "sha256": "9fbc3209e0cc9e2614852b9b4e2568090360a7932f624a39bddbdc54ec35a4fd"
+    },
+    "genuine-browser-source-labelled.log": {
+      "bytes": 33389,
+      "sha256": "3cd4b47af58bcaeba1cf74f5803d1043d9ee2c55c7d49646f693a462fc011d41"
+    },
+    "model-service-first.log": {
+      "bytes": 99,
+      "sha256": "6bbfc84227d13919deb67463151df17da3a3c5449de436c828642ca49041145d"
+    },
+    "model-service-first.xml": {
+      "bytes": 5763,
+      "sha256": "3b45d47dc06ff034cc20ed149375089b9577761a440c94ca833b726eb4447117"
+    },
+    "mypy-first.log": {
+      "bytes": 44,
+      "sha256": "8707af011cac965901023609ab97de11c08f549edf305f8304cbb0121d700dbd"
+    },
+    "normal-analysis-source-labelled-build.log": {
+      "bytes": 1301,
+      "sha256": "48c2c1a471f38e5a8ecbe7ad88551613768d340104443e28547c3f19f687eab9"
+    },
+    "normal-analysis-web-build.log": {
+      "bytes": 1301,
+      "sha256": "3f85c098094193b34c64eaf60d3e7bcf165bfa3fbd9b557a9c73e9841b8fd9c1"
+    },
+    "notifications-first.log": {
+      "bytes": 641,
+      "sha256": "5b0a989072b56819b45274a029e031e5bd18e7d04177bfaa25cb845599fe2193"
+    },
+    "notifications-first.xml": {
+      "bytes": 1592,
+      "sha256": "45b601139ebb9a27b0081f18cbe0757b3e52b19a8e7886da26fec9d20f58da9b"
+    },
+    "notifications-http-first.log": {
+      "bytes": 595,
+      "sha256": "23352ba56a22c401cd5cea80f3cd82838ebf457d43fd4fcdda999b03cccaf65c"
+    },
+    "notifications-http-first.xml": {
+      "bytes": 734,
+      "sha256": "7ae475a0babb0b1844afee0cb06e597989c969e73f644c1654c6b055d8acdd8f"
+    },
+    "recovery-and-notification-regressions.log": {
+      "bytes": 604,
+      "sha256": "1a650ee0450de214992ed03d4dfb91ee9432d222a0df72d7186d070143fc716d"
+    },
+    "recovery-and-notification-regressions.xml": {
+      "bytes": 2365,
+      "sha256": "86e631cd028370626a38d849bb45d7186de82b0663d774f1bb112e444648c8ce"
+    },
+    "sdk-https-after-resume.json": {
+      "bytes": 283,
+      "sha256": "a89f141920f78a53d51fe0d43dc505f922938dadf65cfa9695987606756ae318"
+    },
+    "synthetic-evaluation-first.json": {
+      "bytes": 19656,
+      "sha256": "7ad740731eae3418e185f6d33b6190f8a6aad8b001c622600a142ee0bde51d85"
+    },
+    "synthetic-evaluation-first.log": {
+      "bytes": 425,
+      "sha256": "0a4baad252e6339d76b30ccb90a76ca1e901f7c60daedfd16cb747e48992f7f8"
+    },
+    "synthetic-evaluation-seasonal-guard.json": {
+      "bytes": 20793,
+      "sha256": "19c2588b1fc90acf0b0f0e82e8293737af99986ca240f8219732c2aa4783bb37"
+    },
+    "synthetic-evaluation-seasonal-guard.log": {
+      "bytes": 494,
+      "sha256": "c6c931615b85404f87c7dbe0e7b021e92a3c059d44d837c03372d36eedd8689d"
+    },
+    "browser-first/analysis-tenant-results.json": {
+      "bytes": 20197,
+      "sha256": "23f3aba8d22e83a5c91a7a27ecce5017cc7a0419b9084e7c18b2a264768dce42",
+      "steps": [
+        "genuine_SDK_API_and_UI_learned_model_with_correct_partial_provenance",
+        "actual_sparse_pilot_history_has_no_invented_forecast_or_zero",
+        "actual_persisted_evaluation_and_scoped_statistical_history",
+        "actual_notification_persisted_and_presented_mock_only",
+        "per_recipient_read_and_delivery_state_are_independent",
+        "actual_reload_preserves_identity_and_durable_read_mock_state",
+        "actual_scope_revocation_clears_inbox_and_denies_same_token_history"
+      ]
+    },
+    "browser-first/analysis-owner-results.json": {
+      "bytes": 13010,
+      "sha256": "357b394ccc192593f0069338fde48b16d922cd2ba26c3614294168c6d388692f",
+      "steps": [
+        "genuine_SDK_API_and_UI_learned_model_with_correct_partial_provenance",
+        "actual_sparse_pilot_history_has_no_invented_forecast_or_zero",
+        "actual_persisted_evaluation_and_scoped_statistical_history",
+        "actual_notification_persisted_and_presented_mock_only",
+        "per_recipient_read_and_delivery_state_are_independent"
+      ]
+    },
+    "browser-first/screenshots/analysis-owner-actual-sdk-authorized-analysis-before-energy-insights.png": {
+      "bytes": 138975,
+      "sha256": "0555b95de4845165cf46e73c889887ce4713aa7ce5a75251da7562e894a14658"
+    },
+    "browser-first/screenshots/analysis-tenant-same-token-current-tenancy-revocation-actual404-private-inbox-cleared.png": {
+      "bytes": 32047,
+      "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+    },
+    "browser-first/screenshots/analysis-tenant-durable-private-inbox-and-mock-delivery-persisted-notification-not-external-FCM.png": {
+      "bytes": 81494,
+      "sha256": "c993dc51e19e70a15a337a1b2311c5dabdf718c58679657b1d65cab47d86e9a7"
+    },
+    "browser-first/screenshots/analysis-owner-immutable-evaluation-and-statistical-history-before-energy-insights.png": {
+      "bytes": 132457,
+      "sha256": "dcc0490e9fea4cee52ea8ffda44718b1ecb222128fd6c8a51ae0f32cf6b15acb"
+    },
+    "browser-first/screenshots/analysis-tenant-actual-sdk-authorized-analysis-before-energy-insights.png": {
+      "bytes": 52213,
+      "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+    },
+    "browser-first/screenshots/analysis-tenant-durable-private-inbox-and-mock-delivery-before-notifications.png": {
+      "bytes": 74831,
+      "sha256": "bd2bf00d7be52aac0a99aa48cfa8f4aacfe1df5adda2b419fbf7ddaf1eeee223"
+    },
+    "browser-first/screenshots/analysis-tenant-insufficient-history-not-zero-genuine-insufficient-pilot-history.png": {
+      "bytes": 80089,
+      "sha256": "abbe7e620bf206f2f63dd197601603323bc6fe8af2adc44e2150bc721250ec44"
+    },
+    "browser-first/screenshots/analysis-tenant-immutable-evaluation-and-statistical-history-before-energy-insights.png": {
+      "bytes": 80089,
+      "sha256": "abbe7e620bf206f2f63dd197601603323bc6fe8af2adc44e2150bc721250ec44"
+    },
+    "browser-first/screenshots/analysis-owner-insufficient-history-not-zero-genuine-insufficient-pilot-history.png": {
+      "bytes": 132457,
+      "sha256": "dcc0490e9fea4cee52ea8ffda44718b1ecb222128fd6c8a51ae0f32cf6b15acb"
+    },
+    "browser-first/screenshots/analysis-owner-actual-sdk-authorized-analysis-real-learned-model-partial-synthetic-input.png": {
+      "bytes": 152762,
+      "sha256": "2c5d7f0123db78a08edbefe06fdfe32dd732ed0dc7a18d04fe926ee17f3f0eab"
+    },
+    "browser-first/screenshots/analysis-owner-durable-private-inbox-and-mock-delivery-before-notifications.png": {
+      "bytes": 140753,
+      "sha256": "c16859422ac3ff4d52467243da73fa50f15a83c4f73700861aed0142bc20d663"
+    },
+    "browser-first/screenshots/analysis-tenant-insufficient-history-not-zero-before-energy-insights.png": {
+      "bytes": 80879,
+      "sha256": "1761cb2be8e75ef361f8c2b93a75332ca594275801133cfa5c73af490dfaf653"
+    },
+    "browser-first/screenshots/analysis-owner-durable-private-inbox-and-mock-delivery-persisted-notification-not-external-FCM.png": {
+      "bytes": 118786,
+      "sha256": "1eb6e64b11bc67ceef83784428d7d2c3f244baced4ad91495fb7b59b2693221b"
+    },
+    "browser-first/screenshots/analysis-tenant-actual-sdk-authorized-analysis-real-learned-model-partial-synthetic-input.png": {
+      "bytes": 80879,
+      "sha256": "1761cb2be8e75ef361f8c2b93a75332ca594275801133cfa5c73af490dfaf653"
+    },
+    "browser-first/screenshots/analysis-tenant-browser-refresh-restores-private-history-before-notifications.png": {
+      "bytes": 52213,
+      "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+    },
+    "browser-first/screenshots/analysis-owner-insufficient-history-not-zero-before-energy-insights.png": {
+      "bytes": 152762,
+      "sha256": "2c5d7f0123db78a08edbefe06fdfe32dd732ed0dc7a18d04fe926ee17f3f0eab"
+    },
+    "browser-source-labelled/analysis-tenant-results.json": {
+      "bytes": 20197,
+      "sha256": "b3def51d42654f0fc8527f480e65dd8980281f155ae667cda26921ef902563ee",
+      "steps": [
+        "genuine_SDK_API_and_UI_learned_model_with_correct_partial_provenance",
+        "actual_sparse_pilot_history_has_no_invented_forecast_or_zero",
+        "actual_persisted_evaluation_and_scoped_statistical_history",
+        "actual_notification_persisted_and_presented_mock_only",
+        "per_recipient_read_and_delivery_state_are_independent",
+        "actual_reload_preserves_identity_and_durable_read_mock_state",
+        "actual_scope_revocation_clears_inbox_and_denies_same_token_history"
+      ]
+    },
+    "browser-source-labelled/analysis-owner-results.json": {
+      "bytes": 13010,
+      "sha256": "b44cca5a459b7550a8be5ec13f373a387130c80fcfc727e0d22cce32cfd8ea3e",
+      "steps": [
+        "genuine_SDK_API_and_UI_learned_model_with_correct_partial_provenance",
+        "actual_sparse_pilot_history_has_no_invented_forecast_or_zero",
+        "actual_persisted_evaluation_and_scoped_statistical_history",
+        "actual_notification_persisted_and_presented_mock_only",
+        "per_recipient_read_and_delivery_state_are_independent"
+      ]
+    },
+    "browser-source-labelled/screenshots/analysis-owner-actual-sdk-authorized-analysis-before-energy-insights.png": {
+      "bytes": 138975,
+      "sha256": "86f428419c93647fa87016a2e151004fe1651d85924cf3d5d81b5db298aa8784"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-same-token-current-tenancy-revocation-actual404-private-inbox-cleared.png": {
+      "bytes": 32047,
+      "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-durable-private-inbox-and-mock-delivery-persisted-notification-not-external-FCM.png": {
+      "bytes": 83478,
+      "sha256": "f6110b3e6ca2f1010549d8abb00eb77cbe9918f309508994cd22535b0b1984eb"
+    },
+    "browser-source-labelled/screenshots/analysis-owner-immutable-evaluation-and-statistical-history-before-energy-insights.png": {
+      "bytes": 137942,
+      "sha256": "d9d631e38c6c1f9da88fa6f9952e7424d10510220d08b27fda17dae6b495da23"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-actual-sdk-authorized-analysis-before-energy-insights.png": {
+      "bytes": 52213,
+      "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-durable-private-inbox-and-mock-delivery-before-notifications.png": {
+      "bytes": 76422,
+      "sha256": "7dc73c99166da114b3fcdbc098bfd5fddbe5bd241ed26a460e84769f61fed982"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-insufficient-history-not-zero-genuine-insufficient-pilot-history.png": {
+      "bytes": 81696,
+      "sha256": "3113781191546c743a9f0157300b6d4104fd0fc44a5c1367c3e7189aaf363cdb"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-immutable-evaluation-and-statistical-history-before-energy-insights.png": {
+      "bytes": 81696,
+      "sha256": "3113781191546c743a9f0157300b6d4104fd0fc44a5c1367c3e7189aaf363cdb"
+    },
+    "browser-source-labelled/screenshots/analysis-owner-insufficient-history-not-zero-genuine-insufficient-pilot-history.png": {
+      "bytes": 137942,
+      "sha256": "d9d631e38c6c1f9da88fa6f9952e7424d10510220d08b27fda17dae6b495da23"
+    },
+    "browser-source-labelled/screenshots/analysis-owner-actual-sdk-authorized-analysis-real-learned-model-partial-synthetic-input.png": {
+      "bytes": 160853,
+      "sha256": "c23d46e99520101375803218b7199dc0857b6839db77aa804f09df8dc69a8ad7"
+    },
+    "browser-source-labelled/screenshots/analysis-owner-durable-private-inbox-and-mock-delivery-before-notifications.png": {
+      "bytes": 137408,
+      "sha256": "41f99212ebb89f6a83f2bb46253b31a50d14b6b798414356c45d629b0dd47598"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-insufficient-history-not-zero-before-energy-insights.png": {
+      "bytes": 81144,
+      "sha256": "88d12b23cd10adf96e2fedc0888fbce66e9f179a94813ba60ab74f7cbc3e639b"
+    },
+    "browser-source-labelled/screenshots/analysis-owner-durable-private-inbox-and-mock-delivery-persisted-notification-not-external-FCM.png": {
+      "bytes": 122671,
+      "sha256": "ed7e2a492799aae7d12546bfcf78bb7c3b7d93705b046c150a26b4c0e9ec82f7"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-actual-sdk-authorized-analysis-real-learned-model-partial-synthetic-input.png": {
+      "bytes": 81144,
+      "sha256": "88d12b23cd10adf96e2fedc0888fbce66e9f179a94813ba60ab74f7cbc3e639b"
+    },
+    "browser-source-labelled/screenshots/analysis-tenant-browser-refresh-restores-private-history-before-notifications.png": {
+      "bytes": 52213,
+      "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+    },
+    "browser-source-labelled/screenshots/analysis-owner-insufficient-history-not-zero-before-energy-insights.png": {
+      "bytes": 160853,
+      "sha256": "c23d46e99520101375803218b7199dc0857b6839db77aa804f09df8dc69a8ad7"
+    },
+    "flutter-analysis-test-types-fixed.log": {
+      "bytes": 96,
+      "sha256": "9b16cc5dd35c5d9d2b3c384b86532cd5596fcc2b64ad71c315e1364b52308911"
+    },
+    "flutter-focused-test-types-fixed.log": {
+      "bytes": 1080,
+      "sha256": "22ac196b75e13307e33c052b7442ded9cdd585f643fe9897bb72f599a930111c"
+    },
+    "preservation-final.json": {
+      "bytes": 2515,
+      "sha256": "370a532b4ffcbebbafb75f637974d8f8a3385a0b022dd05864639cd93e92bbcc"
+    },
+    "prs-current.json": {
+      "bytes": 2979,
+      "sha256": "f88531970be5451f3d91106e45adf1ac9d813b88d0640cecb0e11c747685a5b2"
+    }
+  }
+}

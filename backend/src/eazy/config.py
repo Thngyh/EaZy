@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     device_telemetry_enabled: bool = Field(False, alias="EAZY_DEVICE_TELEMETRY_ENABLED")
     financial_simulation: bool = Field(False, alias="EAZY_FINANCIAL_SIMULATION")
     control_demo_enabled: bool = Field(False, alias="EAZY_CONTROL_DEMO_ENABLED")
+    analysis_enabled: bool = Field(False, alias="EAZY_ANALYSIS_ENABLED")
     test_verifier_uids: str = Field("", alias="EAZY_TEST_VERIFIER_UIDS")
     max_financial_sen: int = Field(100_000, ge=1, le=100_000_000, alias="EAZY_MAX_FINANCIAL_SEN")
     recent_auth_seconds: int = Field(300, ge=1, le=300, alias="EAZY_RECENT_AUTH_SECONDS")
@@ -60,6 +61,14 @@ class Settings(BaseSettings):
         return self.validate_profile()
 
     def validate_profile(self) -> Self:
+        if type(self.analysis_enabled) is not bool:
+            raise ValueError("Local analysis flag must be a validated boolean")
+        if self.analysis_enabled and (
+            self.environment not in {"development", "test"}
+            or not self.use_emulators
+            or self.project_id != "demo-eazy-local"
+        ):
+            raise ValueError("Advisory analysis requires the explicit Local demo profile")
         if type(self.control_demo_enabled) is not bool:
             raise ValueError("Synthetic demonstration flag must be a validated boolean")
         if self.control_demo_enabled and (

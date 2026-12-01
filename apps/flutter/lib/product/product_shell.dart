@@ -196,10 +196,22 @@ class _ProductShellState extends State<ProductShell> {
       owner: owner,
       reports: true,
     ),
-    ProductPage.alerts || ProductPage.notifications =>
+    ProductPage.alerts =>
       widget.api.environment.isStaging
           ? FutureFeaturePage(key: ValueKey(page), page: page, owner: owner)
           : PointPickerPage(api: widget.api, owner: owner, alerts: true),
+    ProductPage.notifications =>
+      widget.api.environment.analysisEnabled &&
+              !widget.api.environment.isStaging
+          ? PointPickerPage(api: widget.api, owner: owner, notifications: true)
+          : widget.api.environment.isStaging
+          ? FutureFeaturePage(key: ValueKey(page), page: page, owner: owner)
+          : PointPickerPage(api: widget.api, owner: owner, alerts: true),
+    ProductPage.insights =>
+      widget.api.environment.analysisEnabled &&
+              !widget.api.environment.isStaging
+          ? PointPickerPage(api: widget.api, owner: owner, analysis: true)
+          : FutureFeaturePage(key: ValueKey(page), page: page, owner: owner),
     ProductPage.account => AccountPage(
       api: widget.api,
       profile: widget.profile,

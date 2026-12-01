@@ -3,6 +3,8 @@ import '../auth/account_settings.dart';
 import '../alerts/alerts.dart';
 import '../reports/reports.dart';
 import '../demonstrations/control_demo.dart';
+import '../analysis/analysis.dart';
+import '../notifications/notifications.dart';
 
 import 'package:flutter/material.dart';
 
@@ -280,10 +282,18 @@ class PointPickerPage extends StatefulWidget {
     this.reports = false,
     this.alerts = false,
     this.controlDemo = false,
+    this.analysis = false,
+    this.notifications = false,
     super.key,
   });
   final ApiClient api;
-  final bool owner, pricing, reports, alerts, controlDemo;
+  final bool owner,
+      pricing,
+      reports,
+      alerts,
+      controlDemo,
+      analysis,
+      notifications;
   @override
   State<PointPickerPage> createState() => _PointPickerPageState();
 }
@@ -315,7 +325,11 @@ class _PointPickerPageState extends State<PointPickerPage> {
   Widget build(BuildContext context) => ProductBody(
     children: [
       PageHeading(
-        widget.controlDemo
+        widget.analysis
+            ? 'Point energy insights'
+            : widget.notifications
+            ? 'Point notifications'
+            : widget.controlDemo
             ? 'Supply demonstration'
             : widget.alerts
             ? 'Point alerts'
@@ -458,7 +472,17 @@ class _PointPickerPageState extends State<PointPickerPage> {
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
-                            builder: (_) => widget.controlDemo
+                            builder: (_) => widget.analysis
+                                ? AnalysisPage(
+                                    api: widget.api,
+                                    pointId: id(row),
+                                  )
+                                : widget.notifications
+                                ? NotificationsPage(
+                                    api: widget.api,
+                                    pointId: id(row),
+                                  )
+                                : widget.controlDemo
                                 ? ControlDemoPage(
                                     api: widget.api,
                                     pointId: id(row),
