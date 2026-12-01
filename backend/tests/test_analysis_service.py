@@ -229,3 +229,40 @@ def test_custom_rate_forecast_is_decimal_non_posting_and_changed_rate_keeps_prio
     for key, value in before.items():
         assert rig.repo.records[key] == value
     assert len(rig.records("analysisRuns")) == 2
+
+
+def test_insights_are_grounded_in_this_points_two_observed_weeks_and_not_generic_savings(history):
+    rig, service, _ = history
+    seed_history(rig.repo, rig.point, [2.0] * 63 + [3.0] * 7)
+    value = service.analyze(rig.owner, rig.point["id"])
+    assert value["insight_method"] == "OBSERVED_PARTIAL_WEEK_COMPARISON_V1"
+    assert "21.000000 observed allocated kWh" in value["insights"][0]
+    assert "14.000000 kWh" in value["insights"][0]
+    assert "not complete household consumption" in value["insights"][0]
+    assert any("Recorded partial usage increased" in text for text in value["insights"])
+    assert any("Missing days remain unknown" in text for text in value["insights"])
+    assert all("RM" not in text for text in value["insights"])
+
+
+def test_missing_week_is_unavailable_and_zero_week_is_not_divided_or_converted_to_missing(history):
+    rig, service, ids = history
+    seed_history(rig.repo, rig.point, [0.0] * 63 + [3.0] * 7)
+    value = service.analyze(rig.owner, rig.point["id"])
+    assert any("prior observed total is zero" in text for text in value["insights"])
+    modify(rig, "usageAggregates", ids[-1][0], has_gaps=True)
+    value = service.analyze(rig.owner, rig.point["id"])
+    assert "two-week comparison is unavailable" in value["insights"][0]
+    assert "missing days are not counted as zero" in value["insights"][0]
+
+
+def test_insights_describe_actual_statistical_review_flags_without_fault_or_appliance_claim(
+    history,
+):
+    rig, service, _ = history
+    values = [5.0] * 70
+    values[50] = 30.0
+    seed_history(rig.repo, rig.point, values)
+    value = service.analyze(rig.owner, rig.point["id"])
+    assert len(value["anomalies"]) == 1
+    assert any("1 historical statistical review flags" in text for text in value["insights"])
+    assert any("not diagnoses" in text for text in value["insights"])

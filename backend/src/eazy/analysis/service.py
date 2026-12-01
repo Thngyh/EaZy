@@ -59,6 +59,57 @@ def aggregate_number(value: object) -> Decimal:
     return number
 
 
+INSIGHT_METHOD = "OBSERVED_PARTIAL_WEEK_COMPARISON_V1"
+
+
+def point_insights(daily: list[Record], unusual: list[Record]) -> list[str]:
+    """Descriptive scoped evidence, not household totals or guaranteed savings."""
+    messages = []
+    previous, recent = daily[-14:-7], daily[-7:]
+    if len(previous) == len(recent) == 7 and all(
+        row["observed_kwh"] is not None for row in [*previous, *recent]
+    ):
+        before = sum((aggregate_number(row["observed_kwh"]) for row in previous), Decimal(0))
+        after = sum((aggregate_number(row["observed_kwh"]) for row in recent), Decimal(0))
+        messages.append(
+            f"The final seven days contain {format(after, 'f')} observed allocated kWh; "
+            f"the preceding seven contain {format(before, 'f')} kWh. "
+            "These are partial observations, not complete household consumption; "
+            "compare only if reporting coverage was comparable."
+        )
+        if before == 0:
+            messages.append(
+                "The prior observed total is zero; no percentage increase is calculated."
+            )
+        elif after > before:
+            messages.append(
+                "Recorded partial usage increased. Review changes in reporting and unnecessary "
+                "consumption where safe; no cause or savings amount is inferred."
+            )
+    else:
+        messages.append(
+            "A reliable two-week comparison is unavailable because observations are missing "
+            "or ineligible; missing days are not counted as zero."
+        )
+    available = [row for row in recent if row["observed_kwh"] is not None]
+    if available:
+        peak = max(available, key=lambda row: aggregate_number(row["observed_kwh"]))
+        messages.append(
+            f"Among available partial observations in the final seven days, {peak['date']} "
+            f"has the highest recorded value ({peak['observed_kwh']} kWh). "
+            "Missing days remain unknown; this does not identify an appliance or the actual peak."
+        )
+    if unusual:
+        messages.append(
+            f"There are {len(unusual)} historical statistical review flags in this point's "
+            "eligible window; they are not diagnoses of a fault or dangerous condition."
+        )
+    messages.append(
+        "No guaranteed savings, credit-depletion estimate or electricity command is produced."
+    )
+    return messages
+
+
 class AnalysisService:
     def __init__(
         self, repository: ManagementRepository, clock: Callable[[], datetime] | None = None
@@ -178,6 +229,7 @@ class AnalysisService:
                 "monitoring_point_id": key,
                 "binding_id": bid,
                 "version": VERSION,
+                "insight_method": INSIGHT_METHOD,
                 "advisory_only": True,
                 "non_posting": True,
                 "provenance": source,
@@ -205,11 +257,7 @@ class AnalysisService:
                 "anomalies": unusual,
                 "estimated_cost": None,
                 "cost_unavailable_reason": "NO_FORECAST",
-                "insights": [
-                    "Compare observed patterns only where reporting coverage is comparable.",
-                    "Review unusual sustained usage and avoid unnecessary consumption where safe.",
-                    "No appliance identification, guaranteed savings, diagnosis or supply control.",
-                ],
+                "insights": point_insights(daily, unusual),
                 "limitations": [
                     "All aggregate coverage remains partial; missing readings are never zero.",
                     "Synthetic development evaluation does not establish real-world accuracy.",
@@ -239,7 +287,9 @@ class AnalysisService:
                     if result["estimated_cost"]
                     else "NONE"
                 )
-                run_id = digest(f"analysis:{key}:{dataset_hash}:{VERSION}:{rate_id}")
+                run_id = digest(
+                    f"analysis:{key}:{dataset_hash}:{VERSION}:{INSIGHT_METHOD}:{rate_id}"
+                )
                 # Read before the buffered create. No external side effects in retries.
                 previous = tx.get("analysisRuns", run_id)
                 if previous:
