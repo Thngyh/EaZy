@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-01 Asia/Kuala_Lumpur",
+  "head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+  "run": 46678361937,
+  "url": "https://github.com/Thngyh/EaZy/actions/runs/46678361937",
+  "conclusion": "success",
+  "jobs": {
+    "foundation": "success",
+    "windows-timezone": "success",
+    "firmware-software": "success"
+  },
+  "annotations": {
+    "firmware-software": {
+      "ESP32_RESOLVED_TOOLCHAIN": [
+        {
+          "manifest_sha256": "96106e22457288dca730d155f8734a3c2bb99b1162fb8be93d04d71321b13916",
+          "name": "espressif32",
+          "version": "8.0.0"
+        },
+        {
+          "manifest_sha256": "30b448955ea7220b52051a179ca2732e00ecfcb4af4fcae0e354c24a40424332",
+          "name": "framework-arduinoespressif32",
+          "version": "4.30312.261116"
+        },
+        {
+          "manifest_sha256": "b0fdb265afc73baf2f04ab153c8cf0ba66e48e10d34623737c4a6a209d1ba329",
+          "name": "framework-arduinoespressif32-esp32-libs",
+          "version": "3.3.12"
+        },
+        {
+          "manifest_sha256": "697477df21e2f1afc3a7e956df09077bafa016067e8c1450047e558b91a4a902",
+          "name": "tool-esptool",
+          "version": "2.50400.0"
+        },
+        {
+          "manifest_sha256": "ade6528581bc1ecbd8a3a9e4a9636ab703d817c419404505654b610cdc07f629",
+          "name": "tool-riscv32-esp-elf-gdb",
+          "version": "12.1.0+20221002"
+        },
+        {
+          "manifest_sha256": "e4c25069254659e84a0d150348e7b08b215577fad7a9d8843c58f64ad22ddbbf",
+          "name": "tool-scons",
+          "version": "4.41101.0"
+        },
+        {
+          "manifest_sha256": "fb1d4ebc82aef9d01b85a556f73866b39335020c36b37bab74dbd5f58036a760",
+          "name": "tool-xtensa-esp-elf-gdb",
+          "version": "12.1.0+20221002"
+        },
+        {
+          "manifest_sha256": "f237a4f96933daa607a9fa8aa0d85277445308b696547f5a80dfd25d41a8b0a6",
+          "name": "toolchain-riscv32-esp",
+          "version": "14.2.0+20260121"
+        },
+        {
+          "manifest_sha256": "64d0b291bf04c09e8556992f21d9f00901450911a62b3087425fa3e55d2682bc",
+          "name": "toolchain-xtensa-esp-elf",
+          "version": "14.2.0+20260121"
+        },
+        {
+          "manifest_sha256": "45c8072598d097cf03031ee4f3230031105329903e022a2abd15b1c56157c770",
+          "name": "ArduinoJson",
+          "version": "7.4.3"
+        }
+      ],
+      "ESP32_ADAPTERS_LINKED": {
+        "bytes": 694432,
+        "checkout_head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "sha256": "a2104414d552ff090ba4ee7e38b699f51d8e42b073b8c507fa45bf204fbad745"
+      },
+      "ESP32_FIRMWARE_COMPILED": {
+        "bytes": 396272,
+        "checkout_head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "sha256": "5e9c33fd0f9c1374eb060f0cddf12fe56657379f1d57c3acc65537069fe2a844"
+      },
+      "FIRMWARE_HOST_TESTS": {
+        "head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "passed": 49,
+        "contract_events": 60,
+        "physical_validation": false,
+        "sanitizers": true
+      }
+    },
+    "windows-timezone": {
+      "WINDOWS_BACKEND": {
+        "bytes": 130823,
+        "checkout_head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "9c0765798d80c6264b1d68c2381be5fa4287b15bb9611ac946898d99fb5ed9db",
+        "skipped": 0,
+        "tests": 932
+      }
+    },
+    "foundation": {
+      "ANDROID_APK_BUILT": {
+        "bytes": 157365293,
+        "checkout_head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "sha256": "91a908c51794b459cc3c2c6d5673f6efd06e976e57fdb35ed4ff2f87a8e14bb8"
+      },
+      "FIREBASE_EMULATORS": {
+        "bytes": 6357,
+        "checkout_head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "888f8776bc6472c615792cbe705580b0895ca322987f937a1638a2223da53d89",
+        "skipped": 0,
+        "tests": 43
+      },
+      "LINUX_BACKEND": {
+        "bytes": 130825,
+        "checkout_head": "eb2883c7255528893cf2ddfe0a37fab4b13a17e7",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "15ff00362c86f99887b6900f5aeed66abab51752b6cecfcec3bf8d936f3e9d30",
+        "skipped": 0,
+        "tests": 932
+      }
+    }
+  },
+  "full_logs": {
+    "exit": 1,
+    "bytes": 264,
+    "sha256": "8777c9280a6cb5b8745fffd6dad7eb8875fc01a56a48c89a38d4d67d08dd3c69",
+    "error": "failed to get run log: Get \"[DOWNLOAD_URL_REDACTED] Forbidden\n"
+  },
+  "uploaded_artifact_count": 2,
+  "limits": [
+    "Android is actual APK compilation, not device execution.",
+    "Firmware compiled, no physical execution.",
+    "Flutter analysis/tests/Web build steps success; local complete175 test count, CI count only claim if logs retrieved."
+  ]
+}

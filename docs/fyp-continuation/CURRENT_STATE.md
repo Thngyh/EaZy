@@ -1,5 +1,42 @@
 # FYP2 continuation checkpoint
 
+## Latest checkpoint — 1 December 2026 (Asia/Kuala_Lumpur session)
+
+**Integrated development candidate PARTIAL; Draft review only, no merge/release readiness.**
+Production-source HEAD/remote:168dfce9e65e4b5a4a33fa949b45019c23d5c7a7.
+Exact-head CI46686082635: all3 jobs SUCCESS, Linux935/Windows935/Firebase43,
+actual Android APK157365293 bytes. M6 adds two adapter tests; current local full
+backend937 and genuine emulators43 PASS; Flutter175 PASS with unchanged app source.
+Final M6 publication-head CI must be verified separately in the publication receipt.
+Raw CI logs/XML transfer remains403; executed JUnit counts/hashes are available in
+check annotations. Do not claim raw files retrieved.
+
+Grounded advice now compares actual scoped partial-history weeks, available high
+days and statistical-review counts; zero/missing history remains distinct. Current
+source-matching wheel73 modules/115659 bytes SHA256
+9b9cde45f6e028303a8865e07566e1d51578b372b5ba4edc7fd06c82cf47c040.
+Current offline image sha256:d284ba190ebb3a9a02b8458a982839db81e116e45474f06b6001872f903acd6d
+passes14 runtime cases, uid/gid65532, networknone/read-only/no host ports, bothPORTs,
+nine fail-closed profiles and actual HTTP boundaries. Firebase/ADC explicitly doubled.
+Private fixture permission failures and pre-fix wheel/image remain retained.
+
+M6 genuine account/presentation browser: all4 cases PASS; original fresh Owner20/
+Tenant22 steps unchanged. Fixed10000→8500 inputs and30/10 message templates exercise
+presentation only; no consumption algorithm, denominator/cycle/threshold policy.
+Current grounded analysis browser both roles PASS; bounded interactive startup PASS.
+Traceability, reproduction, assistance disclosure, consolidated report and exact
+source/artifact manifests accompany the review. Network policy now observed enforced
+at revision21; earlier unknown observations are not retrospectively reclassified.
+
+Next: complete final preservation/security allowlist preflight; commit/push reviewed
+M6 tooling/docs and publish ONE consolidated Draft main PR; inspect exact-head CI
+and record final remote state. Keep original PR9–17, main, all10 original worktrees
+and separate Static Preview unchanged. No cloud/user/Billing/IAM/image publication/
+firmware upload/mains operation. Wallet/Device Binding concurrency OPEN; hardwareM3,
+real FCM/data/ML acceptance, exports semantics, P01–P11 and human UAT remain gated.
+
+## Historical checkpoints (preserved evidence and dates)
+
 30 November 2026 (Asia/Kuala_Lumpur). **DEVELOPMENT CANDIDATE — NOT MERGE / RELEASE READY**.
 
 ## Source and preservation

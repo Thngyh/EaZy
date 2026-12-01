@@ -34,7 +34,22 @@ def main() -> int:
     parser.add_argument(
         "--analysis", action="store_true", help="Run the Local advisory/inbox journey"
     )
+    parser.add_argument(
+        "--prepaid-presentation",
+        action="store_true",
+        help="Test fixed credit/message fixtures and unchanged account journeys",
+    )
+    parser.add_argument(
+        "--serve", action="store_true", help="Keep owned loopback demo services until Ctrl-C"
+    )
+    parser.add_argument(
+        "--serve-seconds", type=int, default=0, help="Optional bounded serve smoke duration"
+    )
     args = parser.parse_args()
+    if not 0 <= args.serve_seconds <= 3600 or (args.serve_seconds and not args.serve):
+        parser.error("Use --serve with a bounded0–3600 second duration, or0 for Ctrl-C")
+    if args.prepaid_presentation and not (args.analysis and args.control_demo):
+        parser.error("Presentation acceptance requires explicit --analysis and --control-demo")
     OUT = args.evidence_dir.resolve()
     if not OUT.is_relative_to(Path(tempfile.gettempdir()).resolve()):
         parser.error("Private synthetic evidence must stay in the OS temporary directory")
@@ -55,6 +70,7 @@ def main() -> int:
         parser.error("Build the genuine main.dart Web candidate before starting acceptance")
     OUT.mkdir(mode=0o700, exist_ok=False)
     os.environ["EAZY_WEB_EVIDENCE_DIR"] = str(OUT)
+    os.environ["EAZY_TEST_PYTHON"] = sys.executable
     sys.path[:0] = [str(ROOT / "backend/tests"), str(ROOT)]
     from backend.tools.concurrency_evidence import financial_fingerprint
     from device_support import PEER
@@ -304,6 +320,53 @@ def main() -> int:
         }
         assert evidence["financial_state_unchanged"]
         (OUT / "pilot-api-evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        if args.prepaid_presentation:
+            from backend.tools.prepaid_demo_templates import seed_templates
+
+            assert control_point is not None
+            key = control_point["id"]
+            started = api(
+                "POST",
+                f"monitoring-points/{key}/demonstrations/control",
+                {
+                    "scenario": "POSITIVE_CREDIT",
+                    "operation_key": uuid4().hex,
+                    "confirmed": True,
+                },
+            )
+            demos = normal_app.state.control_demonstrations
+            with demos.lock:
+                entry = demos.current(owner, key)
+                initial = entry.model.view(owner)
+                # Trusted fixed input, not usage-to-cost calculation or a debit.
+                entry.model.fixture_inputs(
+                    credit_sen=8500, transfer_evaluated=False, safety_locked=False, online=False
+                )
+                final = entry.model.view(owner)
+            assert started["fixture_available_sen"] == initial["fixture_available_sen"] == 10000
+            assert final["fixture_available_sen"] == 8500 and final["credit_percent"] is None
+            assert final["physically_confirmed_supply"] == "UNKNOWN"
+            template_counts = []
+            for actor in [owner, Principal(private["tenant"]["uid"], Role.TENANT)]:
+                made = seed_templates(Settings(_env_file=None), repository, actor, key)
+                template_counts.append(len(made["created"]))
+            assert template_counts == [2, 2]
+            (OUT / "prepaid-fixture-provenance.json").write_text(
+                json.dumps(
+                    {
+                        "classification": "FIXED_OPERATOR_SCENARIO_NOT_STAGE5B_CONSUMPTION",
+                        "fictional_credit_inputs_sen": [10000, 8500],
+                        "derived_from_kwh_or_pricing": False,
+                        "credit_percent": None,
+                        "reference_cycle": "UNAPPROVED_NOT_EVALUATED",
+                        "template_labels": [30, 10],
+                        "automated_threshold_evaluated": False,
+                        "financial_state_unchanged": financial_fingerprint(repository) == before,
+                    },
+                    indent=2,
+                )
+                + "\n"
+            )
         if args.control_demo:
             from eazy.domain import AppError
 
@@ -331,9 +394,37 @@ def main() -> int:
                 return result
 
             demonstrations.snapshot = snapshot
+        if args.serve:
+            ready = {
+                "status": "READY_LOCAL_SYNTHETIC_ONLY",
+                "web": "http://127.0.0.1:8145",
+                "api": "http://127.0.0.1:18000/api/v1",
+                "pid": os.getpid(),
+                "accounts": "demo/private-synthetic-logins.json (private, never commit)",
+                "public_preview": False,
+                "finance_or_physical_control": False,
+            }
+            (OUT / "serve-ready.json").write_text(json.dumps(ready, indent=2) + "\n")
+            assert api("GET", "health")["firebase_mode"] == "emulators"
+            print(
+                "READY: owned loopback synthetic demo at http://127.0.0.1:8145; Ctrl-C stops it.",
+                flush=True,
+            )
+            deadline = time.monotonic() + args.serve_seconds if args.serve_seconds else None
+            try:
+                while deadline is None or time.monotonic() < deadline:
+                    if any(not thread.is_alive() for thread in threads):
+                        raise RuntimeError("Owned demo service stopped unexpectedly")
+                    time.sleep(0.2)
+            except KeyboardInterrupt:
+                pass
+            assert financial_fingerprint(repository) == before
+            return 0
         browser_python = str(args.browser_python)
         journey = (
-            "analysis_browser_journey.py"
+            "prepaid_account_browser_journey.py"
+            if args.prepaid_presentation
+            else "analysis_browser_journey.py"
             if args.analysis
             else "control_demo_browser_journey.py"
             if args.control_demo
@@ -341,7 +432,10 @@ def main() -> int:
         )
         browser_command = [browser_python, str(ROOT / "backend/tools" / journey)]
         result = subprocess.run(
-            browser_command, cwd=ROOT, timeout=450 if args.analysis else 300, check=False
+            browser_command,
+            cwd=ROOT,
+            timeout=600 if args.prepaid_presentation else 450 if args.analysis else 300,
+            check=False,
         )
         assert financial_fingerprint(repository) == before
         return result.returncode

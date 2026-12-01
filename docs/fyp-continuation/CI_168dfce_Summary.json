@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-01 Asia/Kuala_Lumpur session",
+  "head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+  "run": 46686082635,
+  "url": "https://github.com/Thngyh/EaZy/actions/runs/46686082635",
+  "conclusion": "success",
+  "jobs": {
+    "windows-timezone": "success",
+    "foundation": "success",
+    "firmware-software": "success"
+  },
+  "annotations": {
+    "firmware-software": {
+      "ESP32_RESOLVED_TOOLCHAIN": [
+        {
+          "manifest_sha256": "96106e22457288dca730d155f8734a3c2bb99b1162fb8be93d04d71321b13916",
+          "name": "espressif32",
+          "version": "8.0.0"
+        },
+        {
+          "manifest_sha256": "30b448955ea7220b52051a179ca2732e00ecfcb4af4fcae0e354c24a40424332",
+          "name": "framework-arduinoespressif32",
+          "version": "4.30312.261116"
+        },
+        {
+          "manifest_sha256": "b0fdb265afc73baf2f04ab153c8cf0ba66e48e10d34623737c4a6a209d1ba329",
+          "name": "framework-arduinoespressif32-esp32-libs",
+          "version": "3.3.12"
+        },
+        {
+          "manifest_sha256": "697477df21e2f1afc3a7e956df09077bafa016067e8c1450047e558b91a4a902",
+          "name": "tool-esptool",
+          "version": "2.50400.0"
+        },
+        {
+          "manifest_sha256": "ade6528581bc1ecbd8a3a9e4a9636ab703d817c419404505654b610cdc07f629",
+          "name": "tool-riscv32-esp-elf-gdb",
+          "version": "12.1.0+20221002"
+        },
+        {
+          "manifest_sha256": "e4c25069254659e84a0d150348e7b08b215577fad7a9d8843c58f64ad22ddbbf",
+          "name": "tool-scons",
+          "version": "4.41101.0"
+        },
+        {
+          "manifest_sha256": "fb1d4ebc82aef9d01b85a556f73866b39335020c36b37bab74dbd5f58036a760",
+          "name": "tool-xtensa-esp-elf-gdb",
+          "version": "12.1.0+20221002"
+        },
+        {
+          "manifest_sha256": "f237a4f96933daa607a9fa8aa0d85277445308b696547f5a80dfd25d41a8b0a6",
+          "name": "toolchain-riscv32-esp",
+          "version": "14.2.0+20260121"
+        },
+        {
+          "manifest_sha256": "64d0b291bf04c09e8556992f21d9f00901450911a62b3087425fa3e55d2682bc",
+          "name": "toolchain-xtensa-esp-elf",
+          "version": "14.2.0+20260121"
+        },
+        {
+          "manifest_sha256": "45c8072598d097cf03031ee4f3230031105329903e022a2abd15b1c56157c770",
+          "name": "ArduinoJson",
+          "version": "7.4.3"
+        }
+      ],
+      "ESP32_ADAPTERS_LINKED": {
+        "bytes": 694432,
+        "checkout_head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "sha256": "7958e1dd361664ea9dc663a63fde8d2d82e3a5b834159f04066fe657ea5c551d"
+      },
+      "ESP32_FIRMWARE_COMPILED": {
+        "bytes": 396272,
+        "checkout_head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "sha256": "970aa1cf04483df4382ba7793128d1f742a7fb7aa049e99466e717ff687e9f3f"
+      },
+      "FIRMWARE_HOST_TESTS": {
+        "head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "passed": 49,
+        "contract_events": 60,
+        "physical_validation": false,
+        "sanitizers": true
+      }
+    },
+    "foundation": {
+      "ANDROID_APK_BUILT": {
+        "bytes": 157365293,
+        "checkout_head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "sha256": "39ff142acf4167e6b280e594179d046476804f81b4617aa1559cc4ad88bd47ed"
+      },
+      "FIREBASE_EMULATORS": {
+        "bytes": 6355,
+        "checkout_head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "1e1b0731b994175bc9524ac5c2b91374879b2caf46d3c2dbf98f5e1085f77571",
+        "skipped": 0,
+        "tests": 43
+      },
+      "LINUX_BACKEND": {
+        "bytes": 131298,
+        "checkout_head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "da4a35ff52e7e0f0ad192066f9e26d3d0ca8b6109a8640a0a11e81852acbd153",
+        "skipped": 0,
+        "tests": 935
+      }
+    },
+    "windows-timezone": {
+      "WINDOWS_BACKEND": {
+        "bytes": 131298,
+        "checkout_head": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "c36cee4a5450dd4aa32a8cee4ac6d51ac142646c4c22e1af64bf0adcbc11b17b",
+        "skipped": 0,
+        "tests": 935
+      }
+    }
+  },
+  "limits": [
+    "Raw Actions logs/result XML transfer blocked at previously tested storage endpoint; no bypass.",
+    "Android artifact is real compilation, not device execution.",
+    "M6 additional tool/fixture tests are not in this production-source commit; final review-head CI separate."
+  ]
+}

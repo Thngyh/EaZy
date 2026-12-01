@@ -118,6 +118,13 @@ def main() -> int:
                     role=role,
                     width=width,
                 )
+                assert value["insight_method"] == "OBSERVED_PARTIAL_WEEK_COMPARISON_V1"
+                assert any("The final seven days contain" in text for text in value["insights"])
+                seek(c, "The final seven days contain")
+                c.shot("grounded-partial-week-insight")
+                c.record(
+                    "actual_scoped_observed_week_comparison_not_generic_or_complete_household_claim"
+                )
                 c.stage = "insufficient-history-not-zero"
                 open_point(c, "Energy insights", "Room B synthetic pilot")
                 seek(c, "Not enough comparable history")
