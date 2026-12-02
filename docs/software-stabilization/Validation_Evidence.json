@@ -1,0 +1,2572 @@
+{
+  "backend_passed": 940,
+  "base_commit": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+  "browser_cases": [
+    {
+      "case": "fresh-final-owner",
+      "real_sdk": true,
+      "result_file_sha256": "164dc99243033cf4ff22a66b19c702a948c595f5058fc081ddc0aa8c4cee67fa",
+      "screenshots": [
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-logout-login-before-sign-out.png",
+          "sha256": "d996f1de8e2d0ba02a9c504651ce4341cc652797b761f811aa5e2c7bc5f54d44"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-onboarding-dashboard.png",
+          "sha256": "0d5313776becb1be3d51abed85ca973e7812605e37d74744d7d888750dd708a2"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-password-change-before-account.png",
+          "sha256": "9ea0f4ee9299f9f4428560ff4606f5684c1359477178a58bb7211a56afb96854"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-password-change-before-sign-out.png",
+          "sha256": "aedba6992aca99eb0921c75a9ca724daf0d097d8ed286b3b3c2abc46695ec57b"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-password-reset-before-sign-out.png",
+          "sha256": "64ae8c353fd5968d2106da6be6458829f93208164ab33c3bbf4951bf8926824b"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-password-reset-reset-login.png",
+          "sha256": "9ea0f4ee9299f9f4428560ff4606f5684c1359477178a58bb7211a56afb96854"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-profile-reset-before-account.png",
+          "sha256": "0d5313776becb1be3d51abed85ca973e7812605e37d74744d7d888750dd708a2"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-profile-reset-profile.png",
+          "sha256": "040eca391eff23138bf1eedfe896df39eec352dbcb9505fa080da6b9612398e9"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-profile-reset-revision-conflict.png",
+          "sha256": "7a142e83f0a44695e3bee28bca6cc5f5fe7639d4d927ae9fa47dffc01f2d6a3c"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-refresh-onboarded-restored.png",
+          "sha256": "d996f1de8e2d0ba02a9c504651ce4341cc652797b761f811aa5e2c7bc5f54d44"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-refresh-unverified-restored.png",
+          "sha256": "c4fee4fb5df13a92e8b2c1c821189ca73d0680502c00aeaa49fed2309478efef"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-refresh-unverified-unverified.png",
+          "sha256": "c4fee4fb5df13a92e8b2c1c821189ca73d0680502c00aeaa49fed2309478efef"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-refresh-verified-restored.png",
+          "sha256": "de8abcf1e8919049591765400e4aafa6332aecded0ba2342b73252b16a0c628b"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-register-unverified.png",
+          "sha256": "e1778617fe66a8cb26c12198f18556297a5d7164d595e826d44ce11609194612"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-session-lifecycle-deep-link-profile-reload.png",
+          "sha256": "efb565e365abac25c7b05ee16718ae1b8cc9af1564cca3ea6e8f9c3c1a062e72"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-session-lifecycle-offline-visible-error.png",
+          "sha256": "5e1a7727cfc20e98aa0324a19407e5d634ad92fac8cdd8b61089a1e4d47b3ca4"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-owner-verification-verified-fixed-intent.png",
+          "sha256": "c0db39c4bff89c455e449226f69f282adf807c393a8d49d14ac1aac9d8c4771e"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-logout-login-before-sign-out.png",
+          "sha256": "48c6cad31796822406c8ff023bcd1506bac547da401395800ce75552957a0aba"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-onboarding-dashboard.png",
+          "sha256": "48c6cad31796822406c8ff023bcd1506bac547da401395800ce75552957a0aba"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-password-change-before-account.png",
+          "sha256": "dd14772e26ab514cc249d313ba87fe4f1e70cd46f6955c0774bfa80394d34106"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-password-change-before-sign-out.png",
+          "sha256": "94971da7526bc9b7e16a5db7b7fc66568dba9ee44e139acbc279cf66e0276158"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-password-reset-before-sign-out.png",
+          "sha256": "506941145e40d3b2c700c62ee8ac24abde7063e36b7738967bd46aaa6d48376f"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-password-reset-reset-login.png",
+          "sha256": "dd14772e26ab514cc249d313ba87fe4f1e70cd46f6955c0774bfa80394d34106"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-profile-reset-before-account.png",
+          "sha256": "48c6cad31796822406c8ff023bcd1506bac547da401395800ce75552957a0aba"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-profile-reset-profile.png",
+          "sha256": "7287ecb2085139fffef97c196416f90a292ad349ad0273ab0895d2f38d5c4c46"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-profile-reset-revision-conflict.png",
+          "sha256": "0f46fa89ba12fe2fb8090122594c7c634b6abb3eb21e2117daf7e4e4d4504ab7"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-refresh-onboarded-restored.png",
+          "sha256": "48c6cad31796822406c8ff023bcd1506bac547da401395800ce75552957a0aba"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-refresh-unverified-restored.png",
+          "sha256": "d15dc864dc28616e2b3aeb2bb4b4c2337d0f82aa0c19d41629e0011dbd9841bf"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-refresh-unverified-unverified.png",
+          "sha256": "d15dc864dc28616e2b3aeb2bb4b4c2337d0f82aa0c19d41629e0011dbd9841bf"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-refresh-verified-restored.png",
+          "sha256": "c3781b90691ff58baa126bbfe84d59605de36b87a5e379bc5e1a6d2c618b24a1"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-register-unverified.png",
+          "sha256": "2234a73c2c25d352fc6c89c526a52c9256afdf82210fcadc27d791482d7aa134"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-reopen-unverified.png",
+          "sha256": "365b3250b2139ead9838368ea7b57733e97a57f786d5b790180f01eb39423352"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-session-lifecycle-deep-link-profile-reload.png",
+          "sha256": "08bf67e4c741960366fd8997ee8889f1b731bc9f9ccc86aae09161bef25c5194"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-session-lifecycle-offline-visible-error.png",
+          "sha256": "c983932b8ca870c8982d2e11b0cb3a0ef00491a18e72adb31e5310adf14b9229"
+        },
+        {
+          "file": "verified-accounts/screenshots/fresh-final-tenant-verification-verified-fixed-intent.png",
+          "sha256": "2fe47bc1e44f4e1f6f63eff42a907d11ac590cdea47c189bdd54ca7de3aef31f"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-owner-credit-message-presentations-not-threshold-decisions-before-notifications.png",
+          "sha256": "f25c5772e71250a14d3b009ab190cbd7289b470ceb5baab904f45f40d8638f0c"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-owner-credit-message-presentations-not-threshold-decisions-genuine-UI-static30-and10-presentations.png",
+          "sha256": "c0eb87d9e08cac1a04de9ea97844cdd285706b57cf5678e89b7cb12c59a725b2"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-owner-fixed-consumption-input-not-financial-rule-before-supply-status.png",
+          "sha256": "0555b95de4845165cf46e73c889887ce4713aa7ce5a75251da7562e894a14658"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-owner-fixed-consumption-input-not-financial-rule-explicit-operator-credit-input-no-posting.png",
+          "sha256": "f25c5772e71250a14d3b009ab190cbd7289b470ceb5baab904f45f40d8638f0c"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-tenant-credit-message-presentations-not-threshold-decisions-before-notifications.png",
+          "sha256": "64dd23559e555d39a2a6c445ed13950e2185ad3c81d9bb4b44291cbeda296b59"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-tenant-credit-message-presentations-not-threshold-decisions-genuine-UI-static30-and10-presentations.png",
+          "sha256": "0892c6602b0059d1b0702d34b4d301f5adf18f019b926908fde3f11848804ace"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-tenant-fixed-consumption-input-not-financial-rule-before-supply-status.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "verified-accounts/screenshots/prepaid-template-tenant-fixed-consumption-input-not-financial-rule-explicit-operator-credit-input-no-posting.png",
+          "sha256": "64dd23559e555d39a2a6c445ed13950e2185ad3c81d9bb4b44291cbeda296b59"
+        }
+      ],
+      "status": "PASS",
+      "steps": [
+        {
+          "sdk_uid_matches_backend": true,
+          "status": "PASS",
+          "step": "fresh_registration_unverified_no_role"
+        },
+        {
+          "status": "PASS",
+          "step": "different_first_choice409_and_unverified_onboarding403"
+        },
+        {
+          "sdk_uid_matches_backend": true,
+          "status": "PASS",
+          "step": "fresh_registration_unverified_no_role"
+        },
+        {
+          "status": "PASS",
+          "step": "same_tab_refresh_restores_uid_and_server_choice"
+        },
+        {
+          "status": "PASS",
+          "step": "email_action_via_real_emulator_browser_and_app_refresh"
+        },
+        {
+          "status": "PASS",
+          "step": "verified_roleless_reload_keeps_original_intent"
+        },
+        {
+          "role": "OWNER",
+          "status": "PASS",
+          "step": "secure_onboarding_and_authoritative_dashboard"
+        },
+        {
+          "status": "PASS",
+          "step": "onboarded_reload_preserves_session_and_server_authorized_dashboard"
+        },
+        {
+          "status": "PASS",
+          "step": "logout_actual_SDK_session_cleared_and_same_uid_login"
+        },
+        {
+          "status": "PASS",
+          "step": "own_profile_management_without_role_change"
+        },
+        {
+          "status": "PASS",
+          "step": "real_profile_conflict409_reloads_authoritative_revision_and_allows_safe_save"
+        },
+        {
+          "status": "PASS",
+          "step": "responsive_rebuild_keeps_authorized_profile_route"
+        },
+        {
+          "status": "PASS",
+          "step": "password_change_wrong_reauthentication_denied_valid_change_old_password_denied"
+        },
+        {
+          "status": "PASS",
+          "step": "consumed_and_invalid_action_codes_rejected_by_real_SDK"
+        },
+        {
+          "provider_action_completion": "real SDK confirmPasswordReset against demo Auth emulator; no real mail",
+          "status": "PASS",
+          "step": "real_Web_SDK_password_reset_old_password_denied_new_password_login"
+        },
+        {
+          "status": "PASS",
+          "step": "independent_tab_has_no_SESSION_user_original_tab_remains_signed_in"
+        },
+        {
+          "not_natural_one_hour_expiry": true,
+          "status": "PASS",
+          "step": "real_SDK_forced_token_refresh_keeps_current_authority"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_UI_disconnect_error_and_reconnect_retry_same_identity"
+        },
+        {
+          "status": "PASS",
+          "step": "profile_role_UID_injection422_and_permanent_role_switch409"
+        },
+        {
+          "status": "PASS",
+          "step": "supported_account_deep_link_and_reload_restore_verified_account_route"
+        }
+      ],
+      "suite": "verified-accounts"
+    },
+    {
+      "case": "fresh-final-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "a2107e78765b237320cea3aae8a2324cfce26b56813837f90f3743d0c7b70aeb",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "sdk_uid_matches_backend": true,
+          "status": "PASS",
+          "step": "fresh_registration_unverified_no_role"
+        },
+        {
+          "status": "PASS",
+          "step": "different_first_choice409_and_unverified_onboarding403"
+        },
+        {
+          "sdk_uid_matches_backend": true,
+          "status": "PASS",
+          "step": "fresh_registration_unverified_no_role"
+        },
+        {
+          "status": "PASS",
+          "step": "same_tab_refresh_restores_uid_and_server_choice"
+        },
+        {
+          "sdk_uid_matches_backend": true,
+          "status": "PASS",
+          "step": "fresh_registration_unverified_no_role"
+        },
+        {
+          "status": "PASS",
+          "step": "tab_close_ends_SESSION_and_relogin_restores_same_intent"
+        },
+        {
+          "status": "PASS",
+          "step": "email_action_via_real_emulator_browser_and_app_refresh"
+        },
+        {
+          "status": "PASS",
+          "step": "verified_roleless_reload_keeps_original_intent"
+        },
+        {
+          "role": "TENANT",
+          "status": "PASS",
+          "step": "secure_onboarding_and_authoritative_dashboard"
+        },
+        {
+          "status": "PASS",
+          "step": "onboarded_reload_preserves_session_and_server_authorized_dashboard"
+        },
+        {
+          "status": "PASS",
+          "step": "logout_actual_SDK_session_cleared_and_same_uid_login"
+        },
+        {
+          "status": "PASS",
+          "step": "own_profile_management_without_role_change"
+        },
+        {
+          "status": "PASS",
+          "step": "real_profile_conflict409_reloads_authoritative_revision_and_allows_safe_save"
+        },
+        {
+          "status": "PASS",
+          "step": "responsive_rebuild_keeps_authorized_profile_route"
+        },
+        {
+          "status": "PASS",
+          "step": "password_change_wrong_reauthentication_denied_valid_change_old_password_denied"
+        },
+        {
+          "status": "PASS",
+          "step": "consumed_and_invalid_action_codes_rejected_by_real_SDK"
+        },
+        {
+          "provider_action_completion": "real SDK confirmPasswordReset against demo Auth emulator; no real mail",
+          "status": "PASS",
+          "step": "real_Web_SDK_password_reset_old_password_denied_new_password_login"
+        },
+        {
+          "status": "PASS",
+          "step": "independent_tab_has_no_SESSION_user_original_tab_remains_signed_in"
+        },
+        {
+          "not_natural_one_hour_expiry": true,
+          "status": "PASS",
+          "step": "real_SDK_forced_token_refresh_keeps_current_authority"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_UI_disconnect_error_and_reconnect_retry_same_identity"
+        },
+        {
+          "status": "PASS",
+          "step": "profile_role_UID_injection422_and_permanent_role_switch409"
+        },
+        {
+          "status": "PASS",
+          "step": "supported_account_deep_link_and_reload_restore_verified_account_route"
+        }
+      ],
+      "suite": "verified-accounts"
+    },
+    {
+      "case": "prepaid-template-owner",
+      "real_sdk": true,
+      "result_file_sha256": "b97e86798956a72fe9a1fde5370c6e0801b40f1f829bc9c7b13110b3aed603ea",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "status": "PASS",
+          "step": "fixed_operator_credit10000_to8500_presented_without_financial_or_denominator_claim"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_UI30_10_template_presentations_no_threshold_evaluation_no_cycle_invented"
+        }
+      ],
+      "suite": "verified-accounts"
+    },
+    {
+      "case": "prepaid-template-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "88e31e0e639963737a06d7e82c90d29725161f3234d6f5a6fd653ddd0488a108",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "status": "PASS",
+          "step": "fixed_operator_credit10000_to8500_presented_without_financial_or_denominator_claim"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_UI30_10_template_presentations_no_threshold_evaluation_no_cycle_invented"
+        }
+      ],
+      "suite": "verified-accounts"
+    },
+    {
+      "case": "fyp-owner",
+      "real_sdk": true,
+      "result_file_sha256": "6545f100b1644628d91c95b1bdc4a5b4bee5113547a2b3f4ace6c52d349ed27f",
+      "screenshots": [
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-alerts-before-alert-rules.png",
+          "sha256": "e11e4028a4bbb4e6ac9a25208990bd08dc7d3de81403a278435f5a80d34dc5a2"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-alerts-history.png",
+          "sha256": "be92b3af336a5940137617f3f83e5e972729d921110ca58b595b4d31215c0d0e"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-quarantined-monitoring-actual-counter-quarantine.png",
+          "sha256": "328f0eee7c20c9e7d724ac3915b97349148fedda00bd871d5e516244b599c4c6"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-quarantined-monitoring-before-monitoring.png",
+          "sha256": "c9f6c66c5ad64ab3a655ad414ba15295ec2d4152c96366b74146d723046105f6"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-quarantined-monitoring-before-sign-out.png",
+          "sha256": "328f0eee7c20c9e7d724ac3915b97349148fedda00bd871d5e516244b599c4c6"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-reports-actual-cost.png",
+          "sha256": "e11e4028a4bbb4e6ac9a25208990bd08dc7d3de81403a278435f5a80d34dc5a2"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-reports-before-reports.png",
+          "sha256": "5bdeb662ae884116cddc4bec32c3aede80309ac7e17e70f538be681f972f7604"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-reports-monthly-trend.png",
+          "sha256": "e11e4028a4bbb4e6ac9a25208990bd08dc7d3de81403a278435f5a80d34dc5a2"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-stale-monitoring-actual-stale-no-supply-inference.png",
+          "sha256": "c9f6c66c5ad64ab3a655ad414ba15295ec2d4152c96366b74146d723046105f6"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-owner-stale-monitoring-before-monitoring.png",
+          "sha256": "be92b3af336a5940137617f3f83e5e972729d921110ca58b595b4d31215c0d0e"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-alerts-before-alert-rules.png",
+          "sha256": "0ca122e0fbfdb9e98c4c541efc13b9b88a45f32d0255af398e09719798216a33"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-alerts-history.png",
+          "sha256": "b37d4cbfc091230d03f6add1ae1ddf60178092d92e0029ea67e555b9281a5a9b"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-reports-actual-cost.png",
+          "sha256": "cfb4a0c1b35b83b97a11381ec56e849b3e386ed46df2f279319dc87660315a2f"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-reports-before-reports.png",
+          "sha256": "3702c0825cc8bececca7e92d8067e2003926296dab6ce23fbcba5dfb75e89188"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-reports-monthly-trend.png",
+          "sha256": "2f65f70404a217905e3a2128ff3831b908f8a4bf68fbb83da3c27a698c8552a5"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-revoked-report-before-reports.png",
+          "sha256": "9827b85a060eeb116f20c2371d30cc16a4d0eab5eb10a653c5802c31c7632803"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-revoked-report-before-sign-out.png",
+          "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-revoked-report-protected-scope-cleared.png",
+          "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-stale-monitoring-actual-stale-no-supply-inference.png",
+          "sha256": "9827b85a060eeb116f20c2371d30cc16a4d0eab5eb10a653c5802c31c7632803"
+        },
+        {
+          "file": "integrated-reports/screenshots/fyp-tenant-stale-monitoring-before-monitoring.png",
+          "sha256": "b37d4cbfc091230d03f6add1ae1ddf60178092d92e0029ea67e555b9281a5a9b"
+        }
+      ],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "OWNER",
+          "status": "PASS",
+          "step": "actual_SDK_login_and_role_dashboard",
+          "width": 1440
+        },
+        {
+          "status": "PASS",
+          "step": "actual_per_point_Today_7day_month_and_partial_cost"
+        },
+        {
+          "revision": 2,
+          "status": "PASS",
+          "step": "Owner_real_rule_edit_CAS"
+        },
+        {
+          "status": "PASS",
+          "step": "real_scoped_rule_history_and_private_point_boundary"
+        },
+        {
+          "age_seconds": 125,
+          "status": "PASS",
+          "step": "actual_elapsed_stale_reading_supply_UNKNOWN"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_counter_quarantine_presentation"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_SDK_logout_clears_identity"
+        }
+      ],
+      "suite": "integrated-reports"
+    },
+    {
+      "case": "fyp-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "c5337f958477604cf86b6ab4914a7689e2d5074bf14024e807e27ab87022167a",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "TENANT",
+          "status": "PASS",
+          "step": "actual_SDK_login_and_role_dashboard",
+          "width": 390
+        },
+        {
+          "status": "PASS",
+          "step": "actual_per_point_Today_7day_month_and_partial_cost"
+        },
+        {
+          "status": "PASS",
+          "step": "Tenant_no_configuration_controls"
+        },
+        {
+          "status": "PASS",
+          "step": "real_scoped_rule_history_and_private_point_boundary"
+        },
+        {
+          "age_seconds": 159,
+          "status": "PASS",
+          "step": "actual_elapsed_stale_reading_supply_UNKNOWN"
+        },
+        {
+          "status": "PASS",
+          "step": "same_token_revocation_clears_real_report_and_nested_routes"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_SDK_logout_clears_identity"
+        }
+      ],
+      "suite": "integrated-reports"
+    },
+    {
+      "case": "pilot-owner",
+      "real_sdk": true,
+      "result_file_sha256": "e0da0023942a238beaf9f5dd5ef7c5c7afa2a2dd38669cc47267b340ae7bef33",
+      "screenshots": [
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-actual-HTTPS-pilot-monitoring-before-monitoring.png",
+          "sha256": "86f428419c93647fa87016a2e151004fe1651d85924cf3d5d81b5db298aa8784"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-actual-HTTPS-pilot-monitoring-sensor-status-and-origin.png",
+          "sha256": "c28bb254159357628e2bd5faf0ef2f53c41fc58fdf9e87fd9cab5f39af11bf3a"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-actual-empty-point-before-monitoring.png",
+          "sha256": "788ae0520c752a07cef6eed36d137fe7f5321825f84123c78f490106bd3cd9dc"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-actual-empty-point-no-reading-not-zero.png",
+          "sha256": "299f4b7c9036c71230d3ab92943e8cdb6fe25e684446f8fb18260184068c9186"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-pilot-reports-before-reports.png",
+          "sha256": "c28bb254159357628e2bd5faf0ef2f53c41fc58fdf9e87fd9cab5f39af11bf3a"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-pilot-reports-pricing-boundary.png",
+          "sha256": "788ae0520c752a07cef6eed36d137fe7f5321825f84123c78f490106bd3cd9dc"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-scope-and-session-before-overview.png",
+          "sha256": "299f4b7c9036c71230d3ab92943e8cdb6fe25e684446f8fb18260184068c9186"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-owner-scope-and-session-before-sign-out.png",
+          "sha256": "c35204c15f5f4eb7ebffd612f309d5a2b113babfd430bce69cd813d7ff82bb4f"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-actual-HTTPS-pilot-monitoring-before-monitoring.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-actual-HTTPS-pilot-monitoring-sensor-status-and-origin.png",
+          "sha256": "30c13358e6177aad7b5622df8ebd750ebf8062acd24c8cb91ae2ad2d59c56aa3"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-actual-revocation-polled-data-cleared.png",
+          "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-actual-stale-monitoring-actual-elapsed-stale.png",
+          "sha256": "13bd4624081bbd4f819f8efe681d1d491c9564559131178ee6fb9b05362f8d13"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-actual-stale-monitoring-before-monitoring.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-pilot-reports-before-reports.png",
+          "sha256": "30c13358e6177aad7b5622df8ebd750ebf8062acd24c8cb91ae2ad2d59c56aa3"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-pilot-reports-pricing-boundary.png",
+          "sha256": "4d2fe0a7252aed2b3f4fb701a9340fa04094ff4bf7d21c8760eea413f5a6d6cd"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-refresh-after-revocation-restored.png",
+          "sha256": "3702c0825cc8bececca7e92d8067e2003926296dab6ce23fbcba5dfb75e89188"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-scope-and-session-before-overview.png",
+          "sha256": "4d2fe0a7252aed2b3f4fb701a9340fa04094ff4bf7d21c8760eea413f5a6d6cd"
+        },
+        {
+          "file": "integrated-telemetry/screenshots/pilot-tenant-scope-and-session-before-sign-out.png",
+          "sha256": "d251d91d0828d16d470c005290db79e3401b824c61736744c1446a22445782f1"
+        }
+      ],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "OWNER",
+          "status": "PASS",
+          "step": "actual_SDK_login_and_role_dashboard",
+          "width": 1440
+        },
+        {
+          "seconds_after_navigation": 2.303,
+          "status": "PASS",
+          "step": "real_TLS_ingested_data_visible_in_original_Flutter_UI"
+        },
+        {
+          "status": "PASS",
+          "step": "pilot_report_and_simulator_cost_separation"
+        },
+        {
+          "status": "PASS",
+          "step": "genuine_empty_measurements_remain_unknown"
+        },
+        {
+          "private_point_status": 200,
+          "status": "PASS",
+          "step": "actual_current_scope"
+        },
+        {
+          "status": "PASS",
+          "step": "logout_login_original_account_and_dashboard"
+        }
+      ],
+      "suite": "integrated-telemetry"
+    },
+    {
+      "case": "pilot-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "5dfe936a4dc92fe374f72b87c7a8225153f5b2665da9e336dc9daec9524ddf7a",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "TENANT",
+          "status": "PASS",
+          "step": "actual_SDK_login_and_role_dashboard",
+          "width": 390
+        },
+        {
+          "seconds_after_navigation": 2.554,
+          "status": "PASS",
+          "step": "real_TLS_ingested_data_visible_in_original_Flutter_UI"
+        },
+        {
+          "status": "PASS",
+          "step": "pilot_report_and_simulator_cost_separation"
+        },
+        {
+          "private_point_status": 404,
+          "status": "PASS",
+          "step": "actual_current_scope"
+        },
+        {
+          "status": "PASS",
+          "step": "logout_login_original_account_and_dashboard"
+        },
+        {
+          "age_seconds": 121,
+          "status": "PASS",
+          "step": "genuine_elapsed_time_stale_data_is_not_current"
+        },
+        {
+          "status": "PASS",
+          "step": "genuine_same_token_revocation_clears_monitoring"
+        },
+        {
+          "status": "PASS",
+          "step": "real_refresh_retains_identity_but_not_revoked_access"
+        }
+      ],
+      "suite": "integrated-telemetry"
+    },
+    {
+      "case": "control-owner",
+      "real_sdk": true,
+      "result_file_sha256": "6f1998b8f9b4ce5181ab8dd14a9250366be59a8558c50326fafa2eec72cdc6ef",
+      "screenshots": [
+        {
+          "file": "integrated-control/screenshots/control-owner-actual-sdk-login-before-supply-status.png",
+          "sha256": "86f428419c93647fa87016a2e151004fe1651d85924cf3d5d81b5db298aa8784"
+        },
+        {
+          "file": "integrated-control/screenshots/control-owner-expiry-offline-and-fictional-observation-fictional-confirmation-physical-unknown.png",
+          "sha256": "42c8ab3fe7626da51d419948a4c1d477d51513920300e346edc794f2ab14a85d"
+        },
+        {
+          "file": "integrated-control/screenshots/control-owner-owner-start-and-stop-fictional-stopped-owner-desktop.png",
+          "sha256": "8a198ba8dc1689bbdc2f9e72f2f87f82cf1b9bf26c071880fde2c5c86de43126"
+        },
+        {
+          "file": "integrated-control/screenshots/control-owner-refresh-retains-demo-before-supply-status.png",
+          "sha256": "233f5bf31cb19f0816fd01ebef4361136bafa61cbf177b6c3ce4db232b0b1078"
+        },
+        {
+          "file": "integrated-control/screenshots/control-owner-safety-restore-blocked-safety-blocked-restoration.png",
+          "sha256": "f64b0a71dd1bec88aa288d078d9048e71c22bc45ea5cd8294a773693576f736a"
+        },
+        {
+          "file": "integrated-control/screenshots/control-tenant-actual-sdk-login-before-supply-status.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "integrated-control/screenshots/control-tenant-post-effect503-safe-retry-genuine-injected503.png",
+          "sha256": "2a60e7efccdbc9fecb745eba11c948b10c977e7a0765c24883a071385b4426c2"
+        },
+        {
+          "file": "integrated-control/screenshots/control-tenant-post-effect503-safe-retry-tenant-mobile-credit-and-owner-stop.png",
+          "sha256": "a339f8f24d1ee588459dabf002b650157623498e8bb10929c7c05d849cc4a1c7"
+        },
+        {
+          "file": "integrated-control/screenshots/control-tenant-same-token-scope-revocation-same-token-revoked-demo-cleared.png",
+          "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+        }
+      ],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "OWNER",
+          "status": "PASS",
+          "step": "genuine_SDK_login_and_authoritative_dashboard",
+          "width": 1440
+        },
+        {
+          "status": "PASS",
+          "step": "actual_owner_start_and_confirmed_synthetic_stop"
+        },
+        {
+          "status": "PASS",
+          "step": "real_Owner_poll_observes_same_demo_and_preserved_stop"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_browser_refresh_restores_server_demo_without_new_role_or_reset"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_API_and_UI_restoration_cannot_clear_safety_or_owner_stop"
+        },
+        {
+          "status": "PASS",
+          "step": "expired_commands_and_offline_do_not_execute_receipt_is_not_observation"
+        }
+      ],
+      "suite": "integrated-control"
+    },
+    {
+      "case": "control-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "eaddf680c626343f70c934300bca562eeedaf14cc7df8de5704f3bd3483df981",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "TENANT",
+          "status": "PASS",
+          "step": "genuine_SDK_login_and_authoritative_dashboard",
+          "width": 390
+        },
+        {
+          "fictional_credit_sen": 11000,
+          "payload_sha256": "fe73777896df6c402c7bc05f55b81d047e14bba633d39dbaea0c10fbf0fbe093",
+          "status": "PASS",
+          "step": "real_HTTP503_after_synthetic_effect_same_key_retry_once"
+        },
+        {
+          "status": 403,
+          "step": "genuine_Tenant_token_cannot_restore_or_control"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_current_tenancy_end_same_token404_clears_all_demo_credit"
+        }
+      ],
+      "suite": "integrated-control"
+    },
+    {
+      "case": "analysis-owner",
+      "real_sdk": true,
+      "result_file_sha256": "9571f53d4fc373f9ead47635a1e3259d95a4d20669eed19e234940acd81b4ba4",
+      "screenshots": [
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-actual-sdk-authorized-analysis-before-energy-insights.png",
+          "sha256": "86f428419c93647fa87016a2e151004fe1651d85924cf3d5d81b5db298aa8784"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-actual-sdk-authorized-analysis-grounded-partial-week-insight.png",
+          "sha256": "4d0abe25f2fe0ce7cfee231aa283f67b32ee8ead68880fa8f0b273162c45de6c"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-actual-sdk-authorized-analysis-real-learned-model-partial-synthetic-input.png",
+          "sha256": "882ec0b513f6b5e4b4cfe22e77843df7bedc2238ae3a2504125fc70e416abd1c"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-durable-private-inbox-and-mock-delivery-before-notifications.png",
+          "sha256": "75cb025aa35082d1f212928a2f5f123da8eaa0eee33b8b1e5b0473bfcf0e6fb1"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-durable-private-inbox-and-mock-delivery-persisted-notification-not-external-FCM.png",
+          "sha256": "5c5a900db060f6898c3924f9fef8ddb55df2945d4e5c461a02eba772d8769829"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-immutable-evaluation-and-statistical-history-before-energy-insights.png",
+          "sha256": "ec18e351455924b35faf7fb353a6a8a3970a85d864b9abc18757d7ff166813c3"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-insufficient-history-not-zero-before-energy-insights.png",
+          "sha256": "4d0abe25f2fe0ce7cfee231aa283f67b32ee8ead68880fa8f0b273162c45de6c"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-owner-insufficient-history-not-zero-genuine-insufficient-pilot-history.png",
+          "sha256": "ec18e351455924b35faf7fb353a6a8a3970a85d864b9abc18757d7ff166813c3"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-actual-sdk-authorized-analysis-before-energy-insights.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-actual-sdk-authorized-analysis-grounded-partial-week-insight.png",
+          "sha256": "a5d342093acfb32d2044564a4e44ff37da7ea95f0c3022df35c90a012cd5435c"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-actual-sdk-authorized-analysis-real-learned-model-partial-synthetic-input.png",
+          "sha256": "9d491973e062a8ba3709da12670d4d6f923f2361b9e0db7db5ef2ab8f12f3a89"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-browser-refresh-restores-private-history-before-notifications.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-durable-private-inbox-and-mock-delivery-before-notifications.png",
+          "sha256": "1d0f1722a9932e5e61ae508dd5236dba1dc3c35ca150aa489d091651c96a5941"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-durable-private-inbox-and-mock-delivery-persisted-notification-not-external-FCM.png",
+          "sha256": "7936bacd0c4ee07502acf7cef53e3eff176ab9ff8e2969241abf687b3a549636"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-immutable-evaluation-and-statistical-history-before-energy-insights.png",
+          "sha256": "3113781191546c743a9f0157300b6d4104fd0fc44a5c1367c3e7189aaf363cdb"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-insufficient-history-not-zero-before-energy-insights.png",
+          "sha256": "a5d342093acfb32d2044564a4e44ff37da7ea95f0c3022df35c90a012cd5435c"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-insufficient-history-not-zero-genuine-insufficient-pilot-history.png",
+          "sha256": "3113781191546c743a9f0157300b6d4104fd0fc44a5c1367c3e7189aaf363cdb"
+        },
+        {
+          "file": "integrated-analysis/screenshots/analysis-tenant-same-token-current-tenancy-revocation-actual404-private-inbox-cleared.png",
+          "sha256": "ef8853d4810f7d101e9f57ee9c9e12c97aa2eb05fafe5f691c4148924a37c392"
+        }
+      ],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "OWNER",
+          "status": "PASS",
+          "step": "genuine_SDK_API_and_UI_learned_model_with_correct_partial_provenance",
+          "width": 1440
+        },
+        {
+          "status": "PASS",
+          "step": "actual_scoped_observed_week_comparison_not_generic_or_complete_household_claim"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_sparse_pilot_history_has_no_invented_forecast_or_zero"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_persisted_evaluation_and_scoped_statistical_history"
+        },
+        {
+          "read_and_mock_delivery": false,
+          "status": "PASS",
+          "step": "actual_notification_persisted_and_presented_mock_only"
+        },
+        {
+          "status": "PASS",
+          "step": "per_recipient_read_and_delivery_state_are_independent"
+        }
+      ],
+      "suite": "integrated-analysis"
+    },
+    {
+      "case": "analysis-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "4e05ec22b175b9a57733aafd8de0b4b08e0a81a64520ab1c1d2d916601ac3601",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "role": "TENANT",
+          "status": "PASS",
+          "step": "genuine_SDK_API_and_UI_learned_model_with_correct_partial_provenance",
+          "width": 390
+        },
+        {
+          "status": "PASS",
+          "step": "actual_scoped_observed_week_comparison_not_generic_or_complete_household_claim"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_sparse_pilot_history_has_no_invented_forecast_or_zero"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_persisted_evaluation_and_scoped_statistical_history"
+        },
+        {
+          "read_and_mock_delivery": true,
+          "status": "PASS",
+          "step": "actual_notification_persisted_and_presented_mock_only"
+        },
+        {
+          "status": "PASS",
+          "step": "per_recipient_read_and_delivery_state_are_independent"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_reload_preserves_identity_and_durable_read_mock_state"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_scope_revocation_clears_inbox_and_denies_same_token_history"
+        }
+      ],
+      "suite": "integrated-analysis"
+    },
+    {
+      "case": "software-owner",
+      "real_sdk": true,
+      "result_file_sha256": "2702fd6c9d18ff0a96185319a72dd659d9c28c571a114a6198209bcb3b7a1fc7",
+      "screenshots": [
+        {
+          "file": "current-core/screenshots/software-owner-actual-property-room-monitoring-point-forms-actual-created-property-room-point.png",
+          "sha256": "6fbd37f5cc7dd2cf30e588051da1351027c46bea35d48fccaa0b45819ef21e8e"
+        },
+        {
+          "file": "current-core/screenshots/software-owner-actual-property-room-monitoring-point-forms-before-properties.png",
+          "sha256": "5bdeb662ae884116cddc4bec32c3aede80309ac7e17e70f538be681f972f7604"
+        },
+        {
+          "file": "current-core/screenshots/software-owner-actual-tenancy-revocation-before-properties.png",
+          "sha256": "7cdfcbcb8682e264c4a7665160003b13c91525d319ed73c1f4fb90fe0b2ac0ea"
+        },
+        {
+          "file": "current-core/screenshots/software-owner-actual-tenancy-revocation-before-sign-out.png",
+          "sha256": "7cdfcbcb8682e264c4a7665160003b13c91525d319ed73c1f4fb90fe0b2ac0ea"
+        },
+        {
+          "file": "current-core/screenshots/software-owner-startup-genuine-sdk-pending-visible-progress.png",
+          "sha256": "e94a4962daba8d80e8af7809f935a2918e07f0ee9b8f93b1a96ad0e02e3d3be6"
+        },
+        {
+          "file": "current-core/screenshots/software-tenant-actual-join-request-before-properties.png",
+          "sha256": "3702c0825cc8bececca7e92d8067e2003926296dab6ce23fbcba5dfb75e89188"
+        },
+        {
+          "file": "current-core/screenshots/software-tenant-actual-manual-simulated-wallet-actual-posted-manual-simulated-wallet-history.png",
+          "sha256": "4d3444e69307c60cdb5c5ac2dac5ce2176f6bcd7948d1a663bfb3dbee96308ab"
+        },
+        {
+          "file": "current-core/screenshots/software-tenant-actual-manual-simulated-wallet-before-finance.png",
+          "sha256": "72048becdb837a2c9f1602ef319f8cbbf4803b5e84455a116fbb9fd43f0b0b08"
+        },
+        {
+          "file": "current-core/screenshots/software-tenant-actual-manual-simulated-wallet-before-sign-out.png",
+          "sha256": "3702c0825cc8bececca7e92d8067e2003926296dab6ce23fbcba5dfb75e89188"
+        }
+      ],
+      "status": "PASS",
+      "steps": [
+        {
+          "status": "PASS",
+          "step": "actual_loading_UI_before_genuine_SDK_release_no_fixture_or_auth_bypass"
+        },
+        {
+          "status": "PASS",
+          "step": "real_UI_property_unit_prepaid_configuration_without_physical_coverage_claim"
+        },
+        {
+          "status": "PASS",
+          "step": "operator_provisioned_local_logical_device_assigned_through_real_UI"
+        },
+        {
+          "status": "PASS",
+          "step": "real_UI_invitation_and_explicit_scope_approval"
+        },
+        {
+          "status": "PASS",
+          "step": "real_UI_revocation_does_not_revoke_Tenant_personal_wallet"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_logout_login_session_recovery"
+        }
+      ],
+      "suite": "current-core"
+    },
+    {
+      "case": "software-tenant",
+      "real_sdk": true,
+      "result_file_sha256": "0bd608590983eef2b28356926cec03be138de10d375186cfbca577f1e478ae04",
+      "screenshots": [],
+      "status": "PASS",
+      "steps": [
+        {
+          "status": "PASS",
+          "step": "pending_denied_then_authorized_only_after_Owner_approval"
+        },
+        {
+          "status": "PASS",
+          "step": "real_UI_manual_request_separate_verifier_and_exactly_one_history_entry"
+        },
+        {
+          "status": "PASS",
+          "step": "same_token_revoked_point_scope_personal_wallet_remains_owned"
+        },
+        {
+          "status": "PASS",
+          "step": "actual_logout_login_session_recovery"
+        }
+      ],
+      "suite": "current-core"
+    }
+  ],
+  "classification": "SOFTWARE LOCAL EVIDENCE; NOT CLOUD/HARDWARE/NATIVE ACCEPTANCE",
+  "commands": [
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests/test_ambiguous_commit_safety.py",
+        "-q",
+        "--junitxml=/tmp/eazy-software-stabilization-20261202/ambiguous-commit.xml"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 2.646,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:00:25.112464+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/ambiguous-commit-new-cases.log",
+      "log_sha256": "e22e0cf7913c0c1b9149acd79f4e395040c266cce4eb20936019a1e98fc1d5ba",
+      "name": "ambiguous-commit-new-cases",
+      "start_time_basis": "derived from recorded finish UTC and monotonic elapsed; initial runner label corrected",
+      "start_utc": "2026-12-02T08:00:22.466464+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests/test_ambiguous_commit_safety.py",
+        "-q",
+        "--junitxml=/tmp/eazy-software-stabilization-20261202/ambiguous-commit-targeted.xml"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 1.31,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:01:19.628984+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/ambiguous-commit-targeted-posting.log",
+      "log_sha256": "15c21272208370f835d7689e71237c9b1235b436f6dd71c7708ae2278f13c36c",
+      "name": "ambiguous-commit-targeted-posting",
+      "start_time_basis": "derived from recorded finish UTC and monotonic elapsed; initial runner label corrected",
+      "start_utc": "2026-12-02T08:01:18.318984+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "not emulator",
+        "--junitxml=/tmp/eazy-software-stabilization-20261202/backend-initial.xml",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 32.7,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:02:18.732007+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/complete-backend-initial.log",
+      "log_sha256": "5bc633cda27588089a87f3c1b1442030718fae05eb32a97b8623d3371adc9b84",
+      "name": "complete-backend-initial",
+      "start_time_basis": "derived from recorded finish UTC and monotonic elapsed; initial runner label corrected",
+      "start_utc": "2026-12-02T08:01:46.032007+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 37.078,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:04:50.061596+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/genuine-web-build.log",
+      "log_sha256": "9540f7f037605b3b56cc182a6608121588d2be375542a6725ce2c0f07b4ae302",
+      "name": "genuine-web-build",
+      "start_time_basis": "derived from recorded finish UTC and monotonic elapsed; initial runner label corrected",
+      "start_utc": "2026-12-02T08:04:12.983596+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/stress-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "/tmp/eazy-software-stabilization-20261202/stress_supervisor.py"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 363.093,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:05:27.765905+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/genuine-wallet-and-binding-100.log",
+      "log_sha256": "4c549e105bbd6229c51887d71aa08814e676d0e5e9a846e58eb868abe946eea9",
+      "name": "genuine-wallet-and-binding-100",
+      "start_time_basis": "derived from recorded finish UTC and monotonic elapsed; initial runner label corrected",
+      "start_utc": "2026-12-02T07:59:24.672905+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/full-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "emulator",
+        "--run-emulator",
+        "--junitxml=/tmp/eazy-software-stabilization-20261202/emulators-full.xml",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 79.503,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:07:04.738816+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/complete-genuine-emulators.log",
+      "log_sha256": "43336b679c39277cb2d74c4b65780fbcb31f7c23c8f416a3de851a8bf2a3d11a",
+      "name": "complete-genuine-emulators",
+      "start_time_basis": "derived from recorded finish UTC and monotonic elapsed; initial runner label corrected",
+      "start_utc": "2026-12-02T08:05:45.235816+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-web-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-web",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 113.842,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:09:42.873275+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-web-workflows.log",
+      "log_sha256": "f1ba0400c975d74041bfcbcf9a28bacacd271444418ffaa0bb89fea3cbc19826",
+      "name": "actual-software-web-workflows",
+      "start_utc": "2026-12-02T08:07:49.031299+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "test/workspace_refresh_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 6.997,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:11:32.455630+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/reproduce-workspace-tab-reset.log",
+      "log_sha256": "175dd48f6425dd7915d63d8c5b35cec9a6e592d82f1875a50ef1df1162f226f9",
+      "name": "reproduce-workspace-tab-reset",
+      "start_utc": "2026-12-02T08:11:25.458936+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "test/workspace_refresh_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 5.972,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:12:08.253716+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/verify-workspace-navigation-fix.log",
+      "log_sha256": "436108436088b78bf54515fdb70dbf177b91d70932ce805808a02a0808af6bc0",
+      "name": "verify-workspace-navigation-fix",
+      "start_utc": "2026-12-02T08:12:02.281261+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 2.874,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:12:45.882399+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/flutter-analysis-tab-fix.log",
+      "log_sha256": "ac16c117c25fad229129016bfa7daa211957990f34e12daf6d78ea525aede99d",
+      "name": "flutter-analysis-tab-fix",
+      "start_utc": "2026-12-02T08:12:43.008673+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 35.389,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:13:21.308473+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/flutter-full-tab-fix.log",
+      "log_sha256": "4504220cf0abfdc0e94b8362fc32bd51f30dcaf8aaf0cd945906a066507f2902",
+      "name": "flutter-full-tab-fix",
+      "start_utc": "2026-12-02T08:12:45.919577+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 33.58,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:13:54.918171+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/genuine-web-build-tab-fix.log",
+      "log_sha256": "b178a6370ec53d849c11befab68d4155ad020a82703943f4b752a85c95e030a0",
+      "name": "genuine-web-build-tab-fix",
+      "start_utc": "2026-12-02T08:13:21.337789+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-web-tab-fix-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-web-tab-fix",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 113.409,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:16:17.019054+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-web-tab-fix.log",
+      "log_sha256": "048ca426734cde451056cbb5ed2ec3037c6b45f331c17bf9110631e745e6487a",
+      "name": "actual-software-web-tab-fix",
+      "start_utc": "2026-12-02T08:14:23.609895+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-web-accessibility-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-web-accessibility",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 110.625,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:19:10.867271+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-web-accessibility.log",
+      "log_sha256": "50506541ea71fe0ab9f915ade2f2fded4dd6e5045989f759d58dec5d699d0b91",
+      "name": "actual-software-web-accessibility",
+      "start_utc": "2026-12-02T08:17:20.242677+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-web-semantic-groups-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-web-semantic-groups",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 12.542,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:20:03.235103+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-web-semantic-groups.log",
+      "log_sha256": "f6d25d9ed0b9bbd30481a43289d871a8726582407b6a42a0ab7715e06f479004",
+      "name": "actual-software-web-semantic-groups",
+      "start_utc": "2026-12-02T08:19:50.693195+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-web-core-final-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-web-core-final",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 132.022,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:24:21.816188+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-web-core-final.log",
+      "log_sha256": "ceedfaf69ea541ccb744fc8dc565484b738d2acbdb2c3cba217c54731a6bbf28",
+      "name": "actual-software-web-core-final",
+      "start_utc": "2026-12-02T08:22:09.794196+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/matrix-telemetry-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "telemetry",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/matrix-telemetry",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 208.921,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:28:54.679653+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/matrix-telemetry.log",
+      "log_sha256": "fe90d46a22b73a6a9c19d07171857e9da4c375dd2e22b6891b19921bb8489b4a",
+      "name": "matrix-telemetry",
+      "start_utc": "2026-12-02T08:25:25.758751+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/matrix-telemetry-observer-fixed-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "telemetry",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/matrix-telemetry-observer-fixed",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 213.921,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:34:17.791702+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/matrix-telemetry-observer-fixed.log",
+      "log_sha256": "7275f30ef0e360ab049006857144fc3ed65b38d8d9d7a9bc2b175f85003bf7ca",
+      "name": "matrix-telemetry-observer-fixed",
+      "start_utc": "2026-12-02T08:30:43.871181+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/startup_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 4.091,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:40:46.769876+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/startup-progress-regressions.log",
+      "log_sha256": "e630f4b117f8cbabc7c2dd31017dbf6c56f4cfb6caf61a8f9c5757a7184d00bd",
+      "name": "startup-progress-regressions",
+      "start_utc": "2026-12-02T08:40:42.679020+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/startup_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 2.613,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:42:58.109671+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/startup-single-boundary-regressions.log",
+      "log_sha256": "291b7f5f0a31b12843cbf2df9c8c1d768b10fa271906a1795fb3d703ab19921f",
+      "name": "startup-single-boundary-regressions",
+      "start_utc": "2026-12-02T08:42:55.496562+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "apps/flutter/test/startup_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.185,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:43:16.977787+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/startup-boundary-current.log",
+      "log_sha256": "0ca5215c0e0b1152008d37f2ee10f67fae9d794a5bbaff83df4c7fdc8dbc407b",
+      "name": "startup-boundary-current",
+      "start_utc": "2026-12-02T08:43:16.792695+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/startup_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 4.098,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:43:29.481080+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/startup-boundary-project-root.log",
+      "log_sha256": "e7a4824b7f74b0586eb6921540228117df8b235d873496a64edbe895d65219f3",
+      "name": "startup-boundary-project-root",
+      "start_utc": "2026-12-02T08:43:25.382821+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 2.137,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:44:31.382123+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/flutter-analysis-startup.log",
+      "log_sha256": "ff49e104987c31bb1ab1089eae486c8da44ce0f57823f6fcf5410f7e70aed165",
+      "name": "flutter-analysis-startup",
+      "start_utc": "2026-12-02T08:44:29.245086+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 40.452,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:45:11.862140+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/flutter-full-startup.log",
+      "log_sha256": "cb7bee101f1234147442945500c73aa5bd12cbcc29e515796b334625702bdd3c",
+      "name": "flutter-full-startup",
+      "start_utc": "2026-12-02T08:44:31.410198+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 36.666,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:45:48.558671+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/genuine-web-build-startup.log",
+      "log_sha256": "b931e85488676eb8d60d6480623cedd81d5cafbddc354b0fe053167e4c197df8",
+      "name": "genuine-web-build-startup",
+      "start_utc": "2026-12-02T08:45:11.892921+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/full-combined-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "emulator",
+        "--run-emulator",
+        "--junitxml=/tmp/eazy-software-stabilization-20261202/emulators-combined-full.xml",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 92.564,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:46:01.797288+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/full-emulators-combined-profile.log",
+      "log_sha256": "c7900878a95add7d32aa421ae1cecba7c0e8feba2df36125de47e3cf28e78526",
+      "name": "full-emulators-combined-profile",
+      "start_utc": "2026-12-02T08:44:29.233407+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-core-startup-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-core-startup",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 78.252,
+      "exit": 1,
+      "finished_utc": "2026-12-02T08:49:01.205762+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-core-startup.log",
+      "log_sha256": "4b7b79996db65c6388fd2d8e5cc9f3a281663ed04cb3a8c40e038ed726975a28",
+      "name": "actual-software-core-startup",
+      "start_utc": "2026-12-02T08:47:42.953329+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/software-core-sdk-gate-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/software-core-sdk-gate",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 128.997,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:52:15.443168+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/actual-software-core-sdk-gate.log",
+      "log_sha256": "81b2759a6b5c5ef94ca275d7b5268a3cb71d8640f9d56f8e1143630549e3e624",
+      "name": "actual-software-core-sdk-gate",
+      "start_utc": "2026-12-02T08:50:06.446365+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/final-telemetry-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "telemetry",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/final-telemetry",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 219.889,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:57:33.678907+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-telemetry.log",
+      "log_sha256": "a6d05e3a8ff127c4de3e6f1f9fe092aa077aa6641faef8656f3e5709da9eaa30",
+      "name": "final-telemetry",
+      "start_utc": "2026-12-02T08:53:53.789759+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/final-control-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "control",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/final-control",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 138.741,
+      "exit": 0,
+      "finished_utc": "2026-12-02T08:59:52.491918+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-control.log",
+      "log_sha256": "e1a72bb32c4cf09ec5a42476fbf1a255758d91bd96cedc8ecd460452c76ed6fd",
+      "name": "final-control",
+      "start_utc": "2026-12-02T08:57:33.750876+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/final-analysis-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "analysis",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/final-analysis",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 140.868,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:02:13.404589+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-analysis.log",
+      "log_sha256": "66a5f801c736d46685240055e57a644c2ddde47bb787505d3f8d83a8ad6a0bab",
+      "name": "final-analysis",
+      "start_utc": "2026-12-02T08:59:52.536943+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/final-accounts-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "accounts",
+        "--prepaid-presentation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/final-accounts",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 279.976,
+      "exit": 1,
+      "finished_utc": "2026-12-02T09:06:53.436280+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-accounts.log",
+      "log_sha256": "fe8fcfea61cb1e8dbd28c9ca70e852b8e91f2f4b4ddcd890c217b4f7e8dfe877",
+      "name": "final-accounts",
+      "start_utc": "2026-12-02T09:02:13.460376+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/startup_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 4.699,
+      "exit": 1,
+      "finished_utc": "2026-12-02T09:14:05.753001+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/reproduce-startup-deep-link.log",
+      "log_sha256": "fefb417c9c6d85a0b7964a896b1474ed87c47496b7c6b6ab522349bb1f8082b1",
+      "name": "reproduce-startup-deep-link",
+      "start_utc": "2026-12-02T09:14:01.054234+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/startup_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 3.941,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:14:29.084318+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/verify-startup-deep-link.log",
+      "log_sha256": "bfe3838b4984363ee26d37f6417dd28c33f942d65db34a2da5980fa4b2b785bd",
+      "name": "verify-startup-deep-link",
+      "start_utc": "2026-12-02T09:14:25.142966+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 1.938,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:15:01.093010+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/flutter-analysis-route-safe.log",
+      "log_sha256": "bb00d140144f738959bb4e1ac3f221f392b0fb19c8eb881348f0e6a1ff67f3bf",
+      "name": "flutter-analysis-route-safe",
+      "start_utc": "2026-12-02T09:14:59.155447+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 36.73,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:15:37.868856+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/flutter-full-route-safe.log",
+      "log_sha256": "8b3f15d26b4d72e94154d85ae14d6826d288e2518d8f4dc6ac972660ed88992e",
+      "name": "flutter-full-route-safe",
+      "start_utc": "2026-12-02T09:15:01.138565+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 34.441,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:16:12.344970+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/web-build-route-safe.log",
+      "log_sha256": "8440ba7fb45dc7126917657fe6157713576dc4329db6f0f5e1567321b64368ee",
+      "name": "web-build-route-safe",
+      "start_utc": "2026-12-02T09:15:37.904025+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/acceptance-accounts-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "accounts",
+        "--prepaid-presentation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/acceptance-accounts",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 230.345,
+      "exit": 1,
+      "finished_utc": "2026-12-02T09:21:36.757965+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/acceptance-accounts.log",
+      "log_sha256": "64e57f9985c854180a356a1b675299693b653486091327aae04368f55cd04e72",
+      "name": "acceptance-accounts",
+      "start_utc": "2026-12-02T09:17:46.413034+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/verified-accounts-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "accounts",
+        "--prepaid-presentation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/verified-accounts",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 246.799,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:33:33.042718+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/verified-accounts.log",
+      "log_sha256": "ef377eeda7893489e429bc1f5edfe6a74d30fb57a00adf36d7ac70467174d38a",
+      "name": "verified-accounts",
+      "start_utc": "2026-12-02T09:29:26.243404+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/verified-reports-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "reports",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/verified-reports",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 94.751,
+      "exit": 1,
+      "finished_utc": "2026-12-02T09:35:07.861506+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/verified-reports.log",
+      "log_sha256": "f68de7df897360a3298097b01be455c3eead913295d107fd3ae308d478c399a8",
+      "name": "verified-reports",
+      "start_utc": "2026-12-02T09:33:33.110382+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/complete-reports-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "reports",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/complete-reports",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 217.419,
+      "exit": 1,
+      "finished_utc": "2026-12-02T09:42:06.034400+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/complete-reports.log",
+      "log_sha256": "fc9b1782e48ce119615ef3857a4f0607727552f1e7825253eee2290cdb60867b",
+      "name": "complete-reports",
+      "start_utc": "2026-12-02T09:38:28.614925+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/ruff",
+        "check",
+        "backend",
+        "simulator",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.011,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:43:54.634556+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-python-quality.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "final-python-quality",
+      "start_utc": "2026-12-02T09:43:54.623149+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/ruff",
+        "format",
+        "--check",
+        "backend",
+        "simulator",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.026,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:43:54.687633+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-python-format.log",
+      "log_sha256": "7a340da38ae65b1fde7d1e27b294de067e2bd0ac37ef92c9f1edbe0cafbed9ba",
+      "name": "final-python-format",
+      "start_utc": "2026-12-02T09:43:54.661839+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/mypy",
+        "--config-file",
+        "backend/pyproject.toml",
+        "backend/src",
+        "simulator"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.37,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:43:55.089505+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-python-mypy.log",
+      "log_sha256": "8707af011cac965901023609ab97de11c08f549edf305f8304cbb0121d700dbd",
+      "name": "final-python-mypy",
+      "start_utc": "2026-12-02T09:43:54.719818+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.059,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:43:55.179760+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-repository-quality.log",
+      "log_sha256": "ac9fe5358468a02e60ed9cea6e5b232c6d1e09489b9b71f074dd76f467b00a80",
+      "name": "final-repository-quality",
+      "start_utc": "2026-12-02T09:43:55.120682+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/integrated-reports-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "reports",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/integrated-reports",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 237.262,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:46:58.137033+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/integrated-reports.log",
+      "log_sha256": "193efec8eabaf2141380eef43f23b0e6c8ac63d32639ee043c34af657eeb8681",
+      "name": "integrated-reports",
+      "start_utc": "2026-12-02T09:43:00.874583+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/dart",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib",
+        "test"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization/apps/flutter",
+      "elapsed_seconds": 0.754,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:48:57.110070+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/final-dart-format.log",
+      "log_sha256": "056a5de5c041d0c424e0e7eaa3c516d3b1ce8d997e0a6cd2bc7d51a54e8aa114",
+      "name": "final-dart-format",
+      "start_utc": "2026-12-02T09:48:56.356149+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/ruff",
+        "check",
+        "scripts/fyp_web_acceptance.py"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.012,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:48:57.156418+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/changed-report-helper-quality.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "name": "changed-report-helper-quality",
+      "start_utc": "2026-12-02T09:48:57.144126+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/ruff",
+        "format",
+        "--check",
+        "scripts/fyp_web_acceptance.py",
+        "scripts/account_web_acceptance.py"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 0.011,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:48:57.200504+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/changed-report-helper-format.log",
+      "log_sha256": "3bc53bf3e981a98a34a852e175bf9b77af841edea74fca595d9aedcbaf9a4938",
+      "name": "changed-report-helper-format",
+      "start_utc": "2026-12-02T09:48:57.189770+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/integrated-telemetry-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "telemetry",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/integrated-telemetry",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 223.336,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:50:41.549056+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/integrated-telemetry.log",
+      "log_sha256": "5ede15adbd49c8b0cdae462dc5067a82982a2f791157eab8dbb392fc69d626cd",
+      "name": "integrated-telemetry",
+      "start_utc": "2026-12-02T09:46:58.212844+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/integrated-control-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "control",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/integrated-control",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 138.929,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:53:00.528177+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/integrated-control.log",
+      "log_sha256": "f603b6d7fdcbf16ab52c58f9f6bac767870c202f0a7e092eb62495a32f180756",
+      "name": "integrated-control",
+      "start_utc": "2026-12-02T09:50:41.599611+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/integrated-analysis-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "analysis",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/integrated-analysis",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 141.719,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:55:22.292515+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/integrated-analysis.log",
+      "log_sha256": "84a4a5b4434ca30207b2d78420a8da3c8d00dc1d62fbdc9e2c0f0be1ff1127fe",
+      "name": "integrated-analysis",
+      "start_utc": "2026-12-02T09:53:00.573297+00:00"
+    },
+    {
+      "command": [
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-software-stabilization-20261202/current-core-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--wallet-simulation",
+        "--evidence-dir",
+        "/tmp/eazy-software-stabilization-20261202/current-core",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-software-stabilization",
+      "elapsed_seconds": 130.249,
+      "exit": 0,
+      "finished_utc": "2026-12-02T09:57:33.026702+00:00",
+      "log": "/tmp/eazy-software-stabilization-20261202/current-core.log",
+      "log_sha256": "7c2f8cfd96b410a95aa79073849ebb4f5631ba365bc7ddc9bc8ba8efde4a6ede",
+      "name": "current-core",
+      "start_utc": "2026-12-02T09:55:22.777283+00:00"
+    }
+  ],
+  "compiled_javascript_sha256": "960d699405fe2ab2f1138a8827b09d89a6f823a928096b5a7c07030abd30bbcc",
+  "concurrency": {
+    "binding_completed": 50,
+    "binding_planned": 50,
+    "risks": "OPEN / locally mitigated",
+    "wallet_completed": 50,
+    "wallet_planned": 50
+  },
+  "date_local": "2026-12-02 Asia/Kuala_Lumpur",
+  "emulators_passed": 44,
+  "failures_index": "FAILURES_AND_LIMITS.md",
+  "flutter_passed": 181,
+  "junit": [
+    {
+      "file": "backend-initial.xml",
+      "sha256": "8643cda206074afb35afa0218f94cea81282836d410b716e349c19b7402ed2d2",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "cfc4fec8747b",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "940",
+          "time": "31.740",
+          "timestamp": "2026-12-02T08:01:46.300053+00:00"
+        }
+      ]
+    },
+    {
+      "file": "emulators-combined-full.xml",
+      "sha256": "95db666261f6fc86517a2dcab0bab1542330390bd873e87c5a1c05f65cc32388",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "cfc4fec8747b",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "44",
+          "time": "79.695",
+          "timestamp": "2026-12-02T08:44:40.977419+00:00"
+        }
+      ]
+    },
+    {
+      "file": "ambiguous-commit-targeted.xml",
+      "sha256": "70ae9d860d8222356923d04aa457984fd306b995bae7224730c940e069443fa2",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "0",
+          "hostname": "cfc4fec8747b",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "3",
+          "time": "0.757",
+          "timestamp": "2026-12-02T08:01:18.573927+00:00"
+        }
+      ]
+    },
+    {
+      "file": "ambiguous-commit.xml",
+      "sha256": "c760c67b468df2cea27d8cae3087c1a3b08351b3b2e21b16b1dece5de6e718f0",
+      "suites": [
+        {
+          "errors": "0",
+          "failures": "2",
+          "hostname": "cfc4fec8747b",
+          "name": "pytest",
+          "skipped": "0",
+          "tests": "3",
+          "time": "1.698",
+          "timestamp": "2026-12-02T08:00:23.054337+00:00"
+        }
+      ]
+    }
+  ],
+  "matrix_execution": [
+    [
+      {
+        "case": "accounts",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "verified-accounts",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/verified-accounts-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/telemetry_browser_services.py",
+          "--analysis",
+          "--control-demo",
+          "--journey",
+          "accounts",
+          "--prepaid-presentation",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/verified-accounts",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 0,
+        "source_frozen": true
+      },
+      {
+        "case": "reports",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "verified-reports",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/verified-reports-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/software_browser_services.py",
+          "--journey",
+          "reports",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/verified-reports",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 1,
+        "source_frozen": true
+      }
+    ],
+    [
+      {
+        "case": "reports",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "integrated-reports",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/integrated-reports-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/software_browser_services.py",
+          "--journey",
+          "reports",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/integrated-reports",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 0,
+        "source_frozen": true
+      },
+      {
+        "case": "telemetry",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "integrated-telemetry",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/integrated-telemetry-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/telemetry_browser_services.py",
+          "--analysis",
+          "--control-demo",
+          "--journey",
+          "telemetry",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/integrated-telemetry",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 0,
+        "source_frozen": true
+      },
+      {
+        "case": "control",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "integrated-control",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/integrated-control-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/telemetry_browser_services.py",
+          "--analysis",
+          "--control-demo",
+          "--journey",
+          "control",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/integrated-control",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 0,
+        "source_frozen": true
+      },
+      {
+        "case": "analysis",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "integrated-analysis",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/integrated-analysis-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/telemetry_browser_services.py",
+          "--analysis",
+          "--control-demo",
+          "--journey",
+          "analysis",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/integrated-analysis",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 0,
+        "source_frozen": true
+      }
+    ],
+    [
+      {
+        "case": "core",
+        "command": [
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "/tmp/eazy-software-stabilization-20261202/run.py",
+          "current-core",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "scripts/emulator_session.py",
+          "--state",
+          "/tmp/eazy-software-stabilization-20261202/current-core-emulators",
+          "--firebase-cli",
+          "/workspace/EaZy/node_modules/.bin/firebase",
+          "--",
+          "/tmp/eazy-software-stabilization-20261202/python-env/bin/python",
+          "backend/tools/software_browser_services.py",
+          "--wallet-simulation",
+          "--evidence-dir",
+          "/tmp/eazy-software-stabilization-20261202/current-core",
+          "--browser-python",
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+        ],
+        "exit": 0,
+        "source_frozen": true
+      }
+    ]
+  ],
+  "native_android": "BLOCKED on cloud host; Windows/local resources confirmed by user, commands supplied, no device execution received",
+  "network_policy_observed": "current enforced restricted spec22 permits genuine www.gstatic.com; normal HTTPS/SDK requests, no TLS/proxy/trust change",
+  "source_identity": "Source_Manifest.json plus external publication receipt; no self-referential commit hash",
+  "windows_local": "NOT EXECUTED; future exact-head hosted backend CI separate"
+}

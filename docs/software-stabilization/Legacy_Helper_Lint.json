@@ -1,0 +1,45 @@
+{
+  "baseline_and_candidate_same_diagnostics": true,
+  "diagnostics": [
+    {
+      "code": "E501",
+      "message": "Line too long (608 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (134 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (394 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (219 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (131 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (144 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (112 > 100)",
+      "count": 1
+    },
+    {
+      "code": "E501",
+      "message": "Line too long (118 > 100)",
+      "count": 1
+    }
+  ]
+}

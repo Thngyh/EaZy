@@ -1,0 +1,745 @@
+{
+  "wallet": {
+    "planned": 50,
+    "completed": 50,
+    "passed": 50,
+    "failed": 0,
+    "all_precleanup_captures": true,
+    "phase_outcomes": {
+      "begin:ok": 517,
+      "callback:ok": 517,
+      "read:ok": 2121,
+      "flush:ok": 516,
+      "commit:ok": 400,
+      "commit:Aborted": 116,
+      "read:Aborted": 1,
+      "rollback:ok": 1
+    },
+    "max_callbacks_per_operation": 3,
+    "raw_sanitized_evidence_sha256": "c3618c5d8a4939b604b8fbf1d09afb535adb4a9ec1cdd7f2d6e24747c6280bf4",
+    "raw_evidence_file": "/tmp/eazy-software-stabilization-20261202/wallet-50-trials.json",
+    "trial_results": [
+      {
+        "trial": 1,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 6,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 2,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 4,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 3,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 4,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 3,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 5,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 6,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 7,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 8,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 9,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 10,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 11,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 12,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 13,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 14,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 15,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 4,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 16,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 17,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 18,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 19,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 20,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 21,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 22,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 3,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 23,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 24,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 25,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 26,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 27,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 4,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 28,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 29,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 30,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 31,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 4,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 32,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 33,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 34,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 35,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 36,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 37,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 38,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 4,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 39,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 3,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 40,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 41,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 42,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 43,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 3,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 44,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 45,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 46,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 47,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 48,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 49,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 3,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 50,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      }
+    ]
+  },
+  "binding": {
+    "planned": 50,
+    "completed": 50,
+    "passed": 50,
+    "failed": 0,
+    "all_precleanup_captures": true,
+    "phase_outcomes": {
+      "begin:ok": 152,
+      "callback:ok": 152,
+      "read:ok": 608,
+      "flush:ok": 102,
+      "commit:Aborted": 52,
+      "commit:ok": 50,
+      "rollback:ok": 50
+    },
+    "max_callbacks_per_operation": 3,
+    "raw_sanitized_evidence_sha256": "583a4bf30ff6252441f634ea674000d373789da1a67731251ad7ca58529d2af7",
+    "raw_evidence_file": "/tmp/eazy-software-stabilization-20261202/binding-50-trials.json",
+    "trial_results": [
+      {
+        "trial": 1,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 2,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 3,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 4,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 5,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 6,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 7,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 8,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 9,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 10,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 11,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 12,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 13,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 14,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 15,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 16,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 17,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 18,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 19,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 20,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 21,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 22,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 23,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 24,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 25,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 26,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 3,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 27,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 28,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 29,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 30,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 31,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 32,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 33,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 34,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 35,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 36,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 37,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 38,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 39,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 40,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 4,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 41,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 42,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 43,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 2,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 44,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 45,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 46,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 47,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 48,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 1,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 49,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      },
+      {
+        "trial": 50,
+        "result": "PASS",
+        "state_capture_complete": true,
+        "naturally_observed_aborts": 0,
+        "unsafe_invariant": false
+      }
+    ]
+  }
+}
