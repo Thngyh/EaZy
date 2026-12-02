@@ -287,19 +287,34 @@ class Journey:
 
     def fill(self, label, value):
         field = self.page.get_by_role("textbox", name=label, exact=True)
-        try:
-            field.click(timeout=3000)
-        except Exception:
-            self.page.mouse.move(
-                self.page.viewport_size["width"] * 0.75,
-                self.page.viewport_size["height"] * 0.8,
-            )
-            self.page.mouse.wheel(0, 800)
-            self.page.wait_for_timeout(200)
-            field.click(timeout=5000)
-        self.page.wait_for_timeout(100)
+        # Flutter virtualizes fields and a successful DOM click can land behind
+        # fixed app bars/navigation. Scroll the real app until the whole field is
+        # in the interaction area; never type blindly into an unfocused element.
+        deadline = time.monotonic() + 12
+        height = self.page.viewport_size["height"]
+        while True:
+            box = field.bounding_box() if field.count() else None
+            if box and box["y"] >= 150 and box["y"] + box["height"] <= height - 130:
+                break
+            if time.monotonic() > deadline:
+                raise AssertionError(
+                    "Real input not within interactive viewport: " + label
+                )
+            self.page.mouse.move(self.page.viewport_size["width"] * 0.75, height * 0.6)
+            self.page.mouse.wheel(0, -300 if box and box["y"] < 150 else 300)
+            self.page.wait_for_timeout(150)
+        field.click(timeout=3000)
+        self.page.wait_for_timeout(150)
         self.page.keyboard.press("ControlOrMeta+A")
         self.page.keyboard.type(value, delay=5)
+        entered = self.page.evaluate("""() => {
+          let node = document.activeElement;
+          while (node?.shadowRoot?.activeElement) node = node.shadowRoot.activeElement;
+          return typeof node?.value === 'string' ? node.value : null;
+        }""")
+        # Compare only; never include generated passwords/profile values in logs.
+        if entered != value:
+            raise AssertionError("Real input focus/value was not confirmed: " + label)
         self.page.keyboard.press("Tab")
         self.page.wait_for_timeout(120)
 

@@ -1,0 +1,195 @@
+{
+  "original_worktrees": [
+    {
+      "worktree": "/workspace/EaZy",
+      "head": "17b257cd72907227edb313b6cf443f2fda841b23",
+      "branch": "feat/c1-cloud-adapters",
+      "recorded_files": 150,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-a1-hardening",
+      "head": "43b15af1dd62adb240f3722c1b77914fa06bd4c2",
+      "branch": "feat/a1-public-api-security-hardening",
+      "recorded_files": 173,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-a1-readiness",
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "branch": "docs/a1-staging-readiness-20261123",
+      "recorded_files": 170,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-account-onboarding",
+      "head": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d",
+      "branch": "feat/account-registration-onboarding",
+      "recorded_files": 219,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-c2-c3",
+      "head": "17b257cd72907227edb313b6cf443f2fda841b23",
+      "branch": "feat/c2-c3-code-only",
+      "recorded_files": 160,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-full-ui",
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "branch": "feat/eazy-full-owner-tenant-ui",
+      "recorded_files": 169,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-fyp-local",
+      "head": "32c6f8772d58554f8ef08c248db00009112caab0",
+      "branch": "feat/fyp-local-core-completion",
+      "recorded_files": 236,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-integrated-review",
+      "head": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "branch": "feat/cloud-staging-integrated-c1-c3",
+      "recorded_files": 161,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-staging-preparation",
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "branch": "docs/staging-preparation-20261123",
+      "recorded_files": 173,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-static-preview",
+      "head": "594f211e6ba2231c75936321b471d106b008672f",
+      "branch": "feat/static-web-preview",
+      "recorded_files": 249,
+      "all_checks_identical": true
+    },
+    {
+      "worktree": "/workspace/EaZy-fyp2",
+      "head": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "branch": "integration/fyp2-completion",
+      "recorded_files": 353,
+      "all_checks_identical": true
+    }
+  ],
+  "critical_hashes_verified": {
+    "backend/src/eazy/management/firestore.py": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+    "backend/tests/test_firestore_retry.py": "c5662a83fd399531824ee3a94314d0de93521979318a0b71bd5d444d1cd9e7d7",
+    "backend/src/eazy/accounts/transactions.py": "37f695c4c047055dee51478b5c3a8b1840dda825cdbe9fd833b2ea6b1686932d",
+    "backend/src/eazy/accounts/writer.py": "6cf2ada132cc6a9ac5cf2262318f7c75bcb7eaeed01d18aa5b1ec25843840691",
+    "backend/src/eazy/accounts/firebase_writer.py": "3304d14585d0a8c9e1b2da871e1a2e164d0df5a334edee6f618abd38ebb3d98c",
+    "backend/src/eazy/staging_security.py": "81c1b15c9fb567106ce96db0ca401c52762eae5aca82b54b273c0b46ee43db37",
+    "backend/pyproject.toml": "a35f444cd6321418eb2fb1236b8d8b2ba08a0ef12b0fbce05c097d2abef092be",
+    "backend/uv.lock": "0d36ead8b6e0550f03b5333f1c407434db619ab01d6250d81c8a69dcde21a16f",
+    "apps/flutter/pubspec.yaml": "a55e7a236750445b0003996b0627fb0262eec2a9be2c861819ff75baf7721c55",
+    "apps/flutter/pubspec.lock": "a6064036cd1c3ec2b6518135d912e88700dfc784a6dd913c2e7f10829f0e173e",
+    "package.json": "3f07b4c82d178ddb43699460b9e77339dc125139ca8d5b5902eee9676f35ab56",
+    "package-lock.json": "f850c57e73cdbc69f3a2870ef63d6f459b53ebc0c470e92b887e7f497510d384",
+    "firebase/firestore.rules": "7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9",
+    "firebase/database.rules.json": "baafba819b7e9cd03209b6e9968d641a58e91e20dfc2d9290a21d92d350cd3a5"
+  },
+  "all_backend_source_unchanged": 73,
+  "historical_prs": [
+    {
+      "number": 9,
+      "head_sha": "18c955726687b5f34f5948adc77fda8805e7935b",
+      "head": "docs/stage-5b-specification",
+      "base": "main",
+      "base_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 10,
+      "head_sha": "d3a53dc86f6a18c22351f2a29d12536943971227",
+      "head": "feat/v4a-device-telemetry-ingestion",
+      "base": "main",
+      "base_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 11,
+      "head_sha": "f55837c119976555d24ab054228c5b446366ce1f",
+      "head": "feat/integrated-v4-a-device-telemetry",
+      "base": "main",
+      "base_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 12,
+      "head_sha": "17b257cd72907227edb313b6cf443f2fda841b23",
+      "head": "feat/c1-cloud-adapters",
+      "base": "main",
+      "base_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 13,
+      "head_sha": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "head": "feat/cloud-staging-integrated-c1-c3",
+      "base": "main",
+      "base_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 14,
+      "head_sha": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "head": "feat/eazy-full-owner-tenant-ui",
+      "base": "feat/cloud-staging-integrated-c1-c3",
+      "base_sha": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 15,
+      "head_sha": "43b15af1dd62adb240f3722c1b77914fa06bd4c2",
+      "head": "feat/a1-public-api-security-hardening",
+      "base": "feat/eazy-full-owner-tenant-ui",
+      "base_sha": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 16,
+      "head_sha": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d",
+      "head": "feat/account-registration-onboarding",
+      "base": "feat/a1-public-api-security-hardening",
+      "base_sha": "43b15af1dd62adb240f3722c1b77914fa06bd4c2",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 17,
+      "head_sha": "32c6f8772d58554f8ef08c248db00009112caab0",
+      "head": "feat/fyp-local-core-completion",
+      "base": "feat/account-registration-onboarding",
+      "base_sha": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d",
+      "draft": true,
+      "state": "open"
+    },
+    {
+      "number": 18,
+      "head_sha": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "head": "integration/fyp2-completion",
+      "base": "main",
+      "base_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+      "draft": true,
+      "state": "open"
+    }
+  ],
+  "repository_private": true,
+  "push_permission": true,
+  "main_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+  "static_preview_sha": "594f211e6ba2231c75936321b471d106b008672f",
+  "original_cors_diff_sha256": "87d7fa2074af8751140cbad364ed2b67f966cbe6e9387e9fc2ad1963ebd6144a"
+}

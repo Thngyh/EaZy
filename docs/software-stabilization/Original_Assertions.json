@@ -1,0 +1,29 @@
+{
+  "browser_helpers": [
+    {
+      "path": "scripts/account_web_acceptance.py",
+      "original_assertions": 45,
+      "current_assertions": 45,
+      "original_assertions_retained": true
+    },
+    {
+      "path": "scripts/fyp_web_acceptance.py",
+      "original_assertions": 13,
+      "current_assertions": 14,
+      "original_assertions_retained": true
+    },
+    {
+      "path": "backend/tools/telemetry_browser_journey.py",
+      "original_assertions": 14,
+      "current_assertions": 14,
+      "original_assertions_retained": true
+    },
+    {
+      "path": "backend/tools/telemetry_browser_services.py",
+      "original_assertions": 14,
+      "current_assertions": 14,
+      "original_assertions_retained": true
+    }
+  ],
+  "all_original_test_files_byte_identical": 75
+}

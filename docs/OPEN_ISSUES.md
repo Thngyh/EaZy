@@ -229,3 +229,25 @@ bounded checks pass, but the failures remain historical evidence and are not
 closed by green samples/CI. See the [extended review](fyp-continuation/EXTENDED_CONCURRENCY_REVIEW.md)
 and its explicit pre-cleanup evidence gaps. Wallet and Device Binding remain OPEN.
 No unsafe financial state was observed; Staging/Production readiness is not claimed.
+
+## 2 December2026 — software-only stabilization evidence and limits
+
+Hardware integration is deferred by the user, not an obstacle to independent
+software stabilization. See the [current software checkpoint](software-stabilization/CURRENT_STATE.md).
+Fifty new genuine Wallet and fifty Binding trials all met existing assertions with
+complete pre-cleanup capture and unchanged five-attempt budget. Natural read/commit
+aborts were observed; no new unsafe invariant occurred. Both historical risks
+remain **OPEN / locally mitigated**, not permanently resolved. Additional synthetic
+ambiguous-commit regressions retain visible503 and safe explicit replay/CAS behavior.
+
+Original Android NDK archive error remains recorded; exactly one controlled
+same-head recheck built an actual APK without toolchain changes. Raw original logs
+remain inaccessible, so the precise corrupt-archive cause is not established.
+Native Android execution is still resource-BLOCKED here, distinct from CI build.
+
+Actual browser testing reproduced a workspace-tab reset and missing pending-startup
+feedback. Narrow Flutter fixes and permanent tests are on the isolated new branch;
+all intermediate failures, including a subsequently found initial-deep-link
+regression in the new loading shell, remain preserved. The final software report
+must use actual current-source results and continue to separate native/human/cloud/
+financial-policy and hardware acceptance. No merge or deployment is authorized.

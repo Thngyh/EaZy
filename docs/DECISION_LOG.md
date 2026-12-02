@@ -92,3 +92,22 @@ Before implementation release, review unresolved financial rules, demonstrate
 authorization and idempotency under concurrency, and collect tariff/hardware
 evidence. Repository privacy must be verified directly after any authorized
 creation or push; never change it from Private.
+
+## 2 December2026 — APPROVED software-only stabilization phase
+
+Source: the user's [Software-Only Stabilization and Completion instruction](software-stabilization/AUTHORIZATION_2026-12-02.md),
+with [uploaded-source provenance](software-stabilization/AUTHORIZATION_PROVENANCE.json).
+Continue existing PR18 software under v2.0; physical ESP32/PZEM integration is
+expressly deferred to a future stage. Use the existing architecture and genuine
+local emulators/Flutter, correct reproducible software defects without changing
+approved financial/security/binding semantics, and preserve historical evidence,
+refs/worktrees and firmware. Authorized reviewed development commits/pushes/Draft
+PRs do not authorize merge, real cloud/accounts/Billing/IAM/deployment, real payments
+or physical actions. This is a workflow/scope update, not approval of P01–P11,
+financial policy, FCM, actual wiring or deployment. No earlier decision is rewritten.
+
+The [reserved decision register](software-stabilization/DECISIONS_REQUIRED.md)
+keeps genuine policy/resource requirements separate from routine already-authorized
+software checks. [Software acceptance](software-stabilization/SOFTWARE_INTERNAL_ACCEPTANCE_REPORT.md)
+and [future hardware interface handoff](software-stabilization/HARDWARE_INTERFACE_HANDOFF.md)
+record evidence and limits without promoting assumptions into approved policy.

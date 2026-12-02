@@ -1,12 +1,43 @@
 """Actual release Flutter/Firebase Web SDK FYP report/alert acceptance; demo only."""
 
 import json
+import os
 import re
+import time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
-from account_web_acceptance import OUT, SECRETS, Journey, safe
+from account_web_acceptance import OUT, SECRETS, safe
+from account_web_acceptance import Journey as AccountJourney
 from playwright.sync_api import sync_playwright
+
+API_BASE = os.environ.get("EAZY_BROWSER_API_URL", "http://localhost:8100/api/v1")
+_api = urlsplit(API_BASE)
+if (
+    _api.scheme != "http"
+    or _api.hostname not in {"localhost", "127.0.0.1"}
+    or _api.port not in {8100, 18000}
+    or _api.path != "/api/v1"
+    or _api.username is not None
+    or _api.password is not None
+    or _api.query
+    or _api.fragment
+):
+    raise ValueError("Report acceptance may contact only the owned Local API")
+
+
+class Journey(AccountJourney):
+    def api(self, method, path, body=None):
+        return self.sdk(
+            "if(!user)throw Error('No local user');"
+            "const r=await fetch(arg.base+'/'+arg.path,{method:arg.method,"
+            "headers:{Authorization:'Bearer '+await user.getIdToken(),"
+            "'Content-Type':'application/json'},"
+            "...(arg.body===null?{}:{body:JSON.stringify(arg.body)})});"
+            "return {status:r.status,data:await r.json()};",
+            {"base": API_BASE, "method": method, "path": path, "body": body},
+        )
 
 
 def open_point(c, area, point_name="Room A virtual meter"):
@@ -42,7 +73,9 @@ def scroll_to(c, target):
 
 
 def wait_semantic_text(c, text):
-    for _ in range(50):
+    # Existing live UI polls10s. Keep the assertion, allow two poll cycles plus margin.
+    deadline = time.monotonic() + 25
+    while time.monotonic() < deadline:
         if text in c.page.locator("body").aria_snapshot():
             return
         c.page.wait_for_timeout(200)
@@ -55,7 +88,11 @@ def main():
     private = json.loads(private_path.read_text())
     results = []
     with sync_playwright() as p:
-        browser = p.chromium.connect_over_cdp("http://127.0.0.1:9223")
+        browser = p.chromium.launch(
+            executable_path="/usr/lib/chromium/chromium",
+            headless=True,
+            args=["--disable-dev-shm-usage"],
+        )
         for label, role, width in [("owner", "OWNER", 1440), ("tenant", "TENANT", 390)]:
             c = Journey(
                 browser, "fyp-" + label, role, viewport={"width": width, "height": 1000}
@@ -152,6 +189,19 @@ def main():
                     "GET",
                     "monitoring-points/" + private["resources"]["point_id"] + "/live",
                 )
+                # Faster cold setup may finish before the real120s freshness TTL.
+                # Observe actual passage of time, never backdate readings/fake a clock.
+                stale_deadline = time.monotonic() + 150
+                while live["status"] == 200 and live["data"]["freshness"] != "STALE":
+                    if time.monotonic() > stale_deadline:
+                        break
+                    c.page.wait_for_timeout(5000)
+                    live = c.api(
+                        "GET",
+                        "monitoring-points/"
+                        + private["resources"]["point_id"]
+                        + "/live",
+                    )
                 assert live["status"] == 200 and live["data"]["freshness"] == "STALE"
                 assert (
                     live["data"]["age_seconds"] > 120
@@ -166,6 +216,24 @@ def main():
                 if role == "OWNER":
                     c.stage = "quarantined-monitoring"
                     open_point(c, "Monitoring", "Quality scenario virtual meter")
+                    scenario = json.loads(
+                        (OUT / "simulator-scenarios.json").read_text()
+                    )
+                    quality_deadline = time.monotonic() + 150
+                    while True:
+                        quality = c.api(
+                            "GET", "monitoring-points/" + scenario["point_id"] + "/live"
+                        )
+                        assert (
+                            quality["status"] == 200
+                            and quality["data"]["quality"] == "QUARANTINED"
+                        )
+                        if (
+                            quality["data"]["freshness"] == "STALE"
+                            or time.monotonic() > quality_deadline
+                        ):
+                            break
+                        c.page.wait_for_timeout(5000)
                     c.text("Reporting: STALE · Quality: QUARANTINED").wait_for(
                         timeout=15000
                     )
@@ -176,7 +244,8 @@ def main():
                     open_point(c, "Reports")
                     c.text("Usage & cost evidence").wait_for(timeout=15000)
                     response = httpx.post(
-                        "http://127.0.0.1:8100/api/v1/tenancies/"
+                        API_BASE
+                        + "/tenancies/"
                         + private["resources"]["tenancy_id"]
                         + "/end",
                         headers={

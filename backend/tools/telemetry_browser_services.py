@@ -5,7 +5,6 @@ import functools
 import json
 import os
 import secrets
-import socket
 import ssl
 import subprocess
 import sys
@@ -40,6 +39,11 @@ def main() -> int:
         help="Test fixed credit/message fixtures and unchanged account journeys",
     )
     parser.add_argument(
+        "--journey",
+        choices=["telemetry", "control", "analysis", "accounts"],
+        help="Choose an existing genuine browser journey with the same explicit Local services",
+    )
+    parser.add_argument(
         "--serve", action="store_true", help="Keep owned loopback demo services until Ctrl-C"
     )
     parser.add_argument(
@@ -50,6 +54,12 @@ def main() -> int:
         parser.error("Use --serve with a bounded0–3600 second duration, or0 for Ctrl-C")
     if args.prepaid_presentation and not (args.analysis and args.control_demo):
         parser.error("Presentation acceptance requires explicit --analysis and --control-demo")
+    if args.journey == "control" and not args.control_demo:
+        parser.error("Control journey requires --control-demo")
+    if args.journey == "analysis" and not args.analysis:
+        parser.error("Analysis journey requires --analysis")
+    if args.journey == "accounts" and not args.prepaid_presentation:
+        parser.error("Account/presentation journey requires --prepaid-presentation")
     OUT = args.evidence_dir.resolve()
     if not OUT.is_relative_to(Path(tempfile.gettempdir()).resolve()):
         parser.error("Private synthetic evidence must stay in the OS temporary directory")
@@ -100,8 +110,9 @@ def main() -> int:
             pass
 
     def start(app, port, config=None):
-        with socket.socket() as check:
-            check.bind(("127.0.0.1", port))
+        from scripts.emulator_session import check_available
+
+        check_available(port)
         server = uvicorn.Server(
             config
             or uvicorn.Config(
@@ -430,6 +441,13 @@ def main() -> int:
             if args.control_demo
             else "telemetry_browser_journey.py"
         )
+        if args.journey:
+            journey = {
+                "telemetry": "telemetry_browser_journey.py",
+                "control": "control_demo_browser_journey.py",
+                "analysis": "analysis_browser_journey.py",
+                "accounts": "prepaid_account_browser_journey.py",
+            }[args.journey]
         browser_command = [browser_python, str(ROOT / "backend/tools" / journey)]
         result = subprocess.run(
             browser_command,

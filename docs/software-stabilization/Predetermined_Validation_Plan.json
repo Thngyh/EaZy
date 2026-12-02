@@ -1,0 +1,27 @@
+{
+  "base": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+  "android_recheck": {
+    "workflow": 46690804848,
+    "original_attempt": 1,
+    "maximum_new_attempts": 1,
+    "only_failed_jobs": true,
+    "no_source_workflow_or_dependency_change": true,
+    "original_log": "External user-provided NDK28.2.13676358 ZipFile unknown archive; original complete log still Forbidden",
+    "compare_successful_original_run": 46690849586
+  },
+  "contention": {
+    "wallet_trials": 50,
+    "binding_trials": 50,
+    "replacement_trials": false,
+    "genuine_emulators": true,
+    "same_source_and_frozen_sdk": true,
+    "stop_on_unsafe_invariant": true,
+    "no_manual_rerun_until_green": true,
+    "source": {
+      "backend/src/eazy/management/firestore.py": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+      "backend/src/eazy/management/contention.py": "0f3bfeded86e5ef8d2890847c7269b13a5ab5d5a60bdfac6a1c000d2fec58df5",
+      "backend/src/eazy/wallets/service.py": "d3241b8526c078738d294ed0ce6e60e003515a83850f6902a912ff91108e857f",
+      "backend/src/eazy/management/service.py": "6ea0ba1eb5e0702765d7e27f78db9d6204b6f28fde7756fed345ed3f639cd892"
+    }
+  }
+}

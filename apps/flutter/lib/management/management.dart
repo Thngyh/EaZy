@@ -415,28 +415,32 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
         ),
       ],
     ),
-    body: FutureBuilder<Map<String, Object>>(
-      future: workspace,
-      builder: (context, snapshot) {
-        // Do not display stale snapshot.data during refresh, denial or revocation.
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const LoadingView();
-        }
-        if (snapshot.hasError) {
-          return ErrorView(message: failure(snapshot.error), onRetry: refresh);
-        }
-        final data = snapshot.data!;
-        final property = data['property']! as Data;
-        final units = data['units']! as List<Data>;
-        final points = data['points']! as List<Data>;
-        final tabs = [
-          'Units',
-          'Monitoring points',
-          if (widget.owner) ...['Requests', 'Tenancies', 'Invitations'],
-        ];
-        return DefaultTabController(
-          length: tabs.length,
-          child: Column(
+    // Keep navigation state outside asynchronous loading/error replacements.
+    body: DefaultTabController(
+      length: widget.owner ? 5 : 2,
+      child: FutureBuilder<Map<String, Object>>(
+        future: workspace,
+        builder: (context, snapshot) {
+          // Do not display stale snapshot.data during refresh, denial or revocation.
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const LoadingView();
+          }
+          if (snapshot.hasError) {
+            return ErrorView(
+              message: failure(snapshot.error),
+              onRetry: refresh,
+            );
+          }
+          final data = snapshot.data!;
+          final property = data['property']! as Data;
+          final units = data['units']! as List<Data>;
+          final points = data['points']! as List<Data>;
+          final tabs = [
+            'Units',
+            'Monitoring points',
+            if (widget.owner) ...['Requests', 'Tenancies', 'Invitations'],
+          ];
+          return Column(
             children: [
               Padding(
                 padding: const EdgeInsets.all(12),
@@ -623,9 +627,9 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                 ),
               ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }

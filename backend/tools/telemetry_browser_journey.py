@@ -42,14 +42,19 @@ def main() -> int:
         c.page.get_by_role("button", name=re.compile(re.escape(point_name))).click(timeout=10000)
 
     def seen(c, text):
-        for _ in range(25):
+        # Existing UI polls every10 seconds. Observe >two cycles and both ends of
+        # Flutter's virtualized list; do not shorten product TTLs or fake time.
+        deadline = time.monotonic() + 25
+        step = 0
+        while time.monotonic() < deadline:
             if text in c.page.locator("body").aria_snapshot():
                 return
             c.page.mouse.move(
                 c.page.viewport_size["width"] * 0.8, c.page.viewport_size["height"] * 0.7
             )
-            c.page.mouse.wheel(0, 200)
-            c.page.wait_for_timeout(200)
+            c.page.mouse.wheel(0, 600 if (step // 5) % 2 == 0 else -600)
+            step += 1
+            c.page.wait_for_timeout(250)
         raise AssertionError("Rendered Flutter text not found: " + text)
 
     results = []
