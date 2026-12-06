@@ -23,6 +23,7 @@ from eazy.management.models import (
     PointEdit,
     PointView,
     PropertyCreate,
+    PropertyDeletionStatus,
     PropertyEdit,
     PropertyView,
     TenancyView,
@@ -59,6 +60,11 @@ def create_property(body: PropertyCreate, p: Actor, s: Service) -> Record:
 @router.get("/properties/{key}", response_model=PropertyView)
 def property_detail(key: EntityId, p: Actor, s: Service) -> Record:
     return s.read(p, "property", key)
+
+
+@router.get("/properties/{key}/deletion-status", response_model=PropertyDeletionStatus)
+def property_deletion_status(key: EntityId, p: Actor, s: Service) -> Record:
+    return s.property_deletion_status(p, key)
 
 
 @router.patch("/properties/{key}", response_model=PropertyView)

@@ -1,0 +1,315 @@
+{
+  "base_commit": "3deb6295b8d5ecfc0240938e16d64f792b6a2971",
+  "branch": "fix/flutter-uiux-consistency",
+  "file_count_including_manifest": 52,
+  "self_manifest": "docs/uiux-consistency/Source_Manifest.json",
+  "self_hash_policy": "Excluded from entries to avoid self-reference; final commit Git blob pins this manifest.",
+  "files": [
+    {
+      "path": "apps/flutter/lib/analysis/analysis.dart",
+      "bytes": 14150,
+      "sha256": "0231dd9d03a31312344422446f509d5d442f97334b2751911e0ad73c563e2dc9",
+      "base_sha256": "8273d3fac3c56c3b0daf6d91c5f697a7296cdb5e9cc123a3fe837bc4d452b72a"
+    },
+    {
+      "path": "apps/flutter/lib/app.dart",
+      "bytes": 10290,
+      "sha256": "3b2980258e61894518bd07dba6a513b5ad7db9aa57a397db5bf593fd2f124a1f",
+      "base_sha256": "247eab9660e8a760cd76e258d69e6667b3877a5002d06be475778fd1021fe1b9"
+    },
+    {
+      "path": "apps/flutter/lib/design/components.dart",
+      "bytes": 11238,
+      "sha256": "ceca8d4c5eccb786ed0bc0da6a258ec007054595460621555f180e6ef2238b52",
+      "base_sha256": "e09deb8c07c460f85d1c9c36163c444247724d98c4bdbfb2685b8711115d4bc9"
+    },
+    {
+      "path": "apps/flutter/lib/design/localizations.dart",
+      "bytes": 2155,
+      "sha256": "16aa495586f0fe5ab91abd8458c47f651c973252c7ced058de9b57a9643132d4",
+      "base_sha256": null
+    },
+    {
+      "path": "apps/flutter/lib/design/presentation.dart",
+      "bytes": 3784,
+      "sha256": "9749ac7b0f6905bc4915b4ef5579b540920ce7efa82733c9739b06d828397efe",
+      "base_sha256": null
+    },
+    {
+      "path": "apps/flutter/lib/design/scroll_behavior.dart",
+      "bytes": 458,
+      "sha256": "86a1f4acfe9bc22387c73494ffb7a8f29e0ea0508b2b4e75ccaa0e672d2b687a",
+      "base_sha256": null
+    },
+    {
+      "path": "apps/flutter/lib/management/management.dart",
+      "bytes": 45829,
+      "sha256": "223b98dce22497a58df455959ef9c321e5915933e6efc89aae9c03e415f54877",
+      "base_sha256": "88d7ffe9bcb9fa6960e828dc9d8285a3e5a7c0d93410081e90e85a3902c05a99"
+    },
+    {
+      "path": "apps/flutter/lib/management/property_deletion.dart",
+      "bytes": 4199,
+      "sha256": "5d62365618b97904b90e0bcd7c946abbea8922fafcfdd38affceca4ff499bbb7",
+      "base_sha256": null
+    },
+    {
+      "path": "apps/flutter/lib/monitoring/monitoring.dart",
+      "bytes": 12443,
+      "sha256": "f28be2a8065ca7f3f8169d038d629f9c8548a07757d5b7bcbfec61e97bb98ec4",
+      "base_sha256": "14fdf66f958386a94859740445eaddc5679c3c36179c232b2e9364fdcef201b5"
+    },
+    {
+      "path": "apps/flutter/lib/pricing/pricing.dart",
+      "bytes": 11955,
+      "sha256": "9b223fb8b1ee6b9bde347e63e8e0e045dfc9023f412bca6b221e7700ce2605b5",
+      "base_sha256": "29575e732e86424413b44dede55c4b4e5ffa8e751d80857ded8b3587b19a05e3"
+    },
+    {
+      "path": "apps/flutter/lib/product/feature_pages.dart",
+      "bytes": 44016,
+      "sha256": "64b426b6e3b096fefaea499a51d55b26b2b679e2bd4682d272dd0ae00510a5c8",
+      "base_sha256": "ac2791127a9a332fa7362e7b47daa8dc7e0e149f192d9f96c07cb74ea989112c"
+    },
+    {
+      "path": "apps/flutter/lib/product/product_shell.dart",
+      "bytes": 19462,
+      "sha256": "a4ca6037b33121c80f7cdafa3fd76824e88d2ec279480dc5afb15f7f7b70abda",
+      "base_sha256": "ee6a52c045c718cabd8a18304e46e86842da9d405b2ac583f7a6effe7587dd80"
+    },
+    {
+      "path": "apps/flutter/lib/reports/reports.dart",
+      "bytes": 11142,
+      "sha256": "3e09e8cf811ed9d5b48a555663c3e8a263bbb33791f731840a137e43218874f1",
+      "base_sha256": "3c9e4ce7e33bd23da82902048a3af07d956a7669a66c70926620f95d5bee41c6"
+    },
+    {
+      "path": "apps/flutter/lib/startup.dart",
+      "bytes": 1610,
+      "sha256": "a1653893e74a48aa317e8e736078d72090642e532be71064de8806ca2ef5ce25",
+      "base_sha256": "4f01f8ccd35f29ea12be7a9428f24ce335f131cb16f487ac745f8d1a14f2c4f4"
+    },
+    {
+      "path": "apps/flutter/lib/wallets/wallets.dart",
+      "bytes": 29031,
+      "sha256": "1fd686aa645d4083900fb80fb20ec9e6eb838e80d6958ad490a48cf9abbfdc0e",
+      "base_sha256": "340a7c480a17dd091ffc43113b7a8a2cd9c6b1b54cea5e1342b1e929088e3843"
+    },
+    {
+      "path": "apps/flutter/test/analysis_notifications_test.dart",
+      "bytes": 11149,
+      "sha256": "39b75af0ad929d63d148d5d8ad9c60899f2990fe584739a884537ef93fe62cef",
+      "base_sha256": "4fece0fce29ff40010b2c2c7418a82c02ea90e795f7346b7a017b4c0b9ad6b25"
+    },
+    {
+      "path": "apps/flutter/test/monitoring_pilot_test.dart",
+      "bytes": 4936,
+      "sha256": "3dcc1079a2494929c152c599acfd13a03ad7eff31c69e5f3177f79acb9f2ba67",
+      "base_sha256": "9ec363206006cfc17d7e21ee365d354caf0a043ee3fe562e80263f2663754a31"
+    },
+    {
+      "path": "apps/flutter/test/monitoring_test.dart",
+      "bytes": 5563,
+      "sha256": "c59f95bfefaa40444dddabf88ee97f320303af92db39bd1b76b3942dfea88d75",
+      "base_sha256": "9ef851c18ef5de5385a87bec8e0d81480b9f5adb29096cdd1a3fcf54cb5a9a54"
+    },
+    {
+      "path": "apps/flutter/test/presentation_policy_test.dart",
+      "bytes": 3124,
+      "sha256": "18cc7e6cf602ce8ea990a371d79ad87bcbb119c8b75299adff81b9d6552606db",
+      "base_sha256": null
+    },
+    {
+      "path": "apps/flutter/test/pricing_test.dart",
+      "bytes": 7433,
+      "sha256": "3049b9f8a69103f3d8af88f53e34952e3abac3a101c50d418e28aff06e971a04",
+      "base_sha256": "717af262e7fcd2960253f28ad7dfae03a58a5e5b0b893a4725f85f44563036ba"
+    },
+    {
+      "path": "apps/flutter/test/property_deletion_ui_test.dart",
+      "bytes": 3162,
+      "sha256": "eb01e9bb66dd88183c1f9ffe104dacea60ecc06897773d3ea3727beae62a1e96",
+      "base_sha256": null
+    },
+    {
+      "path": "apps/flutter/test/reports_alerts_test.dart",
+      "bytes": 10417,
+      "sha256": "471aa11a2b464d17424f33155c2f7f29fa858954bca23ecff29bc84fc9fdde94",
+      "base_sha256": "9b4305a46437e01e4487166652a1e1c6f8a7cb3d29a5a1e7b37edeb67c80ba9c"
+    },
+    {
+      "path": "apps/flutter/test/uiux_shared_policy_test.dart",
+      "bytes": 11110,
+      "sha256": "544b428d82404028bad0078ae2ab84536b6300f6dfe12ed41fff985053fc24e7",
+      "base_sha256": null
+    },
+    {
+      "path": "backend/src/eazy/management/api.py",
+      "bytes": 8650,
+      "sha256": "f7b69d4de5a5a424514898abcf45c4f1a0393bfd169086921c860fe84401bcf6",
+      "base_sha256": "f31c787dd9c8086f1d233ba3c7efe0248a3048bd287f714e4c1228771d73f635"
+    },
+    {
+      "path": "backend/src/eazy/management/models.py",
+      "bytes": 4021,
+      "sha256": "750d3d53a837354b936e877d7f8fe8bf8fff2b363f9a7ade017ea6b510cedf02",
+      "base_sha256": "88021995aeadba3ce5aeef807820afbe4bfedc2bcb2024262b2c115807a830c0"
+    },
+    {
+      "path": "backend/src/eazy/management/service.py",
+      "bytes": 29277,
+      "sha256": "28a775a1d8e33d83e97d1ffcb20cbc7139d332563fe4b11c6bb98c160268499e",
+      "base_sha256": "6ea0ba1eb5e0702765d7e27f78db9d6204b6f28fde7756fed345ed3f639cd892"
+    },
+    {
+      "path": "backend/tests/test_property_deletion_emulators.py",
+      "bytes": 1899,
+      "sha256": "84685316ada0e8c5769b3c09bc25c9bbe49c1c8ee93dd499de3735be0b8e3f0f",
+      "base_sha256": null
+    },
+    {
+      "path": "backend/tests/test_property_deletion_status.py",
+      "bytes": 2654,
+      "sha256": "468f55fab2fb8e854db0a61ac1f81aee8263422884471e0316b4aa2196651fb4",
+      "base_sha256": null
+    },
+    {
+      "path": "backend/tools/software_browser_services.py",
+      "bytes": 10158,
+      "sha256": "6464e2cc73d06f671f55480a53e4e3600347285e974d1e90af67edc8e75aec13",
+      "base_sha256": "12fe776e7d5b42a615b31648142ab7162bc7c48a6bf2c67f11b845bd1d219049"
+    },
+    {
+      "path": "backend/tools/telemetry_browser_journey.py",
+      "bytes": 10444,
+      "sha256": "7209a31f969c391687b0c1c7a3b4fa725a5f4734cffe11d664f33c2723ee270d",
+      "base_sha256": "dd748c167de7da648d1a2d1f15c40f1213c74def7d310b90b02f136db51c7aff"
+    },
+    {
+      "path": "backend/tools/uiux_browser_journey.py",
+      "bytes": 14171,
+      "sha256": "0bdd1b7dd75dd0f5d06e22841fae034264034d897b162f7f12b76d6c4bf1d658",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/DECISION_LOG.md",
+      "bytes": 10228,
+      "sha256": "a44195ef529c0fd309b9ff6e66b8a22fd1d44619cbbb4a950f6982075c89a350",
+      "base_sha256": "e1af5e53eaf58459641e1e21d1b4900b5814f982cd1f95d0354d5c26798c7130"
+    },
+    {
+      "path": "docs/OPEN_ISSUES.md",
+      "bytes": 20617,
+      "sha256": "b418f18916b961f980d214e627bb43ab09ff286daa235f9d4804c2465b651093",
+      "base_sha256": "6d9416f32c2c2aadc238fcb0bfca1f96fa00ff329f060039bfd99731a9bdffdf"
+    },
+    {
+      "path": "docs/uiux-consistency/AUTHORIZATION_2026-12-07.md",
+      "bytes": 12898,
+      "sha256": "9ae438ccf5a185f9513bf9fa3d6bb53b5001075e1e1115dca385a6ce381ea1fd",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/AUTHORIZATION_PROVENANCE.json",
+      "bytes": 225,
+      "sha256": "5fb512322286dc1e6b22bc403bbc17a56fbb91a1c38943b00ffa12c7b0787cf9",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/CLUTTER_ASSESSMENT_PROPOSAL.md",
+      "bytes": 3168,
+      "sha256": "9ec01db49009b081ff67e8938f661ac10d811e7c8136d15578093d3b889fd10d",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/FAILURES_AND_LIMITS.md",
+      "bytes": 5602,
+      "sha256": "fdfc8b6f6695be54b4765cbb6f654b187d79fa1ac29f419beb2dcb22a53267a7",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/Formatting_Artifact_Equivalence.json",
+      "bytes": 958,
+      "sha256": "e0360f7a0daaadb7ee1e212e8458b2708f2e221e81a25babd3f746b5cb7ea73b",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/NATIVE_ANDROID_VALIDATION.md",
+      "bytes": 2859,
+      "sha256": "56efbf3f07cd382a6a2034b2deec980e146eb0f788958f56d3c7ed986daa9a12",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/Original_Assertions_Audit.json",
+      "bytes": 5537,
+      "sha256": "e42679d9134647ce41f623004f2545d2d2c37a6815e43cfbeb75ae62937e0a03",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/PROPERTY_DELETION_POLICY_GAP.md",
+      "bytes": 2807,
+      "sha256": "5b7714e11ed7afb45c7997389d8b7b72bda014ba70b965a2c5ffff8b365a4338",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/Preservation_Prepublication.json",
+      "bytes": 12936,
+      "sha256": "7f870abfdfebc8db07d58f24a28d514699646a22fb2202cea8d5fb78bcdd77e8",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/README.md",
+      "bytes": 7125,
+      "sha256": "f3d6827bf61ba6810230f83d775b3470a8271910b0e380294760f4594bb5ef6d",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/VISUAL_EVIDENCE.md",
+      "bytes": 1524,
+      "sha256": "97ce87c33b51f670973451fcd158d99f269587c23488d7249546b7c224e385c4",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/Validation_Evidence.json",
+      "bytes": 34054,
+      "sha256": "565c66b503e45ac5360fb3e06833064bea3f0ddc12bea1ad981118de7c47484a",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/Visual_Provenance.json",
+      "bytes": 2251,
+      "sha256": "6c961015e6fe1768112155ad0324bdde025d8a2ab9f2913e88027135733851ec",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/images/after_owner_deletion_review_320.png",
+      "bytes": 59046,
+      "sha256": "26c84acf6750776683c5f556c7132b1d3d5f49ea3c3f0abd8da5e02eec6a4a93",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/images/after_owner_menu_320.png",
+      "bytes": 35455,
+      "sha256": "1a65af35a9d6cf4dbce4c54e695f14d1311f8038a13f122bf12d18611f63c93b",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/images/after_tenant_cost_390.png",
+      "bytes": 68879,
+      "sha256": "ae3b52a465aba18802933cb47dbcf5a8209b6c568cdc6c1871a409242d548e51",
+      "base_sha256": null
+    },
+    {
+      "path": "docs/uiux-consistency/images/before_pr19_cost_2026-12-02.png",
+      "bytes": 81134,
+      "sha256": "cfb4a0c1b35b83b97a11381ec56e849b3e386ed46df2f279319dc87660315a2f",
+      "base_sha256": null
+    },
+    {
+      "path": "scripts/fyp_web_acceptance.py",
+      "bytes": 12481,
+      "sha256": "29ff2a8310ba31db89eab1a2eac9e9eb3a7a4d6b55bfeb073b2c5b87760155e2",
+      "base_sha256": "d0edb47f42e3342e1f615fd4adcab935d77111d3962128c01c40140eae3d229d"
+    }
+  ]
+}

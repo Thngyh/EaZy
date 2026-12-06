@@ -98,6 +98,16 @@ class PropertyView(Entity):
     timezone: Literal["Asia/Kuala_Lumpur"]
 
 
+class PropertyDeletionStatus(BaseModel):
+    property_id: str
+    property_version: int
+    can_delete: Literal[False]
+    code: Literal["DELETION_POLICY_REQUIRED"]
+    message: str
+    dependencies: dict[str, bool]
+    financial_records: bool | None
+
+
 class UnitView(Entity):
     property_id: str
     name: str

@@ -148,14 +148,7 @@ class _MonitoringPageState extends State<MonitoringPage>
     }
   }
 
-  String time(Object? value) {
-    final at = DateTime.tryParse(value?.toString() ?? '');
-    if (at == null) {
-      return 'Unknown';
-    }
-    final local = at.toUtc().add(const Duration(hours: 8));
-    return '${local.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} MYT';
-  }
+  String time(Object? value) => formatMyt(value);
 
   Widget metric(String label, Object? value, String unit, double width) =>
       SizedBox(
@@ -230,14 +223,16 @@ class _MonitoringPageState extends State<MonitoringPage>
                     'provenance': 'LOCAL_SIMULATOR',
                 }),
         ),
-        Text('Reporting: ${live!['freshness']} · Quality: ${live!['quality']}'),
+        Text(
+          'Reporting: ${statusLabel(live!['freshness'])} · Quality: ${statusLabel(live!['quality'])}',
+        ),
         Text('Device: ${live!['device_label'] ?? 'No assigned device'}'),
         const Text(
-          'Connection: UNKNOWN · Reporting does not confirm electrical supply.',
+          'Connection: Unknown · Reporting does not confirm electrical supply.',
         ),
         if (event.isNotEmpty) ...[
           Text(
-            'Sensor: ${event['sensor_status']} · Clock: ${event['clock_status']}',
+            'Sensor: ${statusLabel(event['sensor_status'])} · Clock: ${statusLabel(event['clock_status'])}',
           ),
           Text('Latest event: ${time(event['measured_at'])}'),
           if (event['sensor_status'] != 'VALID' ||
@@ -291,7 +286,7 @@ class _MonitoringPageState extends State<MonitoringPage>
           },
         ),
         const Text(
-          'Cumulative counter includes its installation baseline. Zero watts and stale reporting do not establish supply state. Supply: UNKNOWN.',
+          'Cumulative counter includes its installation baseline. Zero watts and stale reporting do not establish supply state. Supply: Unknown.',
         ),
         const SizedBox(height: 24),
         Text(
@@ -299,7 +294,7 @@ class _MonitoringPageState extends State<MonitoringPage>
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const Text(
-          'Asia/Kuala_Lumpur · Partial observed kWh only. Missing periods are unknown, not zero. Coverage is unverified; points cannot safely be added into a property total.',
+          'Partial observed kWh only. Missing periods are unknown, not zero. Coverage is unverified; points cannot safely be added into a property total.',
         ),
         if (usage?['has_quarantined_epochs'] == true)
           const Text(
@@ -321,7 +316,7 @@ class _MonitoringPageState extends State<MonitoringPage>
         const SizedBox(height: 12),
         if (rows.isEmpty)
           const Text(
-            'No observed usage in these intervals. Coverage: UNKNOWN.',
+            'No observed usage in these intervals. Coverage: Unknown.',
           ),
         if (rows.isNotEmpty) ...[
           SectionCard(
@@ -338,7 +333,7 @@ class _MonitoringPageState extends State<MonitoringPage>
                 children: [
                   const TableRow(
                     children: [
-                      Text('Period (MYT)'),
+                      Text('Period'),
                       Text('Observed kWh'),
                       Text('Data quality'),
                     ],
@@ -346,7 +341,7 @@ class _MonitoringPageState extends State<MonitoringPage>
                   ...rows.map(
                     (row) => TableRow(
                       children: [
-                        Text('${row['local_label']}'),
+                        Text(formatPeriodLabel(row['local_label'])),
                         Text('${row['observed_kwh'] ?? 'Unknown'} kWh'),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

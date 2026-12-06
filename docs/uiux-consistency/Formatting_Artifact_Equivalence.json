@@ -1,0 +1,14 @@
+{
+  "before": {
+    "apps/flutter/lib/product/product_shell.dart": "fd2d043eccf4d715ef969c982bc186c4e25c8e7aa5ebf154c7d09fe6dbfada9b",
+    "apps/flutter/test/uiux_shared_policy_test.dart": "496d0a94ad187ae6970b90fc0de0eac23b06c8f1019d13253281be03b863aaf0",
+    "apps/flutter/build/fyp2-analysis/main.dart.js": "a25225adeaf46d702c8baf27966df03f9be7f34f66b106685ec2254412496f6c"
+  },
+  "after": {
+    "apps/flutter/lib/product/product_shell.dart": "a4ca6037b33121c80f7cdafa3fd76824e88d2ec279480dc5afb15f7f7b70abda",
+    "apps/flutter/test/uiux_shared_policy_test.dart": "544b428d82404028bad0078ae2ab84536b6300f6dfe12ed41fff985053fc24e7",
+    "apps/flutter/build/fyp2-analysis/main.dart.js": "a25225adeaf46d702c8baf27966df03f9be7f34f66b106685ec2254412496f6c"
+  },
+  "main_dart_js_byte_identical": true,
+  "changes": "Dart formatter only; final analysis,223 tests,JS release re-executed. Browser tested exact identical emitted application JavaScript if true."
+}

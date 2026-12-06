@@ -67,9 +67,9 @@ void main() {
         expect(find.text('1.5 A'), findsOneWidget);
         expect(find.text('0 W'), findsOneWidget);
         expect(find.text('100.01 kWh'), findsOneWidget);
-        expect(find.textContaining('STALE'), findsOneWidget);
+        expect(find.textContaining('Stale'), findsOneWidget);
         expect(find.textContaining('SIMULATION'), findsOneWidget);
-        expect(find.textContaining('12:00:00 MYT'), findsOneWidget);
+        expect(find.text('Last observation: 12:00 25/10/2026'), findsOneWidget);
         await tester.ensureVisible(find.text('Daily'));
         await tester.tap(find.text('Daily'));
         await tester.pumpAndSettle();
@@ -129,7 +129,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('No accepted readings'), findsOneWidget);
     expect(find.text('Unknown V'), findsOneWidget);
-    expect(find.textContaining('Reporting: UNKNOWN'), findsOneWidget);
+    expect(find.textContaining('Reporting: Unknown'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     api.close();
   });

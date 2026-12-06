@@ -216,6 +216,48 @@ class ManagementService:
 
         return self.run(p, "PROPERTY_CREATED", create)
 
+    def property_deletion_status(self, p: Principal, key: str) -> Record:
+        """Read-only review. Retention/erasure is unapproved (OI-18), never a delete.
+
+        Absence of a Home Wallet is not proof of absence of historical financial
+        evidence. Incomplete lifecycle evidence must never permit destruction.
+        """
+        self.owner(p)
+
+        def inspect(tx: UnitOfWork, now: str, op: str) -> Record:
+            prop = self.property(tx, p, key)
+            related = {
+                label: bool(tx.find(collection, {"property_id": key}, limit=1))
+                for label, collection in {
+                    "rooms": "units",
+                    "monitoring_points": "monitoringPoints",
+                    "device_binding_history": "deviceBindings",
+                    "tenancy_history": "tenancies",
+                    "join_requests": "joinRequests",
+                    "invitations": "joinCodes",
+                    "wallet_links": "wallets",
+                    "audit_history": "auditEvents",
+                }.items()
+            }
+            related["active_tenants"] = bool(
+                tx.find("tenancies", {"property_id": key, "status": "ACTIVE"}, limit=1)
+            )
+            return {
+                "property_id": key,
+                "property_version": prop["version"],
+                "can_delete": False,
+                "code": "DELETION_POLICY_REQUIRED",
+                "message": (
+                    "Property deletion is unavailable. A retention and deletion policy "
+                    "must first be approved for property, tenant, device, financial and "
+                    "audit history. Nothing has been deleted."
+                ),
+                "dependencies": related,
+                "financial_records": True if related["wallet_links"] else None,
+            }
+
+        return self.run(p, None, inspect)
+
     def relation(self, tx: UnitOfWork, collection: str, key: str | None, property_id: str) -> None:
         if key:
             item = tx.get(collection, key)

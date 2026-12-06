@@ -143,8 +143,8 @@ void main() {
         expect(find.text('4.500000 kWh'), findsOneWidget);
         expect(find.textContaining('SIMULATION · Test data'), findsOneWidget);
         await tester.ensureVisible(find.text('Recent observations'));
-        expect(find.text('2026-11-30: Unknown'), findsOneWidget);
-        expect(find.text('2026-11-29: 0.000000 observed kWh'), findsOneWidget);
+        expect(find.text('30/11/2026: Unknown'), findsOneWidget);
+        expect(find.text('29/11/2026: 0.000000 observed kWh'), findsOneWidget);
         expect(
           find.textContaining('ADVISORY ONLY').hitTestable(),
           findsOneWidget,

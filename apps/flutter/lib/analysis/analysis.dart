@@ -229,7 +229,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                             style: Theme.of(context).textTheme.headlineMedium,
                           ),
                           Text(
-                            'Period: ${data!['forecast_date']} · one day after the final history day',
+                            'Period: ${formatDate(data!['forecast_date'])} · one day after the final history day',
                           ),
                           Text(analysisMethod(prediction['selected_method'])),
                           const SizedBox(height: 12),
@@ -295,7 +295,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                           ListTile(
                             contentPadding: EdgeInsets.zero,
                             title: Text(
-                              '${row['date']} · ${row['observed_kwh']} observed kWh',
+                              '${formatDate(row['date'])} · ${row['observed_kwh']} observed kWh',
                             ),
                             subtitle: const Text(
                               'Review unusual observed usage. No appliance or safety diagnosis.',
@@ -318,7 +318,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 6),
                             child: Text(
-                              '${row['date']}: ${row['observed_kwh'] == null ? 'Unknown' : '${row['observed_kwh']} observed kWh'}',
+                              '${formatDate(row['date'])}: ${row['observed_kwh'] == null ? 'Unknown' : '${row['observed_kwh']} observed kWh'}',
                             ),
                           ),
                       ],

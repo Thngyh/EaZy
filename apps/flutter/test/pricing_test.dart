@@ -117,12 +117,12 @@ void main() {
       expect(find.text('Active rate: Not configured'), findsOneWidget);
       expect(find.text('Scheduled rate: TNB unverified'), findsOneWidget);
       expect(
-        find.textContaining('v1 · CUSTOM_FIXED_RATE · 2026-11 · RM0.50/kWh'),
+        find.textContaining('v1 · CUSTOM_FIXED_RATE · 11/2026 · RM0.50/kWh'),
         findsOneWidget,
       );
       expect(
         find.textContaining(
-          'v2 · TNB_DOMESTIC_GENERAL · 2027-01 · TNB unverified · Replaced pending version',
+          'v2 · TNB_DOMESTIC_GENERAL · 01/2027 · TNB unverified · Replaced pending version',
         ),
         findsOneWidget,
       );
@@ -163,9 +163,16 @@ void main() {
       await tester.pumpAndSettle();
       final selected = monthKey(picked);
       expect(periods, [null, selected]);
-      expect(find.text('Preview period: $selected'), findsOneWidget);
       expect(
-        find.text('Observed electricity cost · $selected'),
+        find.text(
+          'Preview period: ${picked.month.toString().padLeft(2, '0')}/${picked.year}',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Observed electricity cost · ${picked.month.toString().padLeft(2, '0')}/${picked.year}',
+        ),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

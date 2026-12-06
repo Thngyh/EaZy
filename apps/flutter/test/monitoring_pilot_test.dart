@@ -52,7 +52,7 @@ void main() {
           ),
           findsOneWidget,
         );
-        expect(find.textContaining('Connection: UNKNOWN'), findsOneWidget);
+        expect(find.textContaining('Connection: Unknown'), findsOneWidget);
         expect(find.textContaining('SIMULATION'), findsNothing);
         if (scenario != 'synthetic') {
           expect(
