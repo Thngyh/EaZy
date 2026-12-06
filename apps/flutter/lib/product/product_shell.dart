@@ -254,10 +254,6 @@ class _ProductShellState extends State<ProductShell> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: EdgeInsets.all(compact ? 20 : 24),
-              child: Brand(compact: compact),
-            ),
             if (!compact)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
@@ -267,52 +263,71 @@ class _ProductShellState extends State<ProductShell> {
                 ),
               ),
             Expanded(
-              child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                children: [
-                  for (final page in pages)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
-                      child: compact
-                          ? Tooltip(
-                              message: page.label,
-                              child: IconButton.filledTonal(
-                                key: ValueKey('nav-${page.name}'),
-                                onPressed: () => navigate(page),
-                                isSelected: selected == page,
-                                style: IconButton.styleFrom(
-                                  backgroundColor: selected == page
-                                      ? EaZyColors.goldSoft
-                                      : Colors.white,
-                                  foregroundColor: EaZyColors.ink,
-                                ),
-                                icon: Icon(page.icon),
-                                tooltip: page.label,
-                              ),
-                            )
-                          : ListTile(
-                              key: ValueKey('nav-${page.name}'),
-                              selected: selected == page,
-                              selectedTileColor: EaZyColors.goldSoft,
-                              selectedColor: EaZyColors.ink,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              minTileHeight: 48,
-                              leading: Icon(page.icon, size: 21),
-                              title: Text(
-                                page.label,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: selected == page
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                              onTap: () => navigate(page),
-                            ),
+              child: NotificationListener<ScrollNotification>(
+                onNotification: (notification) {
+                  if (notification is ScrollUpdateNotification ||
+                      notification is OverscrollNotification) {
+                    Tooltip.dismissAllToolTips();
+                  }
+                  return false; // Keep scrollbar/refresh/accessibility notifications.
+                },
+                child: ClipRect(
+                  key: const ValueKey('navigation-scroll-clip'),
+                  child: Material(
+                    color: Colors.white,
+                    child: ListView(
+                      clipBehavior: Clip.hardEdge,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      children: [
+                        for (final page in pages)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: compact
+                                ? Tooltip(
+                                    message: page.label,
+                                    excludeFromSemantics: true,
+                                    child: IconButton.filledTonal(
+                                      key: ValueKey('nav-${page.name}'),
+                                      onPressed: () => navigate(page),
+                                      isSelected: selected == page,
+                                      style: IconButton.styleFrom(
+                                        backgroundColor: selected == page
+                                            ? EaZyColors.goldSoft
+                                            : Colors.white,
+                                        foregroundColor: EaZyColors.ink,
+                                      ),
+                                      icon: Icon(
+                                        page.icon,
+                                        semanticLabel: page.label,
+                                      ),
+                                    ),
+                                  )
+                                : ListTile(
+                                    key: ValueKey('nav-${page.name}'),
+                                    selected: selected == page,
+                                    selectedTileColor: EaZyColors.goldSoft,
+                                    selectedColor: EaZyColors.ink,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    minTileHeight: 48,
+                                    leading: Icon(page.icon, size: 21),
+                                    title: Text(
+                                      page.label,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: selected == page
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                    onTap: () => navigate(page),
+                                  ),
+                          ),
+                      ],
                     ),
-                ],
+                  ),
+                ),
               ),
             ),
             Padding(

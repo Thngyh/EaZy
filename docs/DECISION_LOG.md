@@ -111,3 +111,19 @@ keeps genuine policy/resource requirements separate from routine already-authori
 software checks. [Software acceptance](software-stabilization/SOFTWARE_INTERNAL_ACCEPTANCE_REPORT.md)
 and [future hardware interface handoff](software-stabilization/HARDWARE_INTERFACE_HANDOFF.md)
 record evidence and limits without promoting assumptions into approved policy.
+
+## 7 December 2026 — approved UI consistency, separate lifecycle/redesign gates
+
+The user authorized seven bounded Flutter UI corrections and one separate Draft
+stacked on PR19: [request](uiux-consistency/AUTHORIZATION_2026-12-07.md).
+Current display language is English only. Malaysian presentation uses24-hour
+HH:mm DD/MM/YYYY, calendar dates DD/MM/YYYY, without changing UTC storage, API
+period keys or financial timing. Existing branding and business modules remain.
+
+Property removal has no approved lifecycle/retention contract. A named Owner-only
+confirmation and read-only dependency review may explain restrictions; it cannot
+invent deletion/archive policy or remove tenant/device/financial/audit evidence.
+See [lifecycle gap](uiux-consistency/PROPERTY_DELETION_POLICY_GAP.md).
+The separate [clutter assessment](uiux-consistency/CLUTTER_ASSESSMENT_PROPOSAL.md)
+is proposal only. No broad redesign, merge, real cloud or physical operation is
+approved by the UI task. Original Wallet/Binding risks remain OPEN.

@@ -29,15 +29,15 @@ def main() -> int:
     parser.add_argument("--evidence-dir", type=Path, required=True)
     parser.add_argument("--browser-python", type=Path, required=True)
     parser.add_argument("--wallet-simulation", action="store_true")
-    parser.add_argument("--journey", choices=["core", "reports"], default="core")
+    parser.add_argument("--journey", choices=["core", "reports", "uiux"], default="core")
     args = parser.parse_args()
     out = args.evidence_dir.resolve()
     if not out.is_relative_to(Path(tempfile.gettempdir()).resolve()) or out.exists():
         parser.error("Use a fresh private temporary evidence directory")
     if args.journey == "core" and not args.wallet_simulation:
         parser.error("Explicit --wallet-simulation is required for approved core acceptance")
-    if args.journey == "reports" and args.wallet_simulation:
-        parser.error("Report acceptance must retain the non-posting finance-disabled profile")
+    if args.journey != "core" and args.wallet_simulation:
+        parser.error("Read-only acceptance must retain the non-posting finance-disabled profile")
     from eazy.accounts.emulator import create_local_api, create_local_worker
     from eazy.config import Settings
     from eazy.domain import Principal, Role
@@ -152,9 +152,12 @@ def main() -> int:
         before = financial_fingerprint(app.state.management_repository)
         os.environ["EAZY_BROWSER_API_URL"] = "http://localhost:18000/api/v1"
         child = (
-            ROOT / "backend/tools/software_browser_journey.py"
-            if args.journey == "core"
-            else ROOT / "scripts/fyp_web_acceptance.py"
+            ROOT
+            / {
+                "core": "backend/tools/software_browser_journey.py",
+                "reports": "scripts/fyp_web_acceptance.py",
+                "uiux": "backend/tools/uiux_browser_journey.py",
+            }[args.journey]
         )
         (out / "test-scope.json").write_text(
             json.dumps(
@@ -162,7 +165,7 @@ def main() -> int:
                     "project": settings.project_id,
                     "simulation": "EXPLICIT LOCAL APPROVED MANUAL WALLET FUNDING ONLY"
                     if args.journey == "core"
-                    else "FINANCE DISABLED / NON-POSTING REPORTS",
+                    else "FINANCE DISABLED / READ-ONLY UI ACCEPTANCE",
                     "journey": args.journey,
                     "pilot_billing_eligible": False,
                     "production_application_entrypoint": "lib/main.dart",

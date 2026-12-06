@@ -1,0 +1,323 @@
+{
+  "recorded_utc": "2026-12-06T18:07:25.088863+00:00",
+  "original_worktrees": [
+    {
+      "path": "/workspace/EaZy",
+      "head": "17b257cd72907227edb313b6cf443f2fda841b23",
+      "branch": "feat/c1-cloud-adapters",
+      "files_verified": 150,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-a1-hardening",
+      "head": "43b15af1dd62adb240f3722c1b77914fa06bd4c2",
+      "branch": "feat/a1-public-api-security-hardening",
+      "files_verified": 173,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-a1-readiness",
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "branch": "docs/a1-staging-readiness-20261123",
+      "files_verified": 170,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-account-onboarding",
+      "head": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d",
+      "branch": "feat/account-registration-onboarding",
+      "files_verified": 219,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-c2-c3",
+      "head": "17b257cd72907227edb313b6cf443f2fda841b23",
+      "branch": "feat/c2-c3-code-only",
+      "files_verified": 160,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-full-ui",
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "branch": "feat/eazy-full-owner-tenant-ui",
+      "files_verified": 169,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-fyp-local",
+      "head": "32c6f8772d58554f8ef08c248db00009112caab0",
+      "branch": "feat/fyp-local-core-completion",
+      "files_verified": 236,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-fyp2",
+      "head": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "branch": "integration/fyp2-completion",
+      "files_verified": 353,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-integrated-review",
+      "head": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "branch": "feat/cloud-staging-integrated-c1-c3",
+      "files_verified": 161,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-software-stabilization",
+      "head": "3deb6295b8d5ecfc0240938e16d64f792b6a2971",
+      "branch": "feat/software-internal-stabilization",
+      "files_verified": 380,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-staging-preparation",
+      "head": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "branch": "docs/staging-preparation-20261123",
+      "files_verified": 173,
+      "identical": true
+    },
+    {
+      "path": "/workspace/EaZy-static-preview",
+      "head": "594f211e6ba2231c75936321b471d106b008672f",
+      "branch": "feat/static-web-preview",
+      "files_verified": 249,
+      "identical": true
+    }
+  ],
+  "historical_prs_unchanged": 19,
+  "historical_pr_snapshot": [
+    {
+      "baseRefName": "integration/fyp2-completion",
+      "headRefName": "feat/software-internal-stabilization",
+      "headRefOid": "3deb6295b8d5ecfc0240938e16d64f792b6a2971",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 19,
+      "state": "OPEN",
+      "title": "fix(app): preserve workspace navigation and secure startup progress",
+      "body_sha256": "8939efe411dc34ebdc76b4943493e4d8ee42f3d77e8a8d9b4b5f9ad8d010381e"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "integration/fyp2-completion",
+      "headRefOid": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 18,
+      "state": "OPEN",
+      "title": "feat(fyp): integrate local telemetry, firmware and advisory demonstrations",
+      "body_sha256": "eef9fc211dee3006ad0a0213c1e3475b0e8525c256fd9e36a1241a3b8f2020c5"
+    },
+    {
+      "baseRefName": "feat/account-registration-onboarding",
+      "headRefName": "feat/fyp-local-core-completion",
+      "headRefOid": "32c6f8772d58554f8ef08c248db00009112caab0",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 17,
+      "state": "OPEN",
+      "title": "feat(fyp): complete non-AI monitoring reports and rule-based alerts",
+      "body_sha256": "4f9c43c672fa52d5a00811cb4f6a167c17198f8d2e9882ee114821c0272da28b"
+    },
+    {
+      "baseRefName": "feat/a1-public-api-security-hardening",
+      "headRefName": "feat/account-registration-onboarding",
+      "headRefOid": "3d4cf1c1ec9489032a1359088b42eec8ab4a0e6d",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 16,
+      "state": "OPEN",
+      "title": "feat(auth): enforce strict registration intent and complete Web account lifecycle",
+      "body_sha256": "b035d1b27c35570ba43245f7f35a8a64e517d8541a525a0be603456f0e97741b"
+    },
+    {
+      "baseRefName": "feat/eazy-full-owner-tenant-ui",
+      "headRefName": "feat/a1-public-api-security-hardening",
+      "headRefOid": "43b15af1dd62adb240f3722c1b77914fa06bd4c2",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 15,
+      "state": "OPEN",
+      "title": "Harden staging public API ingress and response handling",
+      "body_sha256": "2f939fff773307b2e75345675f55b45a8f5b3862065a5c31bea3079bfae2a333"
+    },
+    {
+      "baseRefName": "feat/cloud-staging-integrated-c1-c3",
+      "headRefName": "feat/eazy-full-owner-tenant-ui",
+      "headRefOid": "236a441236bc0ab2d63874f1ef5087dcb811d241",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 14,
+      "state": "OPEN",
+      "title": "feat(ui): complete Owner/Tenant responsive surfaces with honest placeholders",
+      "body_sha256": "cb6ad52151bdbfe530b4645f3ed02a204c24e64d35544c4994f33f22f5baa245"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/cloud-staging-integrated-c1-c3",
+      "headRefOid": "b6e67dea18b014e2e702a56fd939c33260067a4b",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 13,
+      "state": "OPEN",
+      "title": "feat(cloud): integrate C1, CORS and C2/C3 for Web-first Staging",
+      "body_sha256": "4a74c64b65f4410595b5495d4051fbfb565716861328c772650d3783c65997ee"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/c1-cloud-adapters",
+      "headRefOid": "17b257cd72907227edb313b6cf443f2fda841b23",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 12,
+      "state": "OPEN",
+      "title": "feat(c1): explicit Local/Staging configuration and cloud Firebase adapters",
+      "body_sha256": "a5267eb2cdbc3d1ddb51ffcb48910e41848cb1b8a017cf5695d026898eececd1"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/integrated-v4-a-device-telemetry",
+      "headRefOid": "f55837c119976555d24ab054228c5b446366ce1f",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 11,
+      "state": "OPEN",
+      "title": "Integrated v4-A \u2014 Device Telemetry Ingestion",
+      "body_sha256": "0746821b6562aa9ba66d666fb8c3771fdeb175e71998d4a71e2baccbf74c7e7c"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/v4a-device-telemetry-ingestion",
+      "headRefOid": "d3a53dc86f6a18c22351f2a29d12536943971227",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 10,
+      "state": "OPEN",
+      "title": "feat(v4-A): opt-in local device telemetry ingress and status events",
+      "body_sha256": "8bb43209c935b0eb7422528c5f027957ca7d3493e4a27ebb67da54a4c86faf08"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "docs/stage-5b-specification",
+      "headRefOid": "18c955726687b5f34f5948adc77fda8805e7935b",
+      "isDraft": true,
+      "mergedAt": null,
+      "number": 9,
+      "state": "OPEN",
+      "title": "docs: propose Stage 5B simulated billing specification and readiness gates",
+      "body_sha256": "e569e8b75cced97584d3e16dd43a967d843f38cf8c24c00e48f4de0d95ee7aee"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/stage-5a-pricing-preview",
+      "headRefOid": "914e8a15a8da4a16cbb773da035f4eff17e045f7",
+      "isDraft": false,
+      "mergedAt": "2026-10-28T08:54:40Z",
+      "number": 8,
+      "state": "MERGED",
+      "title": "feat: Stage 5A non-posting pricing and observed-cost preview",
+      "body_sha256": "5fa7b6dc1b7710e5ebc45c666d0cc7ad71cfd4f75e24b6eaba164ec2f624916e"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/stage-4-wallet-ledger",
+      "headRefOid": "7ddf8ffb5f5743cdee45febd1210f071ae99bce9",
+      "isDraft": false,
+      "mergedAt": "2026-10-27T15:36:25Z",
+      "number": 7,
+      "state": "MERGED",
+      "title": "feat: Stage 4 simulated wallets and immutable financial ledger",
+      "body_sha256": "06e8efc9353a51e386343922d499e31fa09fdf6771fb2916b8973635c7e94e03"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "fix/windows-timezone-data",
+      "headRefOid": "fc5883161143f3dd6e2352c1e71fe1a52c75c39b",
+      "isDraft": false,
+      "mergedAt": "2026-10-26T11:57:54Z",
+      "number": 6,
+      "state": "MERGED",
+      "title": "fix(backend): provide IANA timezone data on Windows",
+      "body_sha256": "8692e262ed80a4c433508cd2e8cb96d184d05668c7b93f272212818f8b20ac41"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "chore/flutter-3.47.8-upgrade",
+      "headRefOid": "c20c2b1397c03b25973b157c56dbd987be1e5d5f",
+      "isDraft": false,
+      "mergedAt": "2026-10-26T08:59:03Z",
+      "number": 5,
+      "state": "MERGED",
+      "title": "chore(flutter): upgrade SDK to Flutter 3.47.8 / Dart 3.13.7",
+      "body_sha256": "216612daebd5ef31ddc068bc5a4f5d24a614c56d40ab3e38b397f85e9e2d6a14"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "chore/ci-node24-actions",
+      "headRefOid": "e69a7dfc5b8fc3c284d8c438c1ca0a206d8a3d7e",
+      "isDraft": false,
+      "mergedAt": "2026-10-26T03:43:41Z",
+      "number": 4,
+      "state": "MERGED",
+      "title": "chore(ci): upgrade pinned actions to Node.js 24",
+      "body_sha256": "e31e16e18a67d9c3058be0646822b2d35c0145dd44569ca0c8dba59008785908"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/stage-3-telemetry",
+      "headRefOid": "2b6c2b795a365b9d23f172f05ce070c5b0da1bd9",
+      "isDraft": false,
+      "mergedAt": "2026-10-26T03:09:07Z",
+      "number": 3,
+      "state": "MERGED",
+      "title": "Stage 3: validated simulator telemetry and per-point usage monitoring",
+      "body_sha256": "77bd4db78da180842ea17ae90c61030c8a487ab6b65d8930a7d4ccfce6bfa6a2"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/stage-2-property-tenancy",
+      "headRefOid": "11a74d727940e6f6663c0cc307d7b85d572e4db7",
+      "isDraft": false,
+      "mergedAt": "2026-10-25T15:06:16Z",
+      "number": 2,
+      "state": "MERGED",
+      "title": "Stage 2: property, tenancy, monitoring and device assignments",
+      "body_sha256": "b7ee59b08851dddec7f8c18a07ba65e68b1b8194e55f537165bf86feac6b6d29"
+    },
+    {
+      "baseRefName": "main",
+      "headRefName": "feat/stage-1-foundation",
+      "headRefOid": "16e0febece1b73e7730b68ef98c2f9e7755c30b4",
+      "isDraft": false,
+      "mergedAt": "2026-10-25T12:21:07Z",
+      "number": 1,
+      "state": "MERGED",
+      "title": "Stage 1: complete Flutter/Firebase validation and Windows bootstrap",
+      "body_sha256": "71b58778472c08777cf6769dd38e287e9b9c3de483193c6099026bb4d0081e8a"
+    }
+  ],
+  "original_remote_refs_unchanged": 21,
+  "critical_files_verified": {
+    "backend/src/eazy/management/firestore.py": "ee92b2c3124762a19343480b40078173b7eaf2c0b5874c7272d14bc34fcc52c8",
+    "backend/tests/test_firestore_retry.py": "c5662a83fd399531824ee3a94314d0de93521979318a0b71bd5d444d1cd9e7d7",
+    "backend/src/eazy/accounts/transactions.py": "37f695c4c047055dee51478b5c3a8b1840dda825cdbe9fd833b2ea6b1686932d",
+    "backend/src/eazy/accounts/writer.py": "6cf2ada132cc6a9ac5cf2262318f7c75bcb7eaeed01d18aa5b1ec25843840691",
+    "backend/src/eazy/accounts/firebase_writer.py": "3304d14585d0a8c9e1b2da871e1a2e164d0df5a334edee6f618abd38ebb3d98c",
+    "backend/src/eazy/staging_security.py": "81c1b15c9fb567106ce96db0ca401c52762eae5aca82b54b273c0b46ee43db37",
+    "backend/pyproject.toml": "a35f444cd6321418eb2fb1236b8d8b2ba08a0ef12b0fbce05c097d2abef092be",
+    "backend/uv.lock": "0d36ead8b6e0550f03b5333f1c407434db619ab01d6250d81c8a69dcde21a16f",
+    "apps/flutter/pubspec.yaml": "a55e7a236750445b0003996b0627fb0262eec2a9be2c861819ff75baf7721c55",
+    "apps/flutter/pubspec.lock": "a6064036cd1c3ec2b6518135d912e88700dfc784a6dd913c2e7f10829f0e173e",
+    "package.json": "3f07b4c82d178ddb43699460b9e77339dc125139ca8d5b5902eee9676f35ab56",
+    "package-lock.json": "f850c57e73cdbc69f3a2870ef63d6f459b53ebc0c470e92b887e7f497510d384",
+    "firebase/firestore.rules": "7bff2de50c73415a3b12a6783f42ff621b1b04803ffc4e2634e6ba68e5d655f9",
+    "firebase/database.rules.json": "baafba819b7e9cd03209b6e9968d641a58e91e20dfc2d9290a21d92d350cd3a5"
+  },
+  "original_cors_binary_diff_sha256": "87d7fa2074af8751140cbad364ed2b67f966cbe6e9387e9fc2ad1963ebd6144a",
+  "repository_private": true,
+  "main_sha": "15037f05be3bf746e841bfebe6fafb9a3f7cad0f",
+  "static_preview_sha": "594f211e6ba2231c75936321b471d106b008672f",
+  "preservation": "PASS"
+}

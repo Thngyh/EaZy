@@ -168,7 +168,7 @@ void main() {
         await t.pumpWidget(host(ReportsPage(api: api, pointId: 'point')));
         await t.pumpAndSettle();
         expect(find.textContaining('5.75 kWh'), findsWidgets);
-        expect(find.textContaining('UNKNOWN'), findsOneWidget);
+        expect(find.textContaining('Unknown'), findsOneWidget);
         expect(find.textContaining('Quarantined'), findsOneWidget);
         await t.tap(find.text('Today'));
         await t.pumpAndSettle();

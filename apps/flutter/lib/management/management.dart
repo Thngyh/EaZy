@@ -9,6 +9,7 @@ import '../pricing/pricing.dart';
 import '../wallets/wallets.dart';
 import '../design/states.dart';
 import '../design/components.dart';
+import 'property_deletion.dart';
 
 typedef Data = Map<String, Object?>;
 String value(Data row, String key) => row[key]?.toString() ?? '';
@@ -288,6 +289,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
       kind: kind,
       row: row,
       units: units,
+      api: widget.api,
     );
     if (fields == null || !mounted) {
       return;
@@ -453,7 +455,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                       value(property, 'name'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Text('${value(property, 'address')} · Asia/Kuala_Lumpur'),
+                    Text(value(property, 'address')),
                     if (widget.owner)
                       TextButton(
                         onPressed: () =>
@@ -749,10 +751,12 @@ Future<Data?> editFields(
   required String kind,
   Data? row,
   List<Data> units = const [],
+  ApiClient? api,
 }) => showDialog<Data>(
   useRootNavigator: false,
   context: context,
-  builder: (_) => EditDialog(title: title, kind: kind, row: row, units: units),
+  builder: (_) =>
+      EditDialog(title: title, kind: kind, row: row, units: units, api: api),
 );
 
 class EditDialog extends StatefulWidget {
@@ -761,9 +765,11 @@ class EditDialog extends StatefulWidget {
     required this.kind,
     this.row,
     required this.units,
+    this.api,
     super.key,
   });
   final String title, kind;
+  final ApiClient? api;
   final Data? row;
   final List<Data> units;
   @override
@@ -861,6 +867,30 @@ class _EditDialogState extends State<EditDialog> {
       ),
     ),
     actions: [
+      if (widget.kind == 'property' && widget.row != null && widget.api != null)
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          icon: const Icon(Icons.delete_outline),
+          label: const Text('Delete property'),
+          onPressed: () async {
+            final confirmed = await confirm(
+              context,
+              'Delete property?',
+              'Check deletion restrictions for "${value(widget.row!, 'name')}"? Nothing will be removed.',
+            );
+            if (confirmed == null || !context.mounted) return;
+            await showDialog<void>(
+              context: context,
+              useRootNavigator: false,
+              builder: (_) => PropertyDeletionReview(
+                api: widget.api!,
+                property: widget.row!,
+              ),
+            );
+          },
+        ),
       TextButton(
         onPressed: () => Navigator.pop(context),
         child: const Text('Cancel'),

@@ -153,10 +153,10 @@ class _ReportsPageState extends State<ReportsPage> {
             children: [
               const PageHeading(
                 'Usage & cost evidence',
-                'One authorized point · Asia/Kuala_Lumpur',
+                'One authorized point',
               ),
               const Notice(
-                'Partial observed usage only. Missing intervals remain UNKNOWN, not zero. Coverage is unverified; overlapping points are never added.',
+                'Partial observed usage only. Missing intervals remain Unknown, not zero. Coverage is unverified; overlapping points are never added.',
               ),
               const SizedBox(height: 20),
               SegmentedButton<String>(
@@ -203,7 +203,7 @@ class _ReportsPageState extends State<ReportsPage> {
                       const Padding(
                         padding: EdgeInsets.all(16),
                         child: Text(
-                          'No accepted aggregates in this window. Consumption UNKNOWN.',
+                          'No accepted aggregates in this window. Consumption Unknown.',
                         ),
                       ),
                     if (rows.isNotEmpty) ObservedUsageChart(rows: rows),
@@ -211,7 +211,7 @@ class _ReportsPageState extends State<ReportsPage> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          '${row['local_label']} · ${row['observed_kwh'] ?? 'Unknown'} kWh',
+                          '${formatPeriodLabel(row['local_label'])} · ${row['observed_kwh'] ?? 'Unknown'} kWh',
                         ),
                         subtitle: Text(
                           'PARTIAL · revision ${row['revision']}${row['has_gaps'] == true ? ' · reporting gaps' : ''}${row['has_unallocated'] == true ? ' · boundary energy unallocated' : ''}',
@@ -228,7 +228,8 @@ class _ReportsPageState extends State<ReportsPage> {
               const SizedBox(height: 20),
               if (preview != null)
                 SectionCard(
-                  title: 'Monthly estimated cost · ${preview!['period_key']}',
+                  title:
+                      'Monthly estimated cost · ${formatMonth(preview!['period_key'])}',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

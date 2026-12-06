@@ -178,7 +178,7 @@ class _PricingPageState extends State<PricingPage> {
                         'Active: ${(pricing!['active'] as Map?)?['mode'] ?? 'Not configured'}',
                       ),
                       Text(
-                        'Scheduled: ${(pricing!['scheduled'] as Map?)?['effective_month'] ?? 'None'}',
+                        'Scheduled: ${pricing!['scheduled'] == null ? 'None' : formatMonth((pricing!['scheduled'] as Map)['effective_month'])}',
                       ),
                       Text(
                         'Active rate: ${rateLabel(pricing!['active'] as Map?)}',
@@ -192,7 +192,7 @@ class _PricingPageState extends State<PricingPage> {
                       ),
                       for (final revision in pricing!['history'] as List)
                         Text(
-                          'v${revision['version']} · ${revision['mode']} · ${revision['effective_month']} · ${rateLabel(revision as Map)}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
+                          'v${revision['version']} · ${revision['mode']} · ${formatMonth(revision['effective_month'])} · ${rateLabel(revision as Map)}${revision['supersedes_id'] == null ? '' : ' · Replaced pending version'}',
                         ),
                     ],
                   ),
@@ -202,7 +202,7 @@ class _PricingPageState extends State<PricingPage> {
                 onPressed: busy ? null : choosePeriod,
                 icon: const Icon(Icons.calendar_month_outlined),
                 label: Text(
-                  'Preview period: ${selectedPeriod ?? 'Current month'}',
+                  'Preview period: ${selectedPeriod == null ? 'Current month' : formatMonth(selectedPeriod)}',
                 ),
               ),
               if (preview != null)
@@ -213,7 +213,7 @@ class _PricingPageState extends State<PricingPage> {
                     children: [
                       const SizedBox(height: 16),
                       Text(
-                        'Observed electricity cost · ${preview!['period_key']}',
+                        'Observed electricity cost · ${formatMonth(preview!['period_key'])}',
                         style: Theme.of(context).textTheme.titleLarge,
                       ),
                       Text(

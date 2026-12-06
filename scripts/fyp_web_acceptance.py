@@ -207,7 +207,7 @@ def main():
                     live["data"]["age_seconds"] > 120
                     and live["data"]["supply_state"] == "UNKNOWN"
                 )
-                wait_semantic_text(c, "Reporting: STALE · Quality: ACCEPTED")
+                wait_semantic_text(c, "Reporting: Stale · Quality: Accepted")
                 c.shot("actual-stale-no-supply-inference")
                 c.record(
                     "actual_elapsed_stale_reading_supply_UNKNOWN",
@@ -234,7 +234,7 @@ def main():
                         ):
                             break
                         c.page.wait_for_timeout(5000)
-                    c.text("Reporting: STALE · Quality: QUARANTINED").wait_for(
+                    c.text("Reporting: Stale · Quality: Quarantined").wait_for(
                         timeout=15000
                     )
                     c.shot("actual-counter-quarantine")

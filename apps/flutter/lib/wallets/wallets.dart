@@ -777,7 +777,9 @@ class _ReceiptBodyState extends State<_ReceiptBody> {
           ),
           Text(money(row['amount_sen'] as int)),
           for (final field in receiptFields.entries)
-            SelectableText('${field.key}: ${row[field.value]}'),
+            SelectableText(
+              '${field.key}: ${field.value == 'posted_at' ? formatMyt(row[field.value]) : row[field.value]}',
+            ),
           Text('From: ${accountLabel(row['source_type'])}'),
           Text('To: ${accountLabel(row['destination_type'])}'),
         ],

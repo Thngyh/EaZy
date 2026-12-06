@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'theme.dart';
+import 'presentation.dart';
+export 'presentation.dart';
 
 class Brand extends StatelessWidget {
   const Brand({this.compact = false, super.key});
@@ -346,7 +348,7 @@ class ObservedUsageChart extends StatelessWidget {
           final valid = value != null && value.isFinite && value >= 0;
           return Semantics(
             label:
-                '${rows[index]['local_label']}: ${valid ? '${rows[index]['observed_kwh']} kWh, partial' : 'unknown'}',
+                '${formatPeriodLabel(rows[index]['local_label'])}: ${valid ? '${rows[index]['observed_kwh']} kWh, partial' : 'Unknown'}',
             child: ExcludeSemantics(
               child: Padding(
                 padding: const EdgeInsets.only(bottom: 12),
@@ -354,7 +356,7 @@ class ObservedUsageChart extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${rows[index]['local_label']} · ${valid ? '${rows[index]['observed_kwh']} kWh' : 'Unknown'}',
+                      '${formatPeriodLabel(rows[index]['local_label'])} · ${valid ? '${rows[index]['observed_kwh']} kWh' : 'Unknown'}',
                     ),
                     const SizedBox(height: 6),
                     ClipRRect(
@@ -382,8 +384,3 @@ class ObservedUsageChart extends StatelessWidget {
 
 String formatSen(int sen) =>
     'RM${sen < 0 ? '-' : ''}${sen.abs() ~/ 100}.${(sen.abs() % 100).toString().padLeft(2, '0')}';
-String formatMyt(Object? value) {
-  final at = DateTime.tryParse(value?.toString() ?? '');
-  if (at == null) return 'Unknown';
-  return '${at.toUtc().add(const Duration(hours: 8)).toIso8601String().substring(0, 19).replaceFirst('T', ' ')} MYT';
-}

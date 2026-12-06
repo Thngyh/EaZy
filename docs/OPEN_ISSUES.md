@@ -251,3 +251,16 @@ all intermediate failures, including a subsequently found initial-deep-link
 regression in the new loading shell, remain preserved. The final software report
 must use actual current-source results and continue to separate native/human/cloud/
 financial-policy and hardware acceptance. No merge or deployment is authorized.
+
+## 7 December 2026 — UI correction follow-up
+
+- Property deletion/archive remains blocked in all current states pending the
+  approved lifecycle/retention policy (OI-18). The new Owner-scoped review is
+  read-only and never establishes absence of historical finance from absence of
+  a current Wallet. [Exact boundary](uiux-consistency/PROPERTY_DELETION_POLICY_GAP.md).
+- Android native visual verification requires actual Windows/device execution;
+  Web touch and platform widget tests do not establish it.
+- Larger UI density/navigation recommendations await approval and are not part of
+  the seven fixes: [proposal](uiux-consistency/CLUTTER_ASSESSMENT_PROPOSAL.md).
+- Historical Wallet and Device Binding concurrency risks remain OPEN; this patch
+  does not alter retry/ledger/binding semantics or close them from green CI.

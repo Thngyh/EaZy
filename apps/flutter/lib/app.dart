@@ -11,26 +11,102 @@ import 'core/environment.dart';
 import 'design/states.dart';
 import 'design/theme.dart';
 import 'design/components.dart';
+import 'design/scroll_behavior.dart';
+import 'design/localizations.dart';
 import 'product/capabilities.dart';
 
-class EaZyApp extends StatelessWidget {
+class EaZyApp extends StatefulWidget {
   const EaZyApp({required this.identity, required this.api, super.key});
   final IdentityGateway identity;
   final ApiClient api;
   @override
+  State<EaZyApp> createState() => _EaZyAppState();
+}
+
+class _EaZyAppState extends State<EaZyApp> {
+  final rootNavigator = GlobalKey<NavigatorState>();
+  IdentityGateway get identity => widget.identity;
+  ApiClient get api => widget.api;
+  @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'EaZy',
+    locale: const Locale('en'),
+    localizationsDelegates: const [EaZyLocalizationsDelegate()],
+    navigatorKey: rootNavigator,
+    scrollBehavior: const EaZyScrollBehavior(),
     theme: eazyTheme(),
     builder: (context, child) {
-      if (!kIsWeb || api.environment is! LocalEnvironment) return child!;
-      final warning = web_emulator.warningInset();
-      // Depend on the viewport: the SDK's banner wraps at mobile widths.
+      final warning = kIsWeb && api.environment is LocalEnvironment
+          ? web_emulator.warningInset()
+          : 0.0;
       final height = MediaQuery.sizeOf(context).height;
-      return Padding(
-        padding: EdgeInsets.only(
-          bottom: warning > 0 ? (warning + 8).clamp(0.0, height) : 0,
+      return SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            Material(
+              color: Colors.white,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 64),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: const BoxDecoration(
+                  border: Border(bottom: BorderSide(color: EaZyColors.border)),
+                ),
+                child: Row(
+                  children: [
+                    TextButton(
+                      onPressed: () =>
+                          rootNavigator.currentState?.pushNamedAndRemoveUntil(
+                            ProductPage.overview.route,
+                            (_) => false,
+                          ),
+                      style: TextButton.styleFrom(
+                        minimumSize: const Size(48, 48),
+                      ),
+                      child: Semantics(
+                        label: 'EaZy home',
+                        child: ExcludeSemantics(child: Brand()),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        api.environment.isStaging
+                            ? 'EaZy · STAGING · Finance disabled'
+                            : 'EaZy · Development emulators',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                    ),
+                    IconButton(
+                      onPressed: () => rootNavigator.currentState
+                          ?.pushNamedAndRemoveUntil('/', (_) => false),
+                      icon: const Icon(
+                        Icons.arrow_back,
+                        semanticLabel: 'Back to environment',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: warning > 0 ? (warning + 8).clamp(0.0, height) : 0,
+                ),
+                // Keep route/modal semantics inside the body. A route must not
+                // remove the separately fixed brand header from accessibility.
+                child: Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  child: child,
+                ),
+              ),
+            ),
+          ],
         ),
-        child: child,
       );
     },
     // Initial deep links do not go through onUnknownRoute. Resolve known app
@@ -102,18 +178,6 @@ class _FoundationShellState extends State<_FoundationShell> {
     final wide = MediaQuery.sizeOf(context).width >= 720;
     if (selected == 1) {
       return Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
-            onPressed: () => setState(() => selected = 0),
-            tooltip: 'Back to environment',
-            icon: const Icon(Icons.arrow_back),
-          ),
-          title: Text(
-            widget.api.environment.isStaging
-                ? 'EaZy · STAGING · Finance disabled'
-                : 'EaZy · Development emulators',
-          ),
-        ),
         body: IdentityBoundary(identity: widget.identity, api: widget.api),
       );
     }
@@ -175,13 +239,6 @@ class _FoundationShellState extends State<_FoundationShell> {
       ),
     ];
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.api.environment.isStaging
-              ? 'EaZy · STAGING · Finance disabled'
-              : 'EaZy · Development emulators',
-        ),
-      ),
       body: Row(
         children: [
           if (wide)

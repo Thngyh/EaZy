@@ -688,11 +688,6 @@ class AccountPage extends StatelessWidget {
               title: Text('Push notifications'),
               subtitle: Text('Notification integration is unavailable'),
             ),
-            ListTile(
-              leading: Icon(Icons.language),
-              title: Text('Interface language'),
-              subtitle: Text('English · additional languages are planned'),
-            ),
           ],
         ),
       ),

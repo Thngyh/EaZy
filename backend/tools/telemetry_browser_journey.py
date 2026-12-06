@@ -84,7 +84,7 @@ def main() -> int:
                     started = time.monotonic()
                     open_point(c, "Monitoring")
                     seen(c, "SYNTHETIC TEST")
-                    seen(c, "Sensor: NO_DATA")
+                    seen(c, "Sensor: No data")
                     seen(c, "not current measurements")
                     c.shot("sensor-status-and-origin")
                     view = c.api("GET", "monitoring-points/" + pilot["point_id"] + "/live")

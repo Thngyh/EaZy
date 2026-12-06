@@ -1,0 +1,995 @@
+{
+  "date_myt": "2026-12-07",
+  "base": "3deb6295b8d5ecfc0240938e16d64f792b6a2971",
+  "determination": "PARTIAL",
+  "local_junit": {
+    "backend-full.xml": {
+      "sha256": "ae653d909cf0902ccf5ef5dceea72f5561683fd102a731cdfa69986f1170a52c",
+      "tests": 945,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "31.062"
+    },
+    "emulators-full.xml": {
+      "sha256": "5e21da7d95d2e6a710f4173b4dacf58419b544afe74d3558b24e0ec5994601e4",
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": "84.751"
+    }
+  },
+  "flutter": {
+    "tests_passed": 223,
+    "original_tests": 181,
+    "added_tests": 42,
+    "analysis": "PASS",
+    "genuine_web_release": "PASS",
+    "android_native": "BLOCKED; no SDK/adb/emulator/KVM on current Linux host"
+  },
+  "browser_matrix": [
+    {
+      "role": "OWNER",
+      "width": 320,
+      "touch": true,
+      "status": "PASS"
+    },
+    {
+      "role": "OWNER",
+      "width": 390,
+      "touch": true,
+      "status": "PASS"
+    },
+    {
+      "role": "OWNER",
+      "width": 768,
+      "touch": false,
+      "status": "PASS"
+    },
+    {
+      "role": "OWNER",
+      "width": 1024,
+      "touch": false,
+      "status": "PASS"
+    },
+    {
+      "role": "OWNER",
+      "width": 1440,
+      "touch": false,
+      "status": "PASS"
+    },
+    {
+      "role": "TENANT",
+      "width": 320,
+      "touch": true,
+      "status": "PASS"
+    },
+    {
+      "role": "TENANT",
+      "width": 390,
+      "touch": true,
+      "status": "PASS"
+    },
+    {
+      "role": "TENANT",
+      "width": 768,
+      "touch": false,
+      "status": "PASS"
+    },
+    {
+      "role": "TENANT",
+      "width": 1024,
+      "touch": false,
+      "status": "PASS"
+    },
+    {
+      "role": "TENANT",
+      "width": 1440,
+      "touch": false,
+      "status": "PASS"
+    }
+  ],
+  "original_account_browser_cases": [
+    {
+      "case": "fresh-final-owner",
+      "role": "OWNER",
+      "status": "PASS",
+      "steps": 20,
+      "raw_file_sha256": "a5394c62f4ee751f5def825c2af044de4078e46c409b6663fcc73b4487329457"
+    },
+    {
+      "case": "fresh-final-tenant",
+      "role": "TENANT",
+      "status": "PASS",
+      "steps": 22,
+      "raw_file_sha256": "48e06f814718c21102a4bb6f6c73d16038c513c4b56afa09bab05f143b810c31"
+    },
+    {
+      "case": "prepaid-template-owner",
+      "role": "OWNER",
+      "status": "PASS",
+      "steps": 2,
+      "raw_file_sha256": "af271fbbf6b790660db99ada0f172caf5d3bd3477e988dd6cb4d867d9a6f5eb2"
+    },
+    {
+      "case": "prepaid-template-tenant",
+      "role": "TENANT",
+      "status": "PASS",
+      "steps": 2,
+      "raw_file_sha256": "9adec42f666d38a5576d5fbf747a85d4c8bec7ba2088422a9ffdccd4f01b3e89"
+    }
+  ],
+  "source_frozen_matrix": [
+    {
+      "case": "uiux-layout-verified",
+      "exit": 0,
+      "source_frozen": true,
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "/tmp/eazy-uiux-20261207/run.py",
+        "uiux-layout-verified",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-layout-verified-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-layout-verified",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ]
+    },
+    {
+      "case": "accounts-layout-verified",
+      "exit": 0,
+      "source_frozen": true,
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "/tmp/eazy-uiux-20261207/run.py",
+        "accounts-layout-verified",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/accounts-layout-verified-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "accounts",
+        "--prepaid-presentation",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/accounts-layout-verified",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ]
+    }
+  ],
+  "uiux_precleanup": {
+    "active_binding_uniqueness": true,
+    "captured_before_owned_service_cleanup": true,
+    "browser_exit": 0,
+    "wallet": {
+      "balanced": true,
+      "reconciled": true,
+      "no_duplicate_posting": true,
+      "nonnegative": true,
+      "ledger_count": 0,
+      "history_count": 0,
+      "operations": 0,
+      "wallets": [],
+      "ledger_digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "wallet_digest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    "financial": {
+      "wallets": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "walletOperations": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "ledgerTransactions": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "walletTransactions": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "financialDecisions": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "financialAuditEvents": {
+        "count": 0,
+        "digest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      }
+    },
+    "binding_records": [
+      {
+        "id_digest": "70322a23094c5aeed298f77868f5942d55396f64b83c03e8728c0bb196186111",
+        "device_digest": "e4fb3cb9e89f49027ac80d192ae77cd9616cd27b26315db4ac8407ee21a1d9df",
+        "status": "ACTIVE",
+        "epoch_digest": "70322a23094c5aeed298f77868f5942d55396f64b83c03e8728c0bb196186111"
+      }
+    ],
+    "approved_manual_wallet_mode": false,
+    "financial_state_unchanged": true
+  },
+  "commands": [
+    {
+      "name": "flutter-analysis-final",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:17:16.244092+00:00",
+      "finished_utc": "2026-12-06T17:17:17.939958+00:00",
+      "elapsed_seconds": 1.696,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-analysis-final.log"
+    },
+    {
+      "name": "backend-quality",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/ruff",
+        "check",
+        "backend",
+        "simulator",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:17:37.460427+00:00",
+      "finished_utc": "2026-12-06T17:17:37.488000+00:00",
+      "elapsed_seconds": 0.028,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/backend-quality.log"
+    },
+    {
+      "name": "flutter-full-final",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:17:17.970251+00:00",
+      "finished_utc": "2026-12-06T17:17:58.303392+00:00",
+      "elapsed_seconds": 40.333,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-full-final.log"
+    },
+    {
+      "name": "genuine-emulators-full",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/full-emulator-session",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "emulator",
+        "--run-emulator",
+        "--junitxml=/tmp/eazy-uiux-20261207/emulators-full.xml"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:17:37.524403+00:00",
+      "finished_utc": "2026-12-06T17:19:14.699619+00:00",
+      "elapsed_seconds": 97.175,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/genuine-emulators-full.log"
+    },
+    {
+      "name": "genuine-web-build",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:19:39.410887+00:00",
+      "finished_utc": "2026-12-06T17:20:14.352662+00:00",
+      "elapsed_seconds": 34.942,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/genuine-web-build.log"
+    },
+    {
+      "name": "flutter-full-known-sensors",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:20:48.489371+00:00",
+      "finished_utc": "2026-12-06T17:21:28.872055+00:00",
+      "elapsed_seconds": 40.383,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-full-known-sensors.log"
+    },
+    {
+      "name": "web-build-known-sensors",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:21:28.901984+00:00",
+      "finished_utc": "2026-12-06T17:22:02.581715+00:00",
+      "elapsed_seconds": 33.68,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/web-build-known-sensors.log"
+    },
+    {
+      "name": "actual-uiux-web",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-web-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-web",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:24:05.560549+00:00",
+      "finished_utc": "2026-12-06T17:25:50.356372+00:00",
+      "elapsed_seconds": 104.796,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/actual-uiux-web.log"
+    },
+    {
+      "name": "flutter-analysis-localized",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:28:52.009406+00:00",
+      "finished_utc": "2026-12-06T17:28:53.798656+00:00",
+      "elapsed_seconds": 1.789,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-analysis-localized.log"
+    },
+    {
+      "name": "flutter-full-localized",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:28:53.830454+00:00",
+      "finished_utc": "2026-12-06T17:29:31.872340+00:00",
+      "elapsed_seconds": 38.042,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-full-localized.log"
+    },
+    {
+      "name": "web-build-localized",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:29:31.903841+00:00",
+      "finished_utc": "2026-12-06T17:30:04.209017+00:00",
+      "elapsed_seconds": 32.305,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/web-build-localized.log"
+    },
+    {
+      "name": "uiux-final",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-final-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-final",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:32:01.090294+00:00",
+      "finished_utc": "2026-12-06T17:33:26.112798+00:00",
+      "elapsed_seconds": 85.023,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/uiux-final.log"
+    },
+    {
+      "name": "uiux-verified",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-verified-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-verified",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:34:35.110867+00:00",
+      "finished_utc": "2026-12-06T17:36:00.142206+00:00",
+      "elapsed_seconds": 85.031,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/uiux-verified.log"
+    },
+    {
+      "name": "reproduce-global-brand-semantics",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/uiux_shared_policy_test.dart",
+        "--plain-name",
+        "one fixed brand restores guarded OWNER home at 390.0"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:40:37.948060+00:00",
+      "finished_utc": "2026-12-06T17:40:40.477439+00:00",
+      "elapsed_seconds": 2.529,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/reproduce-global-brand-semantics.log"
+    },
+    {
+      "name": "reproduce-global-brand-traversal",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/uiux_shared_policy_test.dart",
+        "--plain-name",
+        "one fixed brand restores guarded OWNER home at 390.0"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:41:59.793937+00:00",
+      "finished_utc": "2026-12-06T17:42:05.348293+00:00",
+      "elapsed_seconds": 5.554,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/reproduce-global-brand-traversal.log"
+    },
+    {
+      "name": "verify-global-brand-traversal",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/uiux_shared_policy_test.dart",
+        "--plain-name",
+        "one fixed brand restores guarded OWNER home at 390.0"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:42:57.428085+00:00",
+      "finished_utc": "2026-12-06T17:43:02.175343+00:00",
+      "elapsed_seconds": 4.747,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/verify-global-brand-traversal.log"
+    },
+    {
+      "name": "verify-brand-visible-accessibility",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/uiux_shared_policy_test.dart",
+        "--plain-name",
+        "one fixed brand restores guarded OWNER home at 390.0"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:47:11.769139+00:00",
+      "finished_utc": "2026-12-06T17:47:16.846019+00:00",
+      "elapsed_seconds": 5.077,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/verify-brand-visible-accessibility.log"
+    },
+    {
+      "name": "flutter-analysis-accessible",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:49:18.118505+00:00",
+      "finished_utc": "2026-12-06T17:49:19.983738+00:00",
+      "elapsed_seconds": 1.865,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-analysis-accessible.log"
+    },
+    {
+      "name": "flutter-full-accessible",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:49:20.009024+00:00",
+      "finished_utc": "2026-12-06T17:49:56.959665+00:00",
+      "elapsed_seconds": 36.951,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-full-accessible.log"
+    },
+    {
+      "name": "web-build-accessible",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T17:49:56.987733+00:00",
+      "finished_utc": "2026-12-06T17:50:31.741404+00:00",
+      "elapsed_seconds": 34.754,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/web-build-accessible.log"
+    },
+    {
+      "name": "uiux-accessible",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-accessible-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-accessible",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:51:16.305934+00:00",
+      "finished_utc": "2026-12-06T17:52:58.151589+00:00",
+      "elapsed_seconds": 101.846,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/uiux-accessible.log"
+    },
+    {
+      "name": "uiux-responsive",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-responsive-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-responsive",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T17:57:05.249358+00:00",
+      "finished_utc": "2026-12-06T17:59:37.040660+00:00",
+      "elapsed_seconds": 151.791,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/uiux-responsive.log"
+    },
+    {
+      "name": "reproduce-compact-tooltip-duplication",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/uiux_shared_policy_test.dart",
+        "--plain-name",
+        "compact navigation has one tooltip"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:03:19.008747+00:00",
+      "finished_utc": "2026-12-06T18:03:24.556672+00:00",
+      "elapsed_seconds": 5.548,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/reproduce-compact-tooltip-duplication.log"
+    },
+    {
+      "name": "verify-compact-tooltip",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub",
+        "test/uiux_shared_policy_test.dart",
+        "--plain-name",
+        "compact navigation has one tooltip"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:04:36.530067+00:00",
+      "finished_utc": "2026-12-06T18:04:41.274447+00:00",
+      "elapsed_seconds": 4.744,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/verify-compact-tooltip.log"
+    },
+    {
+      "name": "flutter-analysis-tooltip",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:05:30.391926+00:00",
+      "finished_utc": "2026-12-06T18:05:32.339844+00:00",
+      "elapsed_seconds": 1.948,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-analysis-tooltip.log"
+    },
+    {
+      "name": "flutter-full-tooltip",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:05:32.364583+00:00",
+      "finished_utc": "2026-12-06T18:06:09.844209+00:00",
+      "elapsed_seconds": 37.48,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-full-tooltip.log"
+    },
+    {
+      "name": "web-build-tooltip",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:06:09.870190+00:00",
+      "finished_utc": "2026-12-06T18:06:41.967452+00:00",
+      "elapsed_seconds": 32.097,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/web-build-tooltip.log"
+    },
+    {
+      "name": "python-quality-final",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/ruff",
+        "check",
+        "backend",
+        "simulator",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:07:25.119322+00:00",
+      "finished_utc": "2026-12-06T18:07:25.129956+00:00",
+      "elapsed_seconds": 0.011,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/python-quality-final.log"
+    },
+    {
+      "name": "python-format-final",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/ruff",
+        "format",
+        "--check",
+        "backend",
+        "simulator",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:07:25.155877+00:00",
+      "finished_utc": "2026-12-06T18:07:25.185349+00:00",
+      "elapsed_seconds": 0.029,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/python-format-final.log"
+    },
+    {
+      "name": "python-mypy-final",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/mypy",
+        "--config-file",
+        "backend/pyproject.toml",
+        "backend/src",
+        "simulator"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:07:25.212088+00:00",
+      "finished_utc": "2026-12-06T18:07:25.506382+00:00",
+      "elapsed_seconds": 0.294,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/python-mypy-final.log"
+    },
+    {
+      "name": "uiux-final-candidate",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-final-candidate-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-final-candidate",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:08:19.995942+00:00",
+      "finished_utc": "2026-12-06T18:10:30.137166+00:00",
+      "elapsed_seconds": 130.141,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/uiux-final-candidate.log"
+    },
+    {
+      "name": "uiux-layout-verified",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/uiux-layout-verified-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/software_browser_services.py",
+        "--journey",
+        "uiux",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/uiux-layout-verified",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:12:21.654632+00:00",
+      "finished_utc": "2026-12-06T18:16:39.050257+00:00",
+      "elapsed_seconds": 257.396,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/uiux-layout-verified.log"
+    },
+    {
+      "name": "accounts-layout-verified",
+      "command": [
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-uiux-20261207/accounts-layout-verified-emulators",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "/tmp/eazy-uiux-20261207/python-env/bin/python",
+        "backend/tools/telemetry_browser_services.py",
+        "--analysis",
+        "--control-demo",
+        "--journey",
+        "accounts",
+        "--prepaid-presentation",
+        "--evidence-dir",
+        "/tmp/eazy-uiux-20261207/accounts-layout-verified",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:16:39.106958+00:00",
+      "finished_utc": "2026-12-06T18:20:31.278765+00:00",
+      "elapsed_seconds": 232.172,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/accounts-layout-verified.log"
+    },
+    {
+      "name": "dart-format-publish",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/dart",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib",
+        "test"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:20:31.390569+00:00",
+      "finished_utc": "2026-12-06T18:20:31.975147+00:00",
+      "elapsed_seconds": 0.585,
+      "exit": 1,
+      "log": "/tmp/eazy-uiux-20261207/dart-format-publish.log"
+    },
+    {
+      "name": "flutter-format-final",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/dart",
+        "format",
+        "--output=none",
+        "--set-exit-if-changed",
+        "lib",
+        "test"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:20:54.229285+00:00",
+      "finished_utc": "2026-12-06T18:20:54.913817+00:00",
+      "elapsed_seconds": 0.685,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-format-final.log"
+    },
+    {
+      "name": "flutter-analysis-publish",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:20:54.943939+00:00",
+      "finished_utc": "2026-12-06T18:20:57.020756+00:00",
+      "elapsed_seconds": 2.077,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-analysis-publish.log"
+    },
+    {
+      "name": "flutter-tests-publish",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--no-pub"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:20:57.047356+00:00",
+      "finished_utc": "2026-12-06T18:21:34.454664+00:00",
+      "elapsed_seconds": 37.407,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/flutter-tests-publish.log"
+    },
+    {
+      "name": "web-build-publish",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/fyp2-analysis"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency/apps/flutter",
+      "start_utc": "2026-12-06T18:21:34.480916+00:00",
+      "finished_utc": "2026-12-06T18:22:07.386576+00:00",
+      "elapsed_seconds": 32.906,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/web-build-publish.log"
+    },
+    {
+      "name": "repository-publish",
+      "command": [
+        "python",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-uiux-consistency",
+      "start_utc": "2026-12-06T18:22:19.303766+00:00",
+      "finished_utc": "2026-12-06T18:22:19.365075+00:00",
+      "elapsed_seconds": 0.061,
+      "exit": 0,
+      "log": "/tmp/eazy-uiux-20261207/repository-publish.log"
+    }
+  ],
+  "raw_evidence_storage": "Private cloud /tmp/eazy-uiux-20261207; never committed raw logs, account identities/tokens, exports or builds. Logs without original runner receipts are preserved separately; no timestamps fabricated.",
+  "publication_ci": "Pending actual new Draft head, no old-head CI substituted",
+  "scope_limits": [
+    "No actual property removal until lifecycle/retention approval",
+    "Android native not executed",
+    "Historical Device Binding and Wallet concurrency not closed",
+    "No merge/deployment/cloud/hardware operation"
+  ],
+  "backend_full_command_receipt": "Original manual invocation did not use the structured runner; full raw log and executed JUnit retained. No reconstructed exact-command receipt is claimed.",
+  "formatting_artifact_equivalence": {
+    "before": {
+      "apps/flutter/lib/product/product_shell.dart": "fd2d043eccf4d715ef969c982bc186c4e25c8e7aa5ebf154c7d09fe6dbfada9b",
+      "apps/flutter/test/uiux_shared_policy_test.dart": "496d0a94ad187ae6970b90fc0de0eac23b06c8f1019d13253281be03b863aaf0",
+      "apps/flutter/build/fyp2-analysis/main.dart.js": "a25225adeaf46d702c8baf27966df03f9be7f34f66b106685ec2254412496f6c"
+    },
+    "after": {
+      "apps/flutter/lib/product/product_shell.dart": "a4ca6037b33121c80f7cdafa3fd76824e88d2ec279480dc5afb15f7f7b70abda",
+      "apps/flutter/test/uiux_shared_policy_test.dart": "544b428d82404028bad0078ae2ab84536b6300f6dfe12ed41fff985053fc24e7",
+      "apps/flutter/build/fyp2-analysis/main.dart.js": "a25225adeaf46d702c8baf27966df03f9be7f34f66b106685ec2254412496f6c"
+    },
+    "main_dart_js_byte_identical": true,
+    "changes": "Dart formatter only; final analysis,223 tests,JS release re-executed. Browser tested exact identical emitted application JavaScript if true."
+  }
+}
