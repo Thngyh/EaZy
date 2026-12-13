@@ -1,0 +1,321 @@
+{
+  "date_myt": "13/12/2026",
+  "base_commit": "ef62585bfbb4d84764c513372b72e8bbcdf121ad",
+  "runtime_source_commit": "c85103938eff1a145d4af1b1f34fab37935594cd",
+  "branch": "feat/eazy-v2-implementation",
+  "complete_changed_file_count": 60,
+  "files_with_content_hashes": 59,
+  "files": [
+    {
+      "path": "AGENTS.md",
+      "sha256": "40d62dc672f50a18803e6105e23b7d284b1e8bb257f2721d5290aa5a5e631eae",
+      "bytes": 7936
+    },
+    {
+      "path": "apps/flutter/lib/alerts/alerts.dart",
+      "sha256": "09fce6bac50999d072011f846fe93c1e455b89fd5b99dab2842615538ffde4c8",
+      "bytes": 12116
+    },
+    {
+      "path": "apps/flutter/lib/analysis/analysis.dart",
+      "sha256": "8988aadc8bddd2fe82ee292cfcb3ec0014a9187678a920125a9fc69b88b8d7b4",
+      "bytes": 16559
+    },
+    {
+      "path": "apps/flutter/lib/app.dart",
+      "sha256": "7ae0d340eedc59353abbf7fe3793a183a7c534f42568fe4d6331303948ca7656",
+      "bytes": 11262
+    },
+    {
+      "path": "apps/flutter/lib/auth/account_settings.dart",
+      "sha256": "a95e5d4cdfe8c5d7c7b5b0f41f93f675edcd2177c9282f78a2ca0a28c261ace6",
+      "bytes": 9069
+    },
+    {
+      "path": "apps/flutter/lib/management/management.dart",
+      "sha256": "7ccbc43a960edb8e936cfd30cbc9ae3fe4223bdd9e337275e3d0a4522f47ee8b",
+      "bytes": 46286
+    },
+    {
+      "path": "apps/flutter/lib/product/capabilities.dart",
+      "sha256": "9b15a863c755b364502abcb93b40d2c4adb737e7d3a215d08ed4cffe7ed99b84",
+      "bytes": 2549
+    },
+    {
+      "path": "apps/flutter/lib/product/feature_pages.dart",
+      "sha256": "260fee408642af55c2633dc346b28150eb554e6085ea62fd5376a6b65ae6cc2a",
+      "bytes": 41621
+    },
+    {
+      "path": "apps/flutter/lib/product/navigation.dart",
+      "sha256": "4ec7185aa2a016285c5292bf6df88c8ea95b95b2c4d6cf5e7db0185c99157ba4",
+      "bytes": 749
+    },
+    {
+      "path": "apps/flutter/lib/product/product_shell.dart",
+      "sha256": "80ab930e4c565548eebb404bd7619f3822691eb932d2198f9ff1af07d2663e65",
+      "bytes": 8248
+    },
+    {
+      "path": "apps/flutter/lib/product/property_pages.dart",
+      "sha256": "837c6dc57a7b49825bd3ddbbe82ee9d55f6c18ecda7f9e617a4c55880c0dae5b",
+      "bytes": 54949
+    },
+    {
+      "path": "apps/flutter/lib/reports/reports.dart",
+      "sha256": "cc3b0a3c3e14f1317735ec7f9cb71dce1bfb87e76a69dbdf90fc42e4ea8165ee",
+      "bytes": 14489
+    },
+    {
+      "path": "apps/flutter/lib/wallets/wallets.dart",
+      "sha256": "3f9f442c00a28afe07d662379d1daeaad304e59f5b45d5a4d403f357a270a940",
+      "bytes": 30508
+    },
+    {
+      "path": "apps/flutter/test/account_completion_test.dart",
+      "sha256": "0ef868eb484b0e07bb45cbadf5de85640efbe1927b20ca21df1a0b1bae2b3735",
+      "bytes": 4622
+    },
+    {
+      "path": "apps/flutter/test/account_test.dart",
+      "sha256": "bad02f8d6d56adee42e31fda5d60e5f61e40de18d488a0fcef90abfb0ce2c704",
+      "bytes": 18975
+    },
+    {
+      "path": "apps/flutter/test/foundation_test.dart",
+      "sha256": "9f2fac915a6eefbb0507823fccdcf7db79572a92a86c4b1376afec409cf96ab8",
+      "bytes": 4503
+    },
+    {
+      "path": "apps/flutter/test/product_test.dart",
+      "sha256": "ee585e033b45b1b8bc39788ebfde69de7d66987020861a31ad44cceb761fdc92",
+      "bytes": 15004
+    },
+    {
+      "path": "apps/flutter/test/staging_test.dart",
+      "sha256": "fdd0873e0554e9adbd7b9462dedfb0cd8659f6607fa6f9ccfd94c65b3b784332",
+      "bytes": 16243
+    },
+    {
+      "path": "apps/flutter/test/uiux_shared_policy_test.dart",
+      "sha256": "6aefb294b8893f95531906286129269dc7577d16ae9aa6f5f0f86e6ea4562466",
+      "bytes": 8918
+    },
+    {
+      "path": "apps/flutter/test/v2_product_test.dart",
+      "sha256": "f27dc3505fb8bfa364a4b5c4a67847f2bdda08c1f2df003291f44b3ae7e205b8",
+      "bytes": 8827
+    },
+    {
+      "path": "backend/src/eazy/demonstrations/api.py",
+      "sha256": "39f099433ae732b20fe325c4f326cdb923090a03415040b0f2e0dacf439398d7",
+      "bytes": 4273
+    },
+    {
+      "path": "backend/src/eazy/demonstrations/supply.py",
+      "sha256": "f363360a55d3081f2f48c14e4e33dc3058fb98dbf389f541ffcdd42858ad1449",
+      "bytes": 12813
+    },
+    {
+      "path": "backend/src/eazy/management/api.py",
+      "sha256": "978927d735b475ce1dfcd5ba3a60982601c086bbe89ad4d3afa8e023162a6af4",
+      "bytes": 9777
+    },
+    {
+      "path": "backend/src/eazy/management/firestore.py",
+      "sha256": "7d558b5ced31800f8ab96063f6683ec4434e701c71cc5e9aa18132cfe1b490d2",
+      "bytes": 6520
+    },
+    {
+      "path": "backend/src/eazy/management/models.py",
+      "sha256": "fcaa818a6dd6f803ce2d37fdc445629127dd2418cf12bdd4d37537dca2ae4f91",
+      "bytes": 4696
+    },
+    {
+      "path": "backend/src/eazy/management/service.py",
+      "sha256": "3cef9f140555cc4c20706570a98f619e645342870a7c3de1734fd6148d65da0b",
+      "bytes": 46884
+    },
+    {
+      "path": "backend/src/eazy/notifications/api.py",
+      "sha256": "77fb1fb646ddab0785bbe607c9cb7283b25fadca8b4b58ae6d5017b675e0d1ad",
+      "bytes": 3192
+    },
+    {
+      "path": "backend/src/eazy/notifications/credit.py",
+      "sha256": "c782caf1e04385b105beb0c114f06a2dc538c799e52653f1a5da7a6bf18d8bda",
+      "bytes": 1820
+    },
+    {
+      "path": "backend/src/eazy/notifications/events.py",
+      "sha256": "3236aa568bd2c288cfd999e514d64a081ca3091520e0b4a1d8ad6754f63530c7",
+      "bytes": 3799
+    },
+    {
+      "path": "backend/src/eazy/notifications/service.py",
+      "sha256": "1d446b9af2fdbc75618cacd3780c3347d93234bcbc1fa72361a2939fdd9d01e9",
+      "bytes": 18621
+    },
+    {
+      "path": "backend/src/eazy/pricing/api.py",
+      "sha256": "50cdeceb9f00693935bece334208cf850c2b1bf8573a6dcb7fba4a562832f682",
+      "bytes": 2450
+    },
+    {
+      "path": "backend/src/eazy/pricing/billing.py",
+      "sha256": "00a30a4cd76a13ea360e1dcad85ca1b4910ae14d6b1ad3d10f001b7e5c17af0f",
+      "bytes": 14858
+    },
+    {
+      "path": "backend/src/eazy/pricing/service.py",
+      "sha256": "59ac341843f39208f2ca5d466c9ff9cfb90301418aaa5fd4e779199352b5ce18",
+      "bytes": 11551
+    },
+    {
+      "path": "backend/src/eazy/wallets/api.py",
+      "sha256": "0df8a3a00a7bc9d0680d539f691d719bf460aa41982cc63776541b030a06e455",
+      "bytes": 3660
+    },
+    {
+      "path": "backend/src/eazy/wallets/demo_verifier.py",
+      "sha256": "983537dc4fc543375358c2ec8f64aeed30768a1759287e0d703f5a34aa56cc94",
+      "bytes": 1452
+    },
+    {
+      "path": "backend/src/eazy/wallets/service.py",
+      "sha256": "1668f697556eae616e1ea86f81b6bbcc406fc67f7ddde879b4a399021443e99a",
+      "bytes": 27218
+    },
+    {
+      "path": "backend/tests/management_support.py",
+      "sha256": "c44f2256e2cfbc9d415d944eb8b4a2ea9994388ccb29a635d952b5acb149ecfd",
+      "bytes": 5280
+    },
+    {
+      "path": "backend/tests/test_cloud_adapters.py",
+      "sha256": "de57a9fabf93f293c84a77b0e49876905b83743fa62995c76ae5987844cd3851",
+      "bytes": 17528
+    },
+    {
+      "path": "backend/tests/test_join_pricing_contention.py",
+      "sha256": "c3062433fde7d5468ca0fe18ccc0b980fecb921772774243512b2b3370883a2a",
+      "bytes": 7038
+    },
+    {
+      "path": "backend/tests/test_management.py",
+      "sha256": "50dcedb4d0846ccc534feae3f103ffac35030927ed3de72640eccdf408ebb383",
+      "bytes": 16717
+    },
+    {
+      "path": "backend/tests/test_management_emulators.py",
+      "sha256": "5d732d9c81b745f86390cf49b00eb64249eb3e6a44c35c7bdd67c1cf8f425d59",
+      "bytes": 10574
+    },
+    {
+      "path": "backend/tests/test_pricing_emulators.py",
+      "sha256": "bde9b4c982d4bdfcdefa4ab3428448fd1e498984a08aa78cf98166b58957dc62",
+      "bytes": 7660
+    },
+    {
+      "path": "backend/tests/test_property_deletion_emulators.py",
+      "sha256": "220604d40fe5b40effbc5d14b20bd108c92de98db81382781f7c0caa7d8871c5",
+      "bytes": 2115
+    },
+    {
+      "path": "backend/tests/test_v2_billing.py",
+      "sha256": "37f2cbb431b875986ce44b6c1a099195aed4c67ff625838c35d2f09285e56bd1",
+      "bytes": 12104
+    },
+    {
+      "path": "backend/tests/test_v2_emulators.py",
+      "sha256": "1ecd257c7f59b13568488d99e6d031ee2733d55234b40d9ac36268a6cf0d6244",
+      "bytes": 16397
+    },
+    {
+      "path": "backend/tests/test_v2_payment_boundary.py",
+      "sha256": "949ffc7a36c56e583a77e0dc88d3747d093cd00232221e2d99cc5c7cfc2a6792",
+      "bytes": 6577
+    },
+    {
+      "path": "backend/tests/test_v2_properties.py",
+      "sha256": "8359f89e864e271897766aa79a2ffa9937d6f26b4d8d05f8f96eed8b74b2af30",
+      "bytes": 9336
+    },
+    {
+      "path": "backend/tests/test_v2_supply_notifications.py",
+      "sha256": "b32fd988bee3848adb2dae0a2dd92a9b1a0246edfb29ce8a8254fa488ed53606",
+      "bytes": 13991
+    },
+    {
+      "path": "backend/tests/test_wallets.py",
+      "sha256": "62d2651144fd1b7710ab32194c8c7be3b00c0ed0e7c4b4b891f7863c0cd0a070",
+      "bytes": 19004
+    },
+    {
+      "path": "backend/tests/test_wallets_emulators.py",
+      "sha256": "975581bc15a90c306e5433ff22c20b8a8aa59105c1ae062e1a126e304a770778",
+      "bytes": 16435
+    },
+    {
+      "path": "backend/tools/v2_browser_fixture.py",
+      "sha256": "d92c561eb8709b3f4d04c91f22bc9e351339b9b42ba697e727807cc64016501e",
+      "bytes": 2744
+    },
+    {
+      "path": "backend/tools/v2_browser_journey.py",
+      "sha256": "b3b3819e8187daf7fa806579886211683446ea88b369d6bd7797928ae17e619f",
+      "bytes": 15934
+    },
+    {
+      "path": "backend/tools/v2_browser_services.py",
+      "sha256": "931fa886852b9db644d94afa0512d7090eb106257dbc575f283d5064fa1b9ce2",
+      "bytes": 10573
+    },
+    {
+      "path": "backend/tools/v2_demo_worker.py",
+      "sha256": "a8024d229f87b4b2870337210ab234716735193fe5e568b1fcfd95defaa2829f",
+      "bytes": 11757
+    },
+    {
+      "path": "docs/v2/DEMO_RUNBOOK.md",
+      "sha256": "b9a9b58f5898d4df230dd4d221f2de4d06f721b9ee7339194199f50858f2f757",
+      "bytes": 11269
+    },
+    {
+      "path": "docs/v2/IMPLEMENTATION_AUTHORIZATION.md",
+      "sha256": "11dd337d2e8d18f2088e92fb0b6b64c1cd257bba4d4156b95559f6b498de772d",
+      "bytes": 15962
+    },
+    {
+      "path": "docs/v2/IMPLEMENTATION_REVIEW.md",
+      "sha256": "8df531150ddbb8dc32cc8943e312de8b3bc4066e0bca8b966813ae887ecdfa21",
+      "bytes": 19649
+    },
+    {
+      "path": "docs/v2/MASTER_SPECIFICATION.md",
+      "sha256": "fb5b01e143879cedc8f2cf568930c995514f315abdbb8a36f4641aa3fcf45850",
+      "bytes": 38101
+    },
+    {
+      "path": "docs/v2/Validation_Evidence.json",
+      "sha256": "8e4d7fb405e01f9884b042bd93b016e97fb7219dd4ce0e3762b8576f027699a4",
+      "bytes": 45075
+    },
+    {
+      "path": "docs/v2/Source_Manifest.json",
+      "sha256": null,
+      "reason": "Self excluded; final Git commit and external delivery receipt identify exact manifest bytes."
+    }
+  ],
+  "runtime_patch_sha256_before_final_evidence": "37ea9a907333838aaae08498b5533ee5f2e19ed3af844adcef7641139cff250e",
+  "excluded_from_commit": [
+    "build outputs",
+    "credentials and emulator ID tokens",
+    "private synthetic login files",
+    "raw logs and JUnit",
+    "screenshots and browser profiles",
+    "evidence archives"
+  ],
+  "build_entrypoint": "apps/flutter/lib/main.dart",
+  "publications_authorized": false
+}

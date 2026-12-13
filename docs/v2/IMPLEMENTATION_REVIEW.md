@@ -18,6 +18,23 @@ recorded in `Validation_Evidence.json`. Private raw evidence remains under
 `/tmp/eazy-v2-20261213`; it is deliberately excluded from Git. Local implementation
 and documentation commits are authorized; publication remains separately gated.
 
+## Final executed results
+
+Backend: **997 passed**. Genuine Firebase Auth/Firestore/RTDB suite: **61 passed**.
+Flutter: **237 passed**, analysis clean; Ruff and strict mypy passed. The genuine
+release Web application passed Owner/Tenant registration, tenancy, verified Demo
+payments, manual transfer, Owner simulated Stop/Restore, Tenant action denial,
+Usage/AI/inbox, profile, password reset and ten responsive checks. The final
+pre-cleanup state has exactly three reconciled balanced transactions: Personal
+RM8.00, Home RM22.00. Physical supply remains Unknown. Firmware host:49 tests plus
+the60-event backend schema contract passed. Native Android/Windows and actual
+hardware acceptance remain BLOCKED. No current GitHub CI was triggered.
+
+The final frontend also blocks legacy Tenant Usage when its V2 internal scope is
+unavailable; it neither selects an arbitrary point nor attempts a null binding.
+Permanent negative widget coverage validates that gate. Secondary alert copy uses
+Property language while retaining the original APIs and rule engine.
+
 ## Requirement classification and implemented behavior
 
 | Component | Classification | Result and retained boundary |
