@@ -39,6 +39,53 @@ final prop = {
 };
 
 void main() {
+  testWidgets(
+    'Property overview labels unverified pilot evidence without financial acceptance',
+    (tester) async {
+      final api = ApiClient(
+        LocalEnvironment(),
+        TestIdentity(),
+        client: MockClient((r) async {
+          final path = r.url.path;
+          if (path.endsWith('/point'))
+            return reply({'id': 'b' * 32, 'active_binding_id': 'c' * 32});
+          if (path.endsWith('/live'))
+            return reply({
+              'provenance': 'PZEM_PILOT',
+              'data_origin': 'UNVERIFIED_DEVICE',
+              'simulation': false,
+              'quality': 'UNKNOWN',
+              'freshness': 'UNKNOWN',
+              'latest': null,
+            });
+          if (path.endsWith('/billing/preview'))
+            return reply({'observed_kwh': null, 'rounded_preview_sen': null});
+          if (path.endsWith('/alerts') || path.endsWith('/home'))
+            return reply(page());
+          return reply(prop);
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: V2PropertyDetail(api: api, propertyId: 'a' * 32, owner: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Unverified meter data · not accepted for Demo billing or physical control',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Unknown'), findsWidgets);
+      expect(find.text('0 W'), findsNothing);
+      expect(find.text('0 kWh'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+
   for (final role in ['OWNER', 'TENANT']) {
     for (final width in [320.0, 390.0, 768.0, 1024.0, 1440.0]) {
       testWidgets(

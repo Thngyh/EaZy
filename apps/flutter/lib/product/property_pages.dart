@@ -610,6 +610,11 @@ class V2PropertyDetail extends StatelessWidget {
           const Notice(
             'Simulated Virtual Meter readings · not physical measurements',
           ),
+        if (live['provenance'] == 'PZEM_PILOT' &&
+            live['data_origin'] != 'SYNTHETIC_TEST')
+          const Notice(
+            'Unverified meter data · not accepted for Demo billing or physical control',
+          ),
         Text(analysisStatus(data['analysis'] as Data?)),
         if (!owner) ...[
           if ((data['alerts'] as List).isNotEmpty)
