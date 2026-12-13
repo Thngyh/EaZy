@@ -24,6 +24,9 @@ class MemoryUnit:
             "walletTransactions",
             "financialAuditEvents",
             "financialDecisions",
+            "billingAssessments",
+            "billClosures",
+            "billingSettlements",
         }:
             raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.records[collection, key] = deepcopy(value)
@@ -83,3 +86,80 @@ class FixtureIdentity:
 
     def current_role(self, uid):
         return self.roles.get(uid)
+
+
+class QueryTransport:
+    """SDK query transport double supporting new global membership lookups.
+
+    Existing retry/commit/security assertions still run against the genuine adapter.
+    """
+
+    def __init__(self, client, name, document):
+        self.client, self.name, self.document_factory = client, name, document
+        self.filters = []
+        self.maximum = 51
+        self.after = None
+
+    def document(self, key):
+        return self.document_factory(key)
+
+    def where(self, *, filter):
+        self.filters.append(filter)
+        return self
+
+    def order_by(self, *args, **kwargs):
+        return self
+
+    def limit(self, value):
+        self.maximum = value
+        return self
+
+    def start_after(self, value):
+        self.after = value["__name__"].key
+        return self
+
+    def stream(self, *, transaction):
+        records = getattr(transaction, "snapshot", self.client.records)
+        keys = []
+        for (collection, key), row in records.items():
+            if collection != self.name or (self.after and key <= self.after):
+                continue
+            if all(
+                f.value in row.get(f.field_path, [])
+                if f.op_string == "array_contains"
+                else row.get(f.field_path) == f.value
+                for f in self.filters
+            ):
+                keys.append(key)
+        return iter(
+            [
+                self.document(key).get(transaction=transaction)
+                for key in sorted(keys)[: self.maximum]
+            ]
+        )
+
+
+def seed_legacy_scope(repository, actor, route, body):
+    """Trusted historical fixture import; retired public creation APIs stay denied."""
+    from eazy.management.service import ManagementService
+
+    service = ManagementService(repository)
+    if route == "properties":
+        return service.create_property(actor, {"address": "", "description": "", **body})
+    parts = route.split("/")
+    if len(parts) == 3 and parts[0] == "properties" and parts[2] in {"units", "monitoring-points"}:
+        return service.create_child(
+            actor,
+            parts[1],
+            "unit" if parts[2] == "units" else "monitoring_point",
+            {
+                "description": "",
+                **(
+                    {"unit_id": None, "prepaid_enabled": False}
+                    if parts[2] == "monitoring-points"
+                    else {}
+                ),
+                **body,
+            },
+        )
+    return None

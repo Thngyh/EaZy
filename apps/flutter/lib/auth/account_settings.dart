@@ -7,8 +7,14 @@ import 'account_forms.dart';
 import 'account_gateway.dart';
 
 class AccountSettings extends StatefulWidget {
-  const AccountSettings({required this.api, required this.identity, super.key});
+  const AccountSettings({
+    required this.api,
+    required this.identity,
+    this.section = 'all',
+    super.key,
+  });
   final ApiClient api;
+  final String section;
   final AccountIdentityGateway identity;
   @override
   State<AccountSettings> createState() => _AccountSettingsState();
@@ -112,144 +118,151 @@ class _AccountSettingsState extends State<AccountSettings> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SectionCard(
-        title: 'Profile',
-        icon: Icons.person_outline,
-        child: Form(
-          key: profileForm,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (account == null) ...[
-                if (busy) const LinearProgressIndicator(),
-                if (!busy)
-                  OutlinedButton(
-                    onPressed: load,
-                    child: const Text('Load profile'),
+      if (widget.section != 'security')
+        SectionCard(
+          title: 'Profile',
+          icon: Icons.person_outline,
+          child: Form(
+            key: profileForm,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (account == null) ...[
+                  if (busy) const LinearProgressIndicator(),
+                  if (!busy)
+                    OutlinedButton(
+                      onPressed: load,
+                      child: const Text('Load profile'),
+                    ),
+                ] else ...[
+                  SelectableText(account!.email ?? 'No email address'),
+                  const SizedBox(height: 12),
+                  const Text('Account reference'),
+                  SelectableText(account!.uid),
+                  const SizedBox(height: 12),
+                  Text(
+                    account!.emailVerified
+                        ? 'Email verified'
+                        : 'Email is not verified',
                   ),
-              ] else ...[
-                SelectableText(account!.email ?? 'No email address'),
-                const SizedBox(height: 12),
-                const Text('Account reference'),
-                SelectableText(account!.uid),
-                const SizedBox(height: 12),
-                Text(
-                  account!.emailVerified
-                      ? 'Email verified'
-                      : 'Email is not verified',
-                ),
-                if (!account!.emailVerified) ...[
+                  if (!account!.emailVerified) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: busy
+                          ? null
+                          : () => action(() async {
+                              await widget.identity.sendVerification();
+                              if (mounted) {
+                                setState(
+                                  () =>
+                                      notice = 'Verification email requested.',
+                                );
+                              }
+                            }),
+                      child: const Text('Resend verification email'),
+                    ),
+                  ],
+                  const SizedBox(height: 20),
+                  TextFormField(
+                    controller: username,
+                    enabled: !busy,
+                    decoration: const InputDecoration(
+                      labelText: 'Display name',
+                    ),
+                    validator: usernameProblem,
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: phone,
+                    enabled: !busy,
+                    keyboardType: TextInputType.phone,
+                    decoration: const InputDecoration(
+                      labelText: 'Phone number (optional)',
+                      helperText: 'Contact only; not a verified phone number.',
+                    ),
+                    validator: phoneProblem,
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: busy || !account!.emailVerified ? null : save,
+                    child: const Text('Save profile'),
+                  ),
                   const SizedBox(height: 8),
                   OutlinedButton(
-                    onPressed: busy
-                        ? null
-                        : () => action(() async {
-                            await widget.identity.sendVerification();
-                            if (mounted) {
-                              setState(
-                                () => notice = 'Verification email requested.',
-                              );
-                            }
-                          }),
-                    child: const Text('Resend verification email'),
+                    onPressed: busy ? null : load,
+                    child: const Text('Reload profile'),
                   ),
                 ],
-                const SizedBox(height: 20),
-                TextFormField(
-                  controller: username,
-                  enabled: !busy,
-                  decoration: const InputDecoration(labelText: 'Display name'),
-                  validator: usernameProblem,
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: phone,
-                  enabled: !busy,
-                  keyboardType: TextInputType.phone,
-                  decoration: const InputDecoration(
-                    labelText: 'Phone number (optional)',
-                    helperText: 'Contact only; not a verified phone number.',
+              ],
+            ),
+          ),
+        ),
+      const SizedBox(height: 24),
+      if (widget.section != 'profile')
+        SectionCard(
+          title: 'Password & recovery',
+          icon: Icons.lock_outline,
+          child: Form(
+            key: passwordForm,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (widget.identity.passwordAccount) ...[
+                  PasswordField(
+                    controller: currentPassword,
+                    label: 'Current password',
+                    enabled: !busy,
                   ),
-                  validator: phoneProblem,
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: busy || !account!.emailVerified ? null : save,
-                  child: const Text('Save profile'),
-                ),
-                const SizedBox(height: 8),
+                  const SizedBox(height: 16),
+                  PasswordField(
+                    controller: newPassword,
+                    label: 'New password',
+                    newPassword: true,
+                    enabled: !busy,
+                    validator: (value) => passwordProblem(value ?? ''),
+                  ),
+                  const SizedBox(height: 16),
+                  PasswordField(
+                    controller: confirm,
+                    label: 'Confirm new password',
+                    newPassword: true,
+                    enabled: !busy,
+                    validator: (value) =>
+                        value != null &&
+                            value.isNotEmpty &&
+                            value == newPassword.text
+                        ? null
+                        : 'Passwords must match.',
+                  ),
+                  const SizedBox(height: 20),
+                  FilledButton(
+                    onPressed: busy ? null : changePassword,
+                    child: const Text('Change password'),
+                  ),
+                ] else
+                  const Text(
+                    'Manage your password with your sign-in provider.',
+                  ),
+                const SizedBox(height: 12),
                 OutlinedButton(
-                  onPressed: busy ? null : load,
-                  child: const Text('Reload profile'),
+                  onPressed: busy || account?.email == null
+                      ? null
+                      : () => action(() async {
+                          await widget.identity.sendPasswordReset(
+                            account!.email!,
+                          );
+                          if (mounted) {
+                            setState(
+                              () => notice = 'If this account can receive recovery messages, check its inbox for a reset link.',
+                            );
+                          }
+                        }),
+                  child: const Text('Send password reset email'),
                 ),
               ],
-            ],
+            ),
           ),
         ),
-      ),
-      const SizedBox(height: 24),
-      SectionCard(
-        title: 'Password & recovery',
-        icon: Icons.lock_outline,
-        child: Form(
-          key: passwordForm,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.identity.passwordAccount) ...[
-                PasswordField(
-                  controller: currentPassword,
-                  label: 'Current password',
-                  enabled: !busy,
-                ),
-                const SizedBox(height: 16),
-                PasswordField(
-                  controller: newPassword,
-                  label: 'New password',
-                  newPassword: true,
-                  enabled: !busy,
-                  validator: (value) => passwordProblem(value ?? ''),
-                ),
-                const SizedBox(height: 16),
-                PasswordField(
-                  controller: confirm,
-                  label: 'Confirm new password',
-                  newPassword: true,
-                  enabled: !busy,
-                  validator: (value) =>
-                      value != null &&
-                          value.isNotEmpty &&
-                          value == newPassword.text
-                      ? null
-                      : 'Passwords must match.',
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: busy ? null : changePassword,
-                  child: const Text('Change password'),
-                ),
-              ] else
-                const Text('Manage your password with your sign-in provider.'),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: busy || account?.email == null
-                    ? null
-                    : () => action(() async {
-                        await widget.identity.sendPasswordReset(
-                          account!.email!,
-                        );
-                        if (mounted) {
-                          setState(
-                            () => notice = 'If this account can receive recovery messages, check its inbox for a reset link.',
-                          );
-                        }
-                      }),
-                child: const Text('Send password reset email'),
-              ),
-            ],
-          ),
-        ),
-      ),
       if (error != null) AccountMessage(error!, error: true),
       if (notice != null) AccountMessage(notice!),
     ],

@@ -68,3 +68,28 @@ def deliver_mock(
     key: EntityId, identifier: EntityId, body: Input, actor: Actor, s: Service
 ) -> Record:
     return s.deliver(actor, key, identifier)
+
+
+def global_service(request: Request) -> Notifications:
+    config = request.app.state.settings
+    if config.is_staging or not config.use_emulators or config.project_id != "demo-eazy-local":
+        raise AppError("NOTIFICATIONS_DISABLED", "Local inbox unavailable.", 409)
+    return Notifications(request.app.state.management_repository)
+
+
+GlobalService = Annotated[Notifications, Depends(global_service)]
+
+
+@router.get("/notifications")
+def all_notifications(
+    actor: Actor,
+    s: GlobalService,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: EntityId | None = None,
+) -> Record:
+    return s.global_inbox(actor, limit, cursor)
+
+
+@router.post("/notifications/{identifier}/read")
+def read_notification(identifier: EntityId, body: Input, actor: Actor, s: GlobalService) -> Record:
+    return s.global_read(actor, identifier)

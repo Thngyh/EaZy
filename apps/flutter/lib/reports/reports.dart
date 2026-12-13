@@ -5,12 +5,19 @@ import '../design/components.dart';
 import '../design/states.dart';
 import '../management/management.dart' show Data, failure;
 import '../monitoring/provenance.dart';
+import '../analysis/analysis.dart';
 
 /// Reads the existing per-point aggregate and non-posting preview contracts.
 class ReportsPage extends StatefulWidget {
-  const ReportsPage({required this.api, required this.pointId, super.key});
+  const ReportsPage({
+    required this.api,
+    required this.pointId,
+    this.consumer = false,
+    super.key,
+  });
   final ApiClient api;
   final String pointId;
+  final bool consumer;
   @override
   State<ReportsPage> createState() => _ReportsPageState();
 }
@@ -20,7 +27,7 @@ class _ReportsPageState extends State<ReportsPage> {
   DateTime month = DateTime.now().toUtc().add(const Duration(hours: 8));
   bool busy = false;
   String? error, cursor;
-  Data? usage, preview;
+  Data? usage, preview, live;
   List<Data> rows = [], alerts = [];
   late DateTime start, end;
 
@@ -59,7 +66,7 @@ class _ReportsPageState extends State<ReportsPage> {
     setState(() {
       busy = true;
       error = null;
-      usage = preview = null;
+      usage = preview = live = null;
       rows = [];
       alerts = [];
       cursor = null;
@@ -84,6 +91,7 @@ class _ReportsPageState extends State<ReportsPage> {
         ),
         if (!widget.api.environment.isStaging)
           widget.api.request('GET', '$base/alerts', query: {'limit': '50'}),
+        if (widget.consumer) widget.api.request('GET', '$base/live'),
       ]);
       if (!mounted) return;
       if (more && results[0]['provenance'] != previousSource) {
@@ -105,7 +113,8 @@ class _ReportsPageState extends State<ReportsPage> {
           }),
         ];
         cursor = results[0]['next_cursor'] as String?;
-        alerts = results.length < 3
+        if (widget.consumer) live = results.last;
+        alerts = widget.api.environment.isStaging
             ? []
             : (results[2]['items'] as List)
                   .map((r) => Data.from(r as Map))
@@ -135,7 +144,7 @@ class _ReportsPageState extends State<ReportsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Point usage report'),
+      title: Text(widget.consumer ? 'Electricity Usage' : 'Point usage report'),
       actions: [
         IconButton(
           onPressed: busy ? null : load,
@@ -151,10 +160,63 @@ class _ReportsPageState extends State<ReportsPage> {
         : ListView(
             padding: const EdgeInsets.all(20),
             children: [
-              const PageHeading(
-                'Usage & cost evidence',
-                'One authorized point',
-              ),
+              if (widget.consumer) ...[
+                MetricTile(
+                  'Current power',
+                  live?['freshness'] == 'FRESH' &&
+                          live?['quality'] == 'ACCEPTED' &&
+                          live?['latest'] is Map
+                      ? "${(live!['latest'] as Map)['power_w']} W"
+                      : 'Unknown',
+                  statusLabel(live?['freshness']),
+                  icon: Icons.bolt_outlined,
+                ),
+                const SizedBox(height: 20),
+                if (widget.api.environment.analysisEnabled)
+                  ListTile(
+                    title: const Text('AI Insights'),
+                    subtitle: const Text(
+                      'Usage Forecast · Unusual Usage · Energy Insights',
+                    ),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () => Navigator.of(context).push<void>(
+                      PageRouteBuilder<void>(
+                        pageBuilder: (_, _, _) => AnalysisPage(
+                          api: widget.api,
+                          pointId: widget.pointId,
+                          consumer: true,
+                        ),
+                        transitionDuration: Duration.zero,
+                      ),
+                    ),
+                  ),
+                ExpansionTile(
+                  title: const Text('Advanced Details'),
+                  children: [
+                    for (final entry in {
+                      'Voltage': 'voltage_v',
+                      'Current': 'current_a',
+                      'Frequency': 'frequency_hz',
+                      'Power factor': 'power_factor',
+                      'Last updated': 'measured_at',
+                    }.entries)
+                      ListTile(
+                        title: Text(entry.key),
+                        trailing: Text(
+                          entry.value == 'measured_at'
+                              ? formatMyt(
+                                  (live?['latest'] as Map?)?[entry.value],
+                                )
+                              : '${(live?['latest'] as Map?)?[entry.value] ?? 'Unknown'}',
+                        ),
+                      ),
+                  ],
+                ),
+              ] else
+                const PageHeading(
+                  'Usage & cost evidence',
+                  'One authorized point',
+                ),
               const Notice(
                 'Partial observed usage only. Missing intervals remain Unknown, not zero. Coverage is unverified; overlapping points are never added.',
               ),
@@ -162,7 +224,7 @@ class _ReportsPageState extends State<ReportsPage> {
               SegmentedButton<String>(
                 segments: const [
                   ButtonSegment(value: 'day', label: Text('Today')),
-                  ButtonSegment(value: 'week', label: Text('7 days')),
+                  ButtonSegment(value: 'week', label: Text('Week')),
                   ButtonSegment(value: 'month', label: Text('Month')),
                 ],
                 selected: {period},
@@ -175,7 +237,7 @@ class _ReportsPageState extends State<ReportsPage> {
               OutlinedButton.icon(
                 onPressed: chooseMonth,
                 icon: const Icon(Icons.calendar_month_outlined),
-                label: Text('Cost preview month: $monthKey'),
+                label: Text('Cost preview month: ${formatMonth(monthKey)}'),
               ),
               const SizedBox(height: 20),
               SectionCard(
@@ -191,7 +253,8 @@ class _ReportsPageState extends State<ReportsPage> {
                           'provenance': 'LOCAL_SIMULATOR',
                       }),
                     ),
-                    if (usage?['provenance'] == 'PZEM_PILOT')
+                    if (!widget.consumer &&
+                        usage?['provenance'] == 'PZEM_PILOT')
                       const Notice(
                         'Pilot usage is excluded from Stage 5A pricing. The cost preview below uses separate simulator evidence and does not price these pilot readings.',
                       ),
@@ -214,7 +277,9 @@ class _ReportsPageState extends State<ReportsPage> {
                           '${formatPeriodLabel(row['local_label'])} · ${row['observed_kwh'] ?? 'Unknown'} kWh',
                         ),
                         subtitle: Text(
-                          'PARTIAL · revision ${row['revision']}${row['has_gaps'] == true ? ' · reporting gaps' : ''}${row['has_unallocated'] == true ? ' · boundary energy unallocated' : ''}',
+                          widget.consumer
+                              ? 'Partial recorded usage${row['has_gaps'] == true ? ' · reporting gaps' : ''}${row['has_unallocated'] == true ? ' · incomplete boundary data' : ''}'
+                              : 'PARTIAL · revision ${row['revision']}${row['has_gaps'] == true ? ' · reporting gaps' : ''}${row['has_unallocated'] == true ? ' · boundary energy unallocated' : ''}',
                         ),
                       ),
                     if (cursor != null)
@@ -241,20 +306,27 @@ class _ReportsPageState extends State<ReportsPage> {
                       Text(
                         'Accepted observed energy: ${preview!['observed_kwh'] ?? 'Unknown'} kWh',
                       ),
+                      if (!widget.consumer)
+                        Text(
+                          'Availability: ${preview!['calculation_availability']} · ${preview!['usage_completeness']}',
+                        ),
+                      if (!widget.consumer)
+                        Text(
+                          'Pricing revision: ${preview!['rate_version_id'] ?? 'Not effective'}',
+                        ),
+                      if (!widget.consumer)
+                        Text(
+                          'Aggregate revision: ${preview!['aggregate_revision'] ?? 'Unknown'}',
+                        ),
                       Text(
-                        'Availability: ${preview!['calculation_availability']} · ${preview!['usage_completeness']}',
+                        widget.consumer
+                            ? 'Viewing this estimate does not create charges. Eligible Prepaid Demo charges appear in Home Wallet. TNB calculation is unavailable pending tariff verification.'
+                            : 'Monthly preview is separate from Today / 7-day trends. No wallet deduction or financial obligation. TNB calculations remain unverified.',
                       ),
-                      Text(
-                        'Pricing revision: ${preview!['rate_version_id'] ?? 'Not effective'}',
-                      ),
-                      Text(
-                        'Aggregate revision: ${preview!['aggregate_revision'] ?? 'Unknown'}',
-                      ),
-                      const Text(
-                        'Monthly preview is separate from Today / 7-day trends. No wallet deduction or financial obligation. TNB calculations remain unverified.',
-                      ),
-                      for (final warning in preview!['warnings'] as List? ?? [])
-                        Text('$warning'),
+                      if (!widget.consumer)
+                        for (final warning
+                            in preview!['warnings'] as List? ?? [])
+                          Text('$warning'),
                     ],
                   ),
                 ),

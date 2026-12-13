@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 /// Presentation hints only. Current role, scope and feature gates remain server-authoritative.
 enum ProductPage {
-  overview('Overview', Icons.space_dashboard_outlined),
+  overview('Home', Icons.space_dashboard_outlined),
   properties('Properties', Icons.apartment_outlined),
-  monitoring('Monitoring', Icons.bolt_outlined),
+  monitoring('Usage', Icons.bolt_outlined),
   pricing('Pricing', Icons.sell_outlined),
   devices('Devices', Icons.router_outlined, ownerOnly: true),
   tenancies('My tenancies', Icons.key_outlined, tenantOnly: true),
@@ -14,7 +14,6 @@ enum ProductPage {
   insights('Energy insights', Icons.auto_awesome_outlined),
   supply('Supply status', Icons.power_settings_new_outlined),
   alerts('Alert rules', Icons.tune_outlined),
-  autoTransfer('Auto Transfer', Icons.sync_alt, tenantOnly: true),
   notifications('Notifications', Icons.notifications_none),
   account('Account', Icons.person_outline),
   help('Help & about', Icons.help_outline);
@@ -29,7 +28,18 @@ enum ProductPage {
   final IconData icon;
   final bool ownerOnly, tenantOnly;
   bool allowed(String role) =>
-      role == 'OWNER' ? !tenantOnly : role == 'TENANT' && !ownerOnly;
+      (role == 'OWNER' || role == 'TENANT') &&
+      switch (this) {
+        ProductPage.overview ||
+        ProductPage.account ||
+        ProductPage.notifications ||
+        ProductPage.help => true,
+        ProductPage.properties => role == 'OWNER',
+        ProductPage.monitoring ||
+        ProductPage.join ||
+        ProductPage.tenancies => role == 'TENANT',
+        _ => false,
+      };
   String get route => '/$name';
 }
 
@@ -47,9 +57,7 @@ abstract final class ProductCapabilities {
         ProductPage.finance => CapabilityState.localOnly,
         ProductPage.alerts || ProductPage.notifications =>
           staging ? CapabilityState.future : CapabilityState.localOnly,
-        ProductPage.insights ||
-        ProductPage.supply ||
-        ProductPage.autoTransfer => CapabilityState.future,
+        ProductPage.insights || ProductPage.supply => CapabilityState.future,
         _ => CapabilityState.available,
       };
 }

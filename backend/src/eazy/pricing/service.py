@@ -15,6 +15,12 @@ from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
 from eazy.telemetry.aggregation import aggregate_key, bounds
+from eazy.telemetry.sources import (
+    aggregate_collection,
+    binding_origin,
+    binding_source,
+    epoch_collection,
+)
 
 ZONE = ZoneInfo("Asia/Kuala_Lumpur")
 ALGORITHM = "custom-preview-v1"
@@ -84,6 +90,19 @@ def pending_rate(rows: list[Record], month: str) -> Record | None:
         key=lambda row: (row["effective_month"], row["version"]),
         default=None,
     )
+
+
+def custom_cost(usage: str, rate: str) -> tuple[str, int]:
+    """Shared calculation for preview, demo assessment and forecast cost."""
+    with localcontext() as ctx:
+        ctx.prec = 50
+        energy, price = Decimal(usage), Decimal(checked_rate(rate))
+        if not energy.is_finite() or not Decimal("0") <= energy <= Decimal("1000000000"):
+            raise AppError("INVALID_USAGE", "Validated bounded usage is required.", 422)
+        total = energy * price
+        return format(total.normalize(), "f"), int(
+            (total * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+        )
 
 
 class PricingService:
@@ -181,11 +200,24 @@ class PricingService:
         def read(tx: UnitOfWork) -> Record:
             # A point read never invokes wallet discovery or billing posting.
             point = self.management.authorized(tx, actor, "monitoring_point", point_id)
-            aggregate = tx.get("usageAggregates", aggregate_key(point_id, "month", start))
+            prop = tx.get("properties", point["property_id"])
+            binding = (
+                tx.get("deviceBindings", point["active_binding_id"])
+                if point.get("active_binding_id")
+                else None
+            )
+            source = (
+                binding_source(binding)
+                if prop and prop.get("schema_version") == 2
+                else "LOCAL_SIMULATOR"
+            )
+            aggregate = tx.get(
+                aggregate_collection(source), aggregate_key(point_id, "month", start)
+            )
             policy = tx.get("pricingPolicies", point_id)
             chosen = current_rate(effective_rows(tx, policy), target)
             quarantined = tx.find(
-                "energyEpochs",
+                epoch_collection(source),
                 {"monitoring_point_id": point_id, "blocked": True},
                 limit=1,
             )
@@ -199,7 +231,11 @@ class PricingService:
             availability = "AVAILABLE"
             if not aggregate or aggregate["delta_count"] == 0:
                 availability = "NO_MEASURED_DELTA"
-            elif aggregate["has_gaps"] or quarantined:
+            elif (
+                aggregate["has_gaps"]
+                or quarantined
+                or (source == "PZEM_PILOT" and binding_origin(binding) != "SYNTHETIC_TEST")
+            ):
                 availability = "UNRESOLVED_EVIDENCE"
             elif not chosen:
                 availability = "RATE_NOT_EFFECTIVE"
@@ -214,11 +250,9 @@ class PricingService:
             raw_cost: str | None = None
             rounded_sen: int | None = None
             if availability == "AVAILABLE" and chosen and aggregate:
-                with localcontext() as ctx:
-                    ctx.prec = 50
-                    total = Decimal(aggregate["observed_kwh"]) * Decimal(chosen["rate_rm_per_kwh"])
-                    raw_cost = format(total.normalize(), "f")
-                    rounded_sen = int((total * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+                raw_cost, rounded_sen = custom_cost(
+                    aggregate["observed_kwh"], chosen["rate_rm_per_kwh"]
+                )
             return {
                 "monitoring_point_id": point["id"],
                 "period_key": target,

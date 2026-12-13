@@ -48,22 +48,18 @@ void main() {
             expect(
               find.text(
                 role == 'OWNER'
-                    ? 'Your energy workspace'
-                    : 'Your home, in view',
+                    ? 'Your electricity, at a glance'
+                    : 'Scoped test home',
               ),
               findsOneWidget,
             );
-            if (width < 720) {
-              await tester.tap(find.byTooltip('Open navigation'));
-              await tester.pumpAndSettle();
-            }
             final account = find.byKey(const ValueKey('nav-account'));
             await tester.ensureVisible(account);
             await tester.pumpAndSettle();
             expect(account.hitTestable(), findsOneWidget);
             await tester.tap(account);
             await tester.pumpAndSettle();
-            expect(find.text('Your account'), findsOneWidget);
+            expect(find.text('My Profile'), findsOneWidget);
             expect(
               tester.semantics.simulatedAccessibilityTraversal().map(
                 (node) => node.getSemanticsData().label,
@@ -78,8 +74,8 @@ void main() {
             expect(
               find.text(
                 role == 'OWNER'
-                    ? 'Your energy workspace'
-                    : 'Your home, in view',
+                    ? 'Your electricity, at a glance'
+                    : 'Scoped test home',
               ),
               findsOneWidget,
             );
@@ -107,106 +103,52 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'EaZy'));
     await tester.pumpAndSettle();
     expect(find.text('Staging sign-in'), findsOneWidget);
-    expect(find.text('Your energy workspace'), findsNothing);
+    expect(find.text('Your electricity, at a glance'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     api.close();
   });
-  testWidgets(
-    'menu ink belongs to a clipped Material; footer stays fixed through touch mouse and focus',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 650);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      final identity = SignedIdentity();
-      final api = ApiClient(
-        StagingEnvironment(stagingValues()),
-        identity,
-        client: MockClient((r) async => fixture(r, 'OWNER')),
-      );
-      await tester.pumpWidget(EaZyApp(identity: identity, api: api));
-      await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(TextButton, 'EaZy'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Open navigation'));
-      await tester.pumpAndSettle();
-      final clip = find.byKey(const ValueKey('navigation-scroll-clip'));
-      final list = find.descendant(of: clip, matching: find.byType(ListView));
-      final footer = find.widgetWithText(OutlinedButton, 'Sign out');
-      final before = tester.getRect(footer);
-      final help = find.byKey(const ValueKey('nav-help'));
-      await tester.scrollUntilVisible(
-        help,
-        200,
-        scrollable: find.descendant(
-          of: list,
-          matching: find.byType(Scrollable),
-        ),
-      );
-      final ownMaterial = find
-          .ancestor(of: help, matching: find.byType(Material))
-          .first;
-      expect(find.descendant(of: clip, matching: ownMaterial), findsOneWidget);
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      await mouse.addPointer(location: tester.getCenter(help));
-      await mouse.moveTo(tester.getCenter(help));
-      await tester.pump();
-      await tester.drag(list, const Offset(0, 900));
-      await tester.pumpAndSettle();
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      expect(FocusManager.instance.primaryFocus, isNotNull);
-      expect(tester.getRect(footer), before);
-      expect(tester.widget<ListView>(list).clipBehavior, Clip.hardEdge);
-      expect(tester.takeException(), isNull);
-      await mouse.removePointer();
-      await tester.pumpWidget(const SizedBox());
-      api.close();
-    },
-  );
-  testWidgets('compact navigation has one tooltip and one accessible label', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(768, 650);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final identity = SignedIdentity();
-    final api = ApiClient(
-      StagingEnvironment(stagingValues()),
-      identity,
-      client: MockClient((r) async => fixture(r, 'OWNER')),
+  for (final width in [390.0, 768.0]) {
+    testWidgets(
+      'three primary destinations remain fixed through scroll mouse and focus at $width',
+      (tester) async {
+        tester.view.physicalSize = Size(width, 650);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final identity = SignedIdentity();
+        final api = ApiClient(
+          StagingEnvironment(stagingValues()),
+          identity,
+          client: MockClient((r) async => fixture(r, 'OWNER')),
+        );
+        await tester.pumpWidget(EaZyApp(identity: identity, api: api));
+        await tester.pumpAndSettle();
+        final account = find.byKey(const ValueKey('nav-account'));
+        final before = tester.getRect(account);
+        await tester.tap(account);
+        await tester.pumpAndSettle();
+        final list = find.byType(Scrollable).last;
+        await tester.drag(list, const Offset(0, -400));
+        await tester.pumpAndSettle();
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: tester.getCenter(account));
+        await mouse.moveTo(tester.getCenter(account));
+        await tester.pump();
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+        expect(FocusManager.instance.primaryFocus, isNotNull);
+        expect(tester.getRect(account), before);
+        expect(find.byKey(const ValueKey('nav-overview')), findsOneWidget);
+        expect(find.byKey(const ValueKey('nav-properties')), findsOneWidget);
+        expect(find.byTooltip('Open navigation'), findsNothing);
+        expect(find.byType(StretchingOverscrollIndicator), findsNothing);
+        expect(tester.takeException(), isNull);
+        await mouse.removePointer();
+        await tester.pumpWidget(const SizedBox());
+        api.close();
+      },
     );
-    await tester.pumpWidget(EaZyApp(identity: identity, api: api));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'EaZy'));
-    await tester.pumpAndSettle();
-    final help = find.byKey(const ValueKey('nav-help'));
-    final list = find.descendant(
-      of: find.byKey(const ValueKey('navigation-scroll-clip')),
-      matching: find.byType(ListView),
-    );
-    await tester.scrollUntilVisible(
-      help,
-      200,
-      scrollable: find.descendant(of: list, matching: find.byType(Scrollable)),
-    );
-    await tester.pumpAndSettle();
-    expect(find.byTooltip('Help & about'), findsOneWidget);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: tester.getCenter(help));
-    await mouse.moveTo(tester.getCenter(help));
-    await tester.pump(const Duration(milliseconds: 800));
-    expect(find.text('Help & about'), findsOneWidget);
-
-    await tester.drag(list, const Offset(0, 500));
-    await tester.pumpAndSettle();
-    expect(find.text('Help & about'), findsNothing);
-    expect(tester.takeException(), isNull);
-    await mouse.removePointer();
-    await tester.pumpWidget(const SizedBox());
-    api.close();
-  });
+  }
   testWidgets('no-stretch policy retains an intentional pull-to-refresh', (
     tester,
   ) async {

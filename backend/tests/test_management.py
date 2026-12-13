@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from management_support import FixtureIdentity, MemoryRepository
+from management_support import FixtureIdentity, MemoryRepository, seed_legacy_scope
 
 from eazy.config import Settings
 from eazy.domain import AppError, Principal, Role
@@ -33,6 +33,10 @@ def headers(uid):
 
 
 def create(client, path, body, uid="owner-a"):
+    actor = Principal(uid, client.app.state.authentication.identities.current_role(uid))
+    legacy = seed_legacy_scope(client.app.state.management_repository, actor, path, body)
+    if legacy is not None:
+        return legacy
     r = client.post("/api/v1/" + path, headers=headers(uid), json=body)
     assert r.status_code in {200, 201}, (r.status_code, r.text)
     return r.json()
@@ -76,7 +80,14 @@ def test_owner_isolation_stale_updates_and_critical_input_rejection(system):
         )
     assert (
         client.post(
-            "/api/v1/properties", headers=headers("tenant-a"), json={"name": "No"}
+            "/api/v1/properties",
+            headers=headers("tenant-a"),
+            json={
+                "name": "No",
+                "usage": "RENTAL",
+                "billing_mode": "MONITORING_ONLY",
+                "idempotency_key": "tenant_create_denied_01",
+            },
         ).status_code
         == 403
     )
@@ -111,7 +122,7 @@ def test_free_names_parent_validation_and_no_financial_records(system):
         headers=headers("owner-a"),
         json={"name": "Kitchen", "unit_id": unit["id"]},
     )
-    assert bad.status_code == 422
+    assert bad.status_code == 409
     assert (
         client.patch(
             f"/api/v1/units/{unit['id']}",

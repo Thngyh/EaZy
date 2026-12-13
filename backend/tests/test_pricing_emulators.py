@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from zoneinfo import ZoneInfo
 
 import pytest
+from backend.tests.management_support import seed_legacy_scope
 from backend.tests.test_management_emulators import live  # noqa: F401
 
 from eazy.domain import Principal, Role
@@ -41,6 +42,10 @@ def test_real_pricing_preview_isolation_concurrency_and_tenant_revocation(live):
     other = actors["other"][1]
 
     def post(route, header, body):
+        uid = next(uid for uid, h in actors.values() if h == header)
+        legacy = seed_legacy_scope(repository, Principal(uid, Role.OWNER), route, body)
+        if legacy is not None:
+            return legacy
         response = client.post("/api/v1/" + route, headers=header, json=body)
         assert response.status_code in (200, 201), response.text
         return response.json()

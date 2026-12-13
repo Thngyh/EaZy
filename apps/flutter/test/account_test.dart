@@ -108,7 +108,7 @@ void main() {
       );
       expect(dropdown.onChanged, isNull);
       expect(find.text('OWNER'), findsOneWidget);
-      expect(find.text('Owner workspace'), findsNothing);
+      expect(find.text('Your electricity, at a glance'), findsNothing);
     },
   );
   testWidgets('keyboard focus and enlarged mobile text remain accessible', (
@@ -177,7 +177,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Check your account'), findsOneWidget);
-    expect(find.text('Owner workspace'), findsNothing);
+    expect(find.text('Your electricity, at a glance'), findsNothing);
   });
 
   for (final width in [1440.0, 1024.0, 768.0, 390.0, 320.0]) {
@@ -356,7 +356,11 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.text(role == 'OWNER' ? 'Owner workspace' : 'Tenant workspace'),
+          find.text(
+            role == 'OWNER'
+                ? 'Your electricity, at a glance'
+                : 'Join your Property',
+          ),
           findsWidgets,
         );
         expect(identity.registrationDraft, isNull);
@@ -364,7 +368,11 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sign in to EaZy'), findsOneWidget);
         expect(
-          find.text(role == 'OWNER' ? 'Owner workspace' : 'Tenant workspace'),
+          find.text(
+            role == 'OWNER'
+                ? 'Your electricity, at a glance'
+                : 'Join your Property',
+          ),
           findsNothing,
         );
         expect(
@@ -436,7 +444,7 @@ void main() {
         'legal_version',
       });
       expect(identity.reloads, 1);
-      expect(find.text('Tenant workspace'), findsWidgets);
+      expect(find.text('Join your Property'), findsWidgets);
       expect(
         tester.widget<ProductSession>(find.byType(ProductSession)).profile.role,
         'TENANT',

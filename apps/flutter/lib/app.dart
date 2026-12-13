@@ -14,6 +14,7 @@ import 'design/components.dart';
 import 'design/scroll_behavior.dart';
 import 'design/localizations.dart';
 import 'product/capabilities.dart';
+import 'product/navigation.dart';
 
 class EaZyApp extends StatefulWidget {
   const EaZyApp({required this.identity, required this.api, super.key});
@@ -25,6 +26,7 @@ class EaZyApp extends StatefulWidget {
 
 class _EaZyAppState extends State<EaZyApp> {
   final rootNavigator = GlobalKey<NavigatorState>();
+  final navigation = AppNavigationController();
   IdentityGateway get identity => widget.identity;
   ApiClient get api => widget.api;
   @override
@@ -40,72 +42,92 @@ class _EaZyAppState extends State<EaZyApp> {
           ? web_emulator.warningInset()
           : 0.0;
       final height = MediaQuery.sizeOf(context).height;
-      return SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            Material(
-              color: Colors.white,
-              child: Container(
-                constraints: const BoxConstraints(minHeight: 64),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: const BoxDecoration(
-                  border: Border(bottom: BorderSide(color: EaZyColors.border)),
-                ),
-                child: Row(
-                  children: [
-                    TextButton(
-                      onPressed: () =>
-                          rootNavigator.currentState?.pushNamedAndRemoveUntil(
-                            ProductPage.overview.route,
-                            (_) => false,
-                          ),
-                      style: TextButton.styleFrom(
-                        minimumSize: const Size(48, 48),
-                      ),
-                      child: Semantics(
-                        label: 'EaZy home',
-                        child: ExcludeSemantics(child: Brand()),
-                      ),
+      return AppNavigationScope(
+        controller: navigation,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Material(
+                color: Colors.white,
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 64),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: const BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(color: EaZyColors.border),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        api.environment.isStaging
-                            ? 'EaZy · STAGING · Finance disabled'
-                            : 'EaZy · Development emulators',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.labelSmall,
+                  ),
+                  child: Row(
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          if (navigation.home != null) {
+                            navigation.home!();
+                          } else {
+                            rootNavigator.currentState?.pushNamedAndRemoveUntil(
+                              ProductPage.overview.route,
+                              (_) => false,
+                            );
+                          }
+                        },
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size(48, 48),
+                        ),
+                        child: Semantics(
+                          label: 'EaZy home',
+                          child: ExcludeSemantics(child: Brand()),
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      onPressed: () => rootNavigator.currentState
-                          ?.pushNamedAndRemoveUntil('/', (_) => false),
-                      icon: const Icon(
-                        Icons.arrow_back,
-                        semanticLabel: 'Back to environment',
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          api.environment.isStaging
+                              ? 'EaZy · STAGING · Finance disabled'
+                              : 'EaZy · Development emulators',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
                       ),
-                    ),
-                  ],
+                      IconButton(
+                        onPressed: () {
+                          if (navigation.notifications != null) {
+                            navigation.notifications!();
+                          } else {
+                            rootNavigator.currentState?.pushNamed(
+                              ProductPage.notifications.route,
+                            );
+                          }
+                        },
+                        icon: const Icon(
+                          Icons.notifications_none,
+                          semanticLabel: 'Notifications',
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: warning > 0 ? (warning + 8).clamp(0.0, height) : 0,
-                ),
-                // Keep route/modal semantics inside the body. A route must not
-                // remove the separately fixed brand header from accessibility.
-                child: Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  child: child,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    bottom: warning > 0 ? (warning + 8).clamp(0.0, height) : 0,
+                  ),
+                  // Keep route/modal semantics inside the body. A route must not
+                  // remove the separately fixed brand header from accessibility.
+                  child: Semantics(
+                    container: true,
+                    explicitChildNodes: true,
+                    child: child,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       );
     },
@@ -142,6 +164,7 @@ class _EaZyAppState extends State<EaZyApp> {
       ),
     ),
     routes: {
+      '/diagnostics': (_) => _FoundationShell(identity: identity, api: api),
       '/test-admin': (_) => Scaffold(
         body: api.environment.isStaging
             ? const EmptyView(
@@ -152,7 +175,9 @@ class _EaZyAppState extends State<EaZyApp> {
             : IdentityBoundary(identity: identity, api: api, testAdmin: true),
       ),
     },
-    home: _FoundationShell(identity: identity, api: api),
+    home: Scaffold(
+      body: IdentityBoundary(identity: identity, api: api),
+    ),
   );
 }
 

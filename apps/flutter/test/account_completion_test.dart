@@ -40,21 +40,19 @@ void main() {
       addTearDown(api.close);
       await tester.pumpWidget(EaZyApp(identity: identity, api: api));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Open your workspace'));
-      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav-account')));
       await tester.pumpAndSettle();
-      expect(find.text('Your account'), findsOneWidget);
+      expect(find.text('My Profile'), findsOneWidget);
       expect(identity.subscriptions, 1);
       tester.view.physicalSize = const Size(1279, 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Your account'), findsOneWidget);
+      expect(find.text('My Profile'), findsOneWidget);
       expect(identity.subscriptions, 1);
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
           .pushNamed('/account');
       await tester.pumpAndSettle();
-      expect(find.text('Your account'), findsOneWidget);
+      expect(find.text('My Profile'), findsOneWidget);
       expect(identity.subscriptions, 2);
     },
   );
@@ -77,7 +75,7 @@ void main() {
     addTearDown(api.close);
     await tester.pumpWidget(EaZyApp(identity: identity, api: api));
     await tester.pumpAndSettle();
-    expect(find.text('Your account'), findsOneWidget);
+    expect(find.text('My Profile'), findsOneWidget);
     expect(find.text('Open your workspace'), findsNothing);
   });
   for (final role in ['OWNER', 'TENANT']) {
@@ -112,17 +110,23 @@ void main() {
             });
           }
 
+          await tester.tap(find.byKey(const ValueKey('nav-account')));
+          await tester.pumpAndSettle();
           visit(tester.getSemantics(find.byType(ProductShell)));
           expect(
-            labels,
-            contains(role == 'OWNER' ? 'Owner workspace' : 'Tenant workspace'),
+            labels.any(
+              (label) => label
+                  .split('\n')
+                  .contains(role == 'OWNER' ? 'Properties' : 'Usage'),
+            ),
+            isTrue,
           );
           expect(
             labels.any((label) => label.split('\n').contains('Account')),
             isTrue,
           );
           expect(
-            labels.any((label) => label.split('\n').contains('Sign out')),
+            labels.any((label) => label.split('\n').contains('Log Out')),
             isTrue,
           );
         } finally {

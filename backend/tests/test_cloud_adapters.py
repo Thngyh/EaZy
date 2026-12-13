@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from firebase_admin import _auth_client, auth
 from google.auth.credentials import AnonymousCredentials
+from management_support import QueryTransport
 from telemetry_support import Rig
 
 from eazy.cloud import (
@@ -257,7 +258,7 @@ class ContractClient:
         self.fail_commit = False
 
     def collection(self, collection):
-        return SimpleNamespace(document=lambda key: self.reference(collection, key))
+        return QueryTransport(self, collection, lambda key: self.reference(collection, key))
 
     def reference(self, collection, key):
         def get(transaction):

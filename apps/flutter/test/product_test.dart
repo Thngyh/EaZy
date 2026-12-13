@@ -1,16 +1,17 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:ui' show SemanticsAction;
 
 import 'package:eazy/auth/identity_boundary.dart';
 import 'package:eazy/auth/identity_gateway.dart';
 import 'package:eazy/core/api_client.dart';
 import 'package:eazy/core/environment.dart';
 import 'package:eazy/design/theme.dart';
-import 'package:eazy/management/management.dart' show PropertyWorkspace;
 import 'package:eazy/product/capabilities.dart';
 import 'package:eazy/product/feature_pages.dart';
 import 'package:eazy/product/product_shell.dart';
 import 'package:eazy/product/scope_guard.dart';
+import 'package:eazy/product/property_pages.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -27,6 +28,10 @@ const property = <String, Object?>{
   'address': 'Synthetic test address',
   'description': '',
   'version': 1,
+  'schema_version': 2,
+  'usage': 'RENTAL',
+  'billing_mode': 'MONITORING_ONLY',
+  'monitoring_point_id': pointKey,
 };
 http.Response response(Object data, [int status = 200]) => http.Response(
   jsonEncode(data),
@@ -44,6 +49,19 @@ http.Response fixture(http.Request request, String role) {
   if (path == 'me') return response({'uid': 'test-person', 'role': role});
   if (path == 'properties') return response(page([property]));
   if (path == 'properties/$propertyKey') return response(property);
+  if (path == 'properties/$propertyKey/point') {
+    return response({'id': pointKey, 'active_binding_id': null, 'version': 1});
+  }
+  if (path.endsWith('/live')) {
+    return response({
+      'quality': 'UNKNOWN',
+      'freshness': 'UNKNOWN',
+      'latest': null,
+    });
+  }
+  if (path.endsWith('/billing/preview')) {
+    return response({'observed_kwh': null, 'rounded_preview_sen': null});
+  }
   if (path.endsWith('/monitoring-points')) {
     return response(
       page([
@@ -100,15 +118,12 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
-          for (final destination in ProductPage.values.where(
-            (p) => p.allowed(role),
-          )) {
-            if (width < 720) {
-              await tester.tap(find.byTooltip('Open navigation'));
-              await tester.pumpAndSettle();
-            }
+          for (final destination in [
+            ProductPage.overview,
+            role == 'OWNER' ? ProductPage.properties : ProductPage.monitoring,
+            ProductPage.account,
+          ]) {
             final target = find.byKey(ValueKey('nav-${destination.name}'));
-            await tester.ensureVisible(target);
             await tester.tap(target);
             await tester.pumpAndSettle();
             expect(
@@ -116,24 +131,6 @@ void main() {
               isNull,
               reason: '${destination.name} width $width',
             );
-            if (destination == ProductPage.finance) {
-              expect(
-                find.text(ProductCapabilities.financeReason),
-                findsOneWidget,
-              );
-            }
-            if ({
-              ProductPage.insights,
-              ProductPage.supply,
-              ProductPage.alerts,
-              ProductPage.autoTransfer,
-              ProductPage.notifications,
-            }.contains(destination)) {
-              expect(
-                find.text(ProductCapabilities.futureReason),
-                findsOneWidget,
-              );
-            }
           }
           expect(
             requests.where(
@@ -174,15 +171,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final target = find.byKey(const ValueKey('nav-finance'));
+    final target = find.byKey(const ValueKey('nav-account'));
     await tester.ensureVisible(target);
     await tester.tap(target);
     await tester.pumpAndSettle();
-    expect(find.text('Personal Wallet'), findsOneWidget);
+    await tester.tap(find.text('My Wallet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Demo Balance'), findsOneWidget);
     expect(calls.where((path) => path.contains('/wallets/')), [
-      '/api/v1/wallets/personal',
       '/api/v1/wallets/home',
-      '/api/v1/wallets/topup-requests',
+      '/api/v1/wallets/personal',
     ]);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
@@ -215,9 +213,22 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      final semantics = tester.ensureSemantics();
+      expect(
+        tester
+            .getSemantics(find.bySemanticsLabel('Open Scoped test home'))
+            .getSemanticsData()
+            .hasAction(SemanticsAction.tap),
+        isTrue,
+      );
+      semantics.dispose();
       await tester.tap(find.text('Scoped test home'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Create unit'));
+      await tester.tap(find.text('Property Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Meter Connection'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Connect Meter'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       revoked = true;
@@ -226,7 +237,7 @@ void main() {
       expect(find.text('Access changed'), findsOneWidget);
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.text('Scoped test home'), findsNothing);
-      expect(find.text('Create unit'), findsNothing);
+      expect(find.text('Connect Meter'), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.text('Scoped test home'), findsNothing);
@@ -352,7 +363,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Your home, in view'), findsOneWidget);
+    expect(find.text('Scoped test home'), findsOneWidget);
     expect(calls.any((path) => path.endsWith('/devices')), isFalse);
     expect(find.text('Logical devices'), findsNothing);
     await tester.pumpWidget(const SizedBox());
@@ -380,13 +391,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Scoped test home'));
       await tester.pumpAndSettle();
-      expect(find.byType(PropertyWorkspace), findsOneWidget);
+      expect(find.byType(V2PropertyDetail), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.text('Your energy workspace'), findsOneWidget);
-      expect(find.byType(PropertyWorkspace), findsNothing);
+      expect(find.text('Your electricity, at a glance'), findsOneWidget);
+      expect(find.byType(V2PropertyDetail), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       api.close();
@@ -410,7 +421,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Scoped test home'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Create unit'));
+      await tester.tap(find.text('Property Settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Meter Connection'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Connect Meter'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget);
       await identity.signOut();

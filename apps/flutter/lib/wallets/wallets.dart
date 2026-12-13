@@ -325,12 +325,16 @@ class WalletOperationPage extends StatefulWidget {
     required this.walletId,
     required this.kind,
     this.homes = const [],
+    this.demoCheckout = false,
+    this.consumer = false,
     super.key,
   });
   final ApiClient api;
   final String walletId;
   final String kind;
   final List<WalletData> homes;
+  final bool demoCheckout;
+  final bool consumer;
   @override
   State<WalletOperationPage> createState() => _WalletOperationPageState();
 }
@@ -428,7 +432,29 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
             ? destination
             : widget.walletId;
       }
-      final response = await widget.api.request('POST', path, body: body);
+      var response = await widget.api.request('POST', path, body: body);
+      if (widget.kind == 'topup' &&
+          widget.demoCheckout &&
+          response['status'] == 'pending') {
+        response = await widget.api.request(
+          'POST',
+          "wallets/topup-requests/${response['id']}/confirm-demo",
+          body: {},
+        );
+        // Confirmation is not approval. Only the independently authenticated
+        // local verifier can post; bounded polling never calls an admin route.
+        for (
+          var attempt = 0;
+          attempt < 15 && response['status'] == 'pending';
+          attempt++
+        ) {
+          await Future<void>.delayed(const Duration(seconds: 2));
+          if (!mounted) return;
+          final requests = await widget.api.records('wallets/topup-requests');
+          final matches = requests.where((row) => row['id'] == response['id']);
+          if (matches.isNotEmpty) response = matches.single;
+        }
+      }
       if (mounted) {
         setState(() {
           result = response;
@@ -496,7 +522,9 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
                     DropdownMenuItem(
                       value: home['id'] as String,
                       child: Text(
-                        'Point ${(home['monitoring_point_id'] as String).substring(0, 8)}',
+                        widget.consumer
+                            ? 'My Property Home Wallet'
+                            : 'Point ${(home['monitoring_point_id'] as String).substring(0, 8)}',
                       ),
                     ),
                 ],
@@ -569,6 +597,8 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
                       ? 'Submitting…'
                       : submitted
                       ? 'Retry same request'
+                      : widget.demoCheckout && widget.kind == 'topup'
+                      ? 'Confirm Demo Payment'
                       : 'Confirm simulated operation',
                 ),
               ),
@@ -610,10 +640,12 @@ class WalletHistoryPage extends StatefulWidget {
   const WalletHistoryPage({
     required this.api,
     required this.walletId,
+    this.consumer = false,
     super.key,
   });
   final ApiClient api;
   final String walletId;
+  final bool consumer;
   @override
   State<WalletHistoryPage> createState() => _WalletHistoryPageState();
 }
@@ -690,10 +722,12 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
           Card(
             child: ListTile(
               title: Text(
-                '${money(row['delta_sen'] as int)} · ${row['transaction_type']}',
+                '${money(row['delta_sen'] as int)} · ${widget.consumer ? statusLabel(row['transaction_type']) : row['transaction_type']}',
               ),
               subtitle: Text(
-                '${row['status']} · ${formatMyt(row['posted_at'])}\n${row['transaction_id']}\n${row['reason']}',
+                widget.consumer
+                    ? '${statusLabel(row['status'])} · ${formatMyt(row['posted_at'])}\n${row['reason']}'
+                    : '${row['status']} · ${formatMyt(row['posted_at'])}\n${row['transaction_id']}\n${row['reason']}',
               ),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(

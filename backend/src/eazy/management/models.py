@@ -24,8 +24,16 @@ class PropertyCreate(Input):
     description: Description = ""
 
 
+class PropertyRegistration(PropertyCreate):
+    usage: Literal["SELF_USE", "RENTAL"]
+    billing_mode: Literal["MONITORING_ONLY", "PREPAID"]
+    idempotency_key: str = Field(min_length=16, max_length=128, pattern=r"^[A-Za-z0-9_-]+$")
+
+
 class PropertyEdit(PropertyCreate):
     expected_version: int = Field(ge=1, strict=True)
+    usage: Literal["SELF_USE", "RENTAL"] | None = None
+    billing_mode: Literal["MONITORING_ONLY", "PREPAID"] | None = None
 
 
 class UnitCreate(Input):
@@ -96,13 +104,20 @@ class PropertyView(Entity):
     address: str
     description: str
     timezone: Literal["Asia/Kuala_Lumpur"]
+    schema_version: int = 1
+    usage: Literal["SELF_USE", "RENTAL"] | None = None
+    billing_mode: Literal["MONITORING_ONLY", "PREPAID"] | None = None
+    monitoring_point_id: str | None = None
+    lifecycle: Literal["ACTIVE", "REMOVED"] = "ACTIVE"
 
 
 class PropertyDeletionStatus(BaseModel):
     property_id: str
     property_version: int
-    can_delete: Literal[False]
-    code: Literal["DELETION_POLICY_REQUIRED"]
+    can_delete: bool
+    code: Literal[
+        "DELETION_POLICY_REQUIRED", "LEGACY_REVIEW_REQUIRED", "READY", "DEPENDENCIES_PRESENT"
+    ]
     message: str
     dependencies: dict[str, bool]
     financial_records: bool | None

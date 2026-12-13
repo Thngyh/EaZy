@@ -982,8 +982,9 @@ class _ScopeDialogState extends State<ScopeDialog> {
 }
 
 class JoinPage extends StatefulWidget {
-  const JoinPage({required this.api, super.key});
+  const JoinPage({required this.api, this.consumer = false, super.key});
   final ApiClient api;
+  final bool consumer;
   @override
   State<JoinPage> createState() => _JoinPageState();
 }
@@ -1037,7 +1038,9 @@ class _JoinPageState extends State<JoinPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Join property / requests'),
+      title: Text(
+        widget.consumer ? 'Join Property' : 'Join property / requests',
+      ),
       actions: [
         IconButton(
           onPressed: refresh,
@@ -1062,8 +1065,10 @@ class _JoinPageState extends State<JoinPage> {
                   labelText: 'Private invitation code',
                 ),
               ),
-              const Text(
-                'Submitting does not grant access. The Owner selects your scope when approving.',
+              Text(
+                widget.consumer
+                    ? 'Submitting does not grant access. Your Owner must approve your Property request.'
+                    : 'Submitting does not grant access. The Owner selects your scope when approving.',
               ),
               FilledButton(
                 onPressed: busy ? null : submit,
@@ -1089,8 +1094,12 @@ class _JoinPageState extends State<JoinPage> {
                 snapshot.data!,
                 'No join requests.',
                 tile: (row) => recordCard(
-                  'Request ${id(row).substring(0, 8)}',
-                  '${value(row, 'status')}\nProperty reference: ${value(row, 'property_id')}\nApproval evidence does not guarantee a tenancy is still active. Refresh authorized properties.',
+                  widget.consumer
+                      ? 'Property request'
+                      : 'Request ${id(row).substring(0, 8)}',
+                  widget.consumer
+                      ? '${statusLabel(row['status'])}. Current Property access is checked separately.'
+                      : '${value(row, 'status')}\nProperty reference: ${value(row, 'property_id')}\nApproval evidence does not guarantee a tenancy is still active. Refresh authorized properties.',
                   [],
                 ),
               );

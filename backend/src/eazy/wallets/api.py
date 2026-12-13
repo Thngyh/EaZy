@@ -5,8 +5,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 
 from eazy.management.api import Actor, Limit
-from eazy.management.models import EntityId
-from eazy.management.ports import Record
+from eazy.management.models import EntityId, Input
+from eazy.management.ports import Record, UnitOfWork
+from eazy.management.service import fail
 from eazy.wallets.models import AdjustmentRequest, DecisionRequest, TopupRequest, TransferRequest
 from eazy.wallets.service import WalletService
 
@@ -38,6 +39,26 @@ def requests(p: Actor, s: Service, limit: Limit = 20, cursor: EntityId | None = 
 @router.post("/wallets/topup-requests", status_code=201)
 def topup(body: TopupRequest, p: Actor, s: Service) -> Record:
     return s.topup(p, body.model_dump())
+
+
+@router.post("/wallets/topup-requests/{key}/confirm-demo")
+def confirm_demo(key: EntityId, body: Input, p: Actor, s: Service, request: Request) -> Record:
+    s.guard()
+
+    def confirm(tx: UnitOfWork, now: str) -> Record:
+        op = s.management.required(tx, "walletOperations", key)
+        if op["requester_uid"] != p.uid or op["operation_type"] != "topup":
+            fail("NOT_FOUND", "Payment request was not found.", 404)
+        if op["status"] != "pending":
+            return op
+        s.authorized(tx, p, op["destination_wallet_id"])
+        if op.get("demo_payment_confirmed"):
+            return op
+        result = {**op, "demo_payment_confirmed": True, "demo_confirmed_at": now}
+        tx.put("walletOperations", key, result)
+        return result
+
+    return s.run(p, confirm)
 
 
 @router.post("/wallets/transfers")

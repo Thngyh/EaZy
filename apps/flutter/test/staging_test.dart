@@ -370,8 +370,6 @@ void main() {
       await tester.pumpWidget(EaZyApp(identity: identity, api: api));
       await tester.pumpAndSettle();
       expect(find.text('EaZy · STAGING · Finance disabled'), findsOneWidget);
-      await tester.tap(find.text('Identity'));
-      await tester.pumpAndSettle();
       expect(find.text('Staging sign-in'), findsOneWidget);
       expect(find.text('Emulator sign-in'), findsNothing);
       expect(find.text('Both'), findsNothing);
@@ -407,14 +405,13 @@ void main() {
         );
         await tester.pumpWidget(EaZyApp(identity: identity, api: api));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Identity'));
-        await tester.pumpAndSettle();
         expect(
-          find.text('Create property'),
+          find.text('Add Property'),
           role == 'OWNER' ? findsOneWidget : findsNothing,
         );
         expect(find.text('Wallets'), findsNothing);
-        expect(find.text('Finance unavailable in Staging'), findsOneWidget);
+        expect(find.text('Home Wallet'), findsNothing);
+        expect(find.text('My Wallet'), findsNothing);
         expect(tester.takeException(), isNull);
         api.close();
       },

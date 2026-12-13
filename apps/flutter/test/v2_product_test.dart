@@ -1,0 +1,176 @@
+import 'dart:convert';
+
+import 'package:eazy/app.dart';
+import 'package:eazy/auth/identity_gateway.dart';
+import 'package:eazy/core/api_client.dart';
+import 'package:eazy/core/environment.dart';
+import 'package:eazy/product/property_pages.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+import 'foundation_test.dart' show TestIdentity;
+
+class V2Identity extends TestIdentity {
+  @override
+  Stream<AppIdentity?> get changes =>
+      Stream.value(const AppIdentity('test-person'));
+}
+
+http.Response reply(Object value, [int code = 200]) => http.Response(
+  jsonEncode(value),
+  code,
+  headers: {'content-type': 'application/json'},
+);
+Map<String, Object?> page([List<Object?> items = const []]) => {
+  'items': items,
+  'next_cursor': null,
+};
+final prop = {
+  'id': 'a' * 32,
+  'name': 'Synthetic Rental',
+  'address': '',
+  'version': 1,
+  'schema_version': 2,
+  'usage': 'RENTAL',
+  'billing_mode': 'PREPAID',
+  'monitoring_point_id': 'b' * 32,
+};
+
+void main() {
+  for (final role in ['OWNER', 'TENANT']) {
+    for (final width in [320.0, 390.0, 768.0, 1024.0, 1440.0]) {
+      testWidgets(
+        '$role has exactly three primary destinations at $width and no legacy management',
+        (tester) async {
+          tester.view.physicalSize = Size(width, 1000);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.resetPhysicalSize);
+          addTearDown(tester.view.resetDevicePixelRatio);
+          final identity = V2Identity();
+          final api = ApiClient(
+            LocalEnvironment(),
+            identity,
+            client: MockClient((r) async {
+              if (r.url.path.endsWith('/me')) {
+                return reply({'uid': 'test-person', 'role': role});
+              }
+              return reply(page());
+            }),
+          );
+          await tester.pumpWidget(EaZyApp(identity: identity, api: api));
+          await tester.pumpAndSettle();
+          if (width < 720) {
+            final bar = tester.widget<NavigationBar>(
+              find.byType(NavigationBar),
+            );
+            expect(bar.destinations.length, 3);
+            expect(
+              bar.destinations
+                  .cast<NavigationDestination>()
+                  .map((d) => d.label)
+                  .toList(),
+              role == 'OWNER'
+                  ? ['Home', 'Properties', 'Account']
+                  : ['Home', 'Usage', 'Account'],
+            );
+          } else {
+            final rail = tester.widget<NavigationRail>(
+              find.byType(NavigationRail),
+            );
+            expect(rail.destinations.length, 3);
+          }
+          expect(find.text('Rooms'), findsNothing);
+          expect(find.text('Monitoring points'), findsNothing);
+          expect(find.text('Finance'), findsNothing);
+          expect(find.text('Auto Transfer'), findsNothing);
+          final account = find.byIcon(Icons.person_outline).last;
+          await tester.tap(account);
+          await tester.pumpAndSettle();
+          expect(find.text('My Profile'), findsOneWidget);
+          expect(
+            find.text('My Wallet'),
+            role == 'TENANT' ? findsOneWidget : findsNothing,
+          );
+          expect(find.text('Preferences'), findsNothing);
+          expect(find.text('Log Out'), findsOneWidget);
+          await tester.tap(find.widgetWithText(TextButton, 'EaZy'));
+          await tester.pumpAndSettle();
+          expect(
+            find.byType(role == 'OWNER' ? V2Properties : TenantProperty),
+            findsOneWidget,
+          );
+          expect(tester.takeException(), isNull);
+          await tester.pumpWidget(const SizedBox());
+          api.close();
+        },
+      );
+    }
+  }
+  testWidgets(
+    'Property form retries one stable key, has no Room/Point fields and enforces Self-use',
+    (tester) async {
+      final posted = <Map<String, dynamic>>[];
+      final api = ApiClient(
+        LocalEnvironment(),
+        V2Identity(),
+        client: MockClient((r) async {
+          posted.add(jsonDecode(r.body) as Map<String, dynamic>);
+          return posted.length == 1
+              ? reply({
+                  'error': {'code': 'DATABASE_UNAVAILABLE'},
+                }, 503)
+              : reply({...prop, ...posted.last}, 201);
+        }),
+      );
+      await tester.pumpWidget(MaterialApp(home: PropertyForm(api: api)));
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Property name'),
+        'Synthetic Rental',
+      );
+      await tester.tap(find.text('Save Property'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save Property'));
+      await tester.pumpAndSettle();
+      expect(posted.length, 2);
+      expect(posted[0]['idempotency_key'], posted[1]['idempotency_key']);
+      expect(posted[0].containsKey('owner_uid'), isFalse);
+      expect(posted[0].containsKey('unit_id'), isFalse);
+      expect(posted[0]['usage'], 'RENTAL');
+      expect(posted[0]['billing_mode'], 'MONITORING_ONLY');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+  testWidgets('Tenant My Wallet loads independently of Property membership', (
+    tester,
+  ) async {
+    final paths = <String>[];
+    final api = ApiClient(
+      LocalEnvironment(),
+      V2Identity(),
+      client: MockClient((r) async {
+        paths.add(r.url.path);
+        return r.url.path.endsWith('/personal')
+            ? reply({
+                'id': 'c' * 64,
+                'available_sen': 500,
+                'wallet_type': 'personal',
+              })
+            : reply(page());
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(home: V2Wallet(api: api, owner: false)),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('RM5.00'), findsOneWidget);
+    expect(find.text('Top Up'), findsOneWidget);
+    expect(paths.any((p) => p.contains('/properties')), isFalse);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    api.close();
+  });
+}

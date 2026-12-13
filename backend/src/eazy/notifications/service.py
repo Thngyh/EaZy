@@ -362,3 +362,49 @@ class Notifications:
             return self.public(value)
 
         return self.repository.run(finish)
+
+    def global_inbox(self, actor: Principal, limit: int, cursor: str | None) -> Record:
+        from eazy.notifications.events import materialize
+
+        materialize(self.repository)
+
+        def read(tx: UnitOfWork) -> Record:
+            rows = tx.find(
+                "notificationIntents", {"recipient_uid": actor.uid}, limit=limit + 1, after=cursor
+            )
+            page = self.management.page(rows, limit)
+            visible = []
+            for row in page["items"]:
+                try:
+                    if row.get("property_id"):
+                        self.management.property(tx, actor, row["property_id"])
+                    elif row.get("monitoring_point_id"):
+                        self.management.authorized(
+                            tx, actor, "monitoring_point", row["monitoring_point_id"]
+                        )
+                    visible.append(self.public(row))
+                except AppError as error:
+                    if error.status not in {403, 404}:
+                        raise
+            page["items"] = visible
+            page["external_delivery"] = False
+            return page
+
+        return self.repository.run(read)
+
+    def global_read(self, actor: Principal, identifier: str) -> Record:
+        def write(tx: UnitOfWork) -> Record:
+            row = self.management.required(tx, "notificationIntents", identifier)
+            if row["recipient_uid"] != actor.uid:
+                raise AppError("NOT_FOUND", "Notification was not found.", 404)
+            if row.get("property_id"):
+                self.management.property(tx, actor, row["property_id"])
+            elif row.get("monitoring_point_id"):
+                self.management.authorized(
+                    tx, actor, "monitoring_point", row["monitoring_point_id"]
+                )
+            value = {**row, "read_at": row.get("read_at") or self.clock().isoformat()}
+            tx.put("notificationIntents", identifier, value)
+            return self.public(value)
+
+        return self.repository.run(write)

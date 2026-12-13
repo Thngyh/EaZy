@@ -4,20 +4,24 @@ import pytest
 from backend.tools.concurrency_evidence import financial_fingerprint
 from test_management_emulators import live  # noqa: F401
 
+from eazy.domain import Principal, Role
+from eazy.management.models import PropertyView
+from eazy.management.service import ManagementService
+
 pytestmark = [pytest.mark.emulator, pytest.mark.data_emulator]
 
 
 def test_real_auth_property_deletion_review_never_removes_history(live):  # noqa: F811
     client, repository, actors = live
     owner, other, tenant = [actors[x][1] for x in ["owner", "other", "tenant"]]
-    result = client.post(
-        "/api/v1/properties", json={"name": "Retained synthetic property"}, headers=owner
+    service = ManagementService(repository)
+    actor = Principal(actors["owner"][0], Role.OWNER)
+    prop = service.create_property(
+        actor, {"name": "Retained synthetic property", "address": "", "description": ""}
     )
-    assert result.status_code == 201
-    prop = result.json()
+    prop = PropertyView.model_validate(prop).model_dump()
     prefix = f"/api/v1/properties/{prop['id']}"
-    result = client.post(prefix + "/units", json={"name": "Retained room"}, headers=owner)
-    assert result.status_code == 201
+    service.create_child(actor, prop["id"], "unit", {"name": "Retained room", "description": ""})
     before_money = financial_fingerprint(repository)
     before = repository.run(
         lambda tx: {

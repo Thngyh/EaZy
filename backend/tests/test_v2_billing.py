@@ -1,0 +1,311 @@
+"""Real domain ingestion -> monthly aggregate -> existing balanced Demo ledger."""
+
+from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
+from datetime import UTC, datetime, timedelta
+from uuid import uuid4
+
+import pytest
+from management_support import MemoryRepository
+from telemetry_support import MemoryProjection
+from test_v2_properties import OWNER, TENANT, registration
+
+from eazy.config import Settings
+from eazy.domain import AppError, Principal, Role
+from eazy.management.service import ManagementService
+from eazy.pricing.billing import DemoBilling
+from eazy.pricing.service import PricingService
+from eazy.telemetry.models import Observation
+from eazy.telemetry.service import TelemetryService
+from eazy.wallets.service import WalletService
+
+
+class BillingRig:
+    def __init__(self):
+        self.repo = MemoryRepository()
+        self.at = datetime(2026, 11, 30, 4, tzinfo=UTC)
+        self.clock = lambda: self.at
+        self.settings = Settings(
+            _env_file=None,
+            EAZY_ENV="test",
+            EAZY_FINANCIAL_SIMULATION=True,
+            EAZY_TEST_VERIFIER_UIDS="owner-b",
+        )
+        self.management = ManagementService(self.repo, clock=self.clock)
+        self.property = self.management.create_property(OWNER, registration())
+        self.point = self.repo.run(
+            lambda tx: self.management.effective_point(tx, OWNER, self.property["id"])
+        )
+        device = self.management.provision_local_device(
+            OWNER, "Synthetic high-power meter", uuid4().hex
+        )
+        self.device = device
+        self.point = self.management.bind_device(OWNER, self.point["id"], device["id"], 1)
+        self.pricing = PricingService(self.repo, self.clock)
+        self.pricing.configure(
+            OWNER,
+            self.point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "0.50",
+                "effective_month": "2026-12",
+                "expected_version": 0,
+            },
+        )
+        self.wallets = WalletService(self.repo, self.settings, self.clock)
+        self.billing = DemoBilling(self.repo, self.settings, self.clock)
+        self.telemetry = TelemetryService(self.repo, MemoryProjection(), self.clock)
+        self.home = self.wallets.homes(OWNER, 20, None)["items"][0]
+        self.at = datetime(2026, 12, 1, 4, tzinfo=UTC)
+        self.sequence = 0
+        self.reading("100")
+
+    def reading(self, energy, seconds=0):
+        self.at += timedelta(seconds=seconds)
+        row = Observation.model_validate(
+            {
+                "device_id": self.device["id"],
+                "monitoring_point_id": self.point["id"],
+                "binding_id": self.point["active_binding_id"],
+                "energy_epoch": self.point["active_binding_id"],
+                "sequence": self.sequence,
+                "measured_at": self.at.isoformat(),
+                "voltage_v": "300",
+                "current_a": "200",
+                "power_w": "60000",
+                "cumulative_kwh": energy,
+            }
+        )
+        result = self.telemetry.ingest_local(OWNER, row)
+        assert result["quality"] == "ACCEPTED", result
+        self.sequence += 1
+
+    def fund(self, amount="5.00", actor=OWNER, wallet=None):
+        target = wallet or self.home
+        key = "funding_" + uuid4().hex
+        op = self.wallets.topup(
+            actor, {"destination_wallet_id": target["id"], "amount": amount, "idempotency_key": key}
+        )
+        return self.wallets.decide(
+            Principal("owner-b", Role.OWNER),
+            op["id"],
+            True,
+            {"idempotency_key": key},
+            lambda uid: actor.role,
+        )
+
+    def evaluate(self):
+        return self.billing.evaluate(OWNER, self.property["id"])
+
+    def ledger(self):
+        rows = [v for (c, _), v in self.repo.records.items() if c == "ledgerTransactions"]
+        assert all(sum(e["delta_sen"] for e in row["entries"]) == 0 for row in rows)
+        return rows
+
+
+@pytest.fixture
+def billing_rig():
+    return BillingRig()
+
+
+def test_differential_assessment_rounding_replay_and_restart(billing_rig):
+    r = billing_rig
+    r.fund("10.00")
+    r.reading("102", 120)
+    first = r.evaluate()
+    assert (first["assessed_sen"], first["collected_sen"], first["outstanding_sen"]) == (
+        100,
+        100,
+        0,
+    )
+    before = len(r.ledger())
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        results = list(pool.map(lambda _: r.evaluate(), range(4)))
+    assert all(x == first for x in results) and len(r.ledger()) == before
+    r.reading("102.4", 24)
+    second = DemoBilling(r.repo, r.settings, r.clock).evaluate(OWNER, r.property["id"])
+    assert second["assessed_sen"] == 120
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 880
+    assert len(r.ledger()) == before + 1
+
+
+def test_partial_debt_funding_arrears_first_and_no_duplicate_close(billing_rig):
+    r = billing_rig
+    r.fund("1.00")
+    for energy in ["102", "104", "106"]:
+        r.reading(energy, 120)
+    bill = r.evaluate()
+    assert (bill["assessed_sen"], bill["collected_sen"], bill["outstanding_sen"]) == (300, 100, 200)
+    r.fund("5.00")
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 300
+    assert r.billing.bill(OWNER, r.property["id"], bill["id"])["outstanding_sen"] == 0
+    r.at = datetime(2027, 1, 1, tzinfo=UTC)
+    closed = r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)
+    assert closed["assessed_sen"] == closed["collected_sen"] == 300
+    before = deepcopy(r.repo.records)
+    assert r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True) == closed
+    assert r.repo.records == before
+    r.ledger()
+
+
+def test_failed_personal_transfer_cannot_settle_any_debt(billing_rig):
+    r = billing_rig
+    code = r.management.create_invite(OWNER, r.property["id"], 24)["code"]
+    request = r.management.submit_join(TENANT, code)
+    r.management.decide_join(OWNER, request["id"], True, [], [])
+    r.reading("102", 120)
+    bill = r.evaluate()
+    before = deepcopy(r.repo.records["billingPeriods", bill["id"]])
+    with pytest.raises(AppError, match="INSUFFICIENT_FUNDS"):
+        r.wallets.transfer(
+            TENANT,
+            {
+                "destination_wallet_id": r.home["id"],
+                "amount": "5.00",
+                "idempotency_key": "empty_personal_transfer",
+            },
+        )
+    assert r.repo.records["billingPeriods", bill["id"]] == before
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 0
+    r.ledger()
+
+
+@pytest.mark.parametrize(
+    "defect",
+    ["gap", "unallocated", "quarantine", "tnb", "missing_rate", "pilot", "wrong_checkpoint"],
+)
+def test_unverified_evidence_never_changes_balance_or_assessment(billing_rig, defect):
+    r = billing_rig
+    r.fund()
+    r.reading("102", 120)
+    aggregate = next(
+        v
+        for (c, _), v in r.repo.records.items()
+        if c == "usageAggregates" and v["interval"] == "month"
+    )
+    if defect == "gap":
+        aggregate["has_gaps"] = True
+    elif defect == "unallocated":
+        aggregate["has_unallocated"] = True
+    elif defect == "quarantine":
+        r.repo.records["energyEpochs", r.point["active_binding_id"]]["blocked"] = True
+    elif defect == "tnb":
+        next(v for (c, _), v in r.repo.records.items() if c == "rateVersions")["mode"] = (
+            "TNB_DOMESTIC_GENERAL"
+        )
+    elif defect == "missing_rate":
+        next(v for (c, _), v in r.repo.records.items() if c == "rateVersions")[
+            "effective_month"
+        ] = "2027-01"
+    elif defect == "pilot":
+        r.repo.records["deviceBindings", r.point["active_binding_id"]]["telemetry_source"] = (
+            "PZEM_PILOT"
+        )
+    else:
+        r.repo.records["acceptedReadings", aggregate["last_checkpoint_id"]]["binding_id"] = "wrong"
+    wallet_before = deepcopy(r.repo.records["wallets", r.home["id"]])
+    before = len(r.ledger())
+    with pytest.raises(AppError):
+        r.evaluate()
+    assert r.repo.records["wallets", r.home["id"]] == wallet_before
+    assert len(r.ledger()) == before
+    assert not any(c == "billingPeriods" for c, _ in r.repo.records)
+
+
+def test_deadline_is_persisted_and_exact_boundary_is_not_overdue(billing_rig):
+    r = billing_rig
+    r.reading("102", 120)
+    r.at = datetime(2027, 1, 1, tzinfo=UTC)
+    bill = r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)
+    due = datetime.fromisoformat(bill["due_at"])
+    assert due == r.at + timedelta(days=7)
+    r.at = due
+    assert not r.billing.bill(OWNER, r.property["id"], bill["id"])["overdue"]
+    r.at += timedelta(microseconds=1)
+    assert r.billing.bill(OWNER, r.property["id"], bill["id"])["overdue"]
+    assert (
+        r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)["due_at"]
+        == bill["due_at"]
+    )
+
+
+def test_no_owner_personal_and_no_future_rate_backdating(billing_rig):
+    r = billing_rig
+    with pytest.raises(AppError, match="TENANT_REQUIRED"):
+        r.wallets.personal(OWNER)
+    with pytest.raises(AppError, match="TENANT_REQUIRED"):
+        r.wallets.transfer(OWNER, {})
+    with pytest.raises(AppError, match="INVALID_EFFECTIVE_MONTH"):
+        r.pricing.configure(
+            OWNER,
+            r.point["id"],
+            {
+                "mode": "CUSTOM_FIXED_RATE",
+                "rate_rm_per_kwh": "0.50",
+                "effective_month": "2026-12",
+                "expected_version": 1,
+            },
+        )
+
+
+def test_cumulative_tiny_intervals_round_once(billing_rig):
+    r = billing_rig
+    r.fund("1.00")
+    balances = []
+    for energy in ["100.004", "100.008", "100.012", "100.016", "100.020"]:
+        r.reading(energy, 1)
+        result = r.evaluate()
+        balances.append(result["assessed_sen"])
+    assert balances == [0, 0, 1, 1, 1]
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 99
+    assert len(r.ledger()) == 2
+
+
+def test_simple_same_period_overassessment_refund_closes_once(billing_rig):
+    # Trusted revised aggregate is synthetic evidence, never a user-controlled total.
+    r = billing_rig
+    r.fund("5.00")
+    r.reading("102", 120)
+    first = r.evaluate()
+    aggregate_key = next(
+        k
+        for k, row in r.repo.records.items()
+        if k[0] == "usageAggregates" and row["interval"] == "month"
+    )
+    aggregate = r.repo.records[aggregate_key]
+    r.repo.records[aggregate_key] = {
+        **aggregate,
+        "observed_kwh": "1",
+        "revision": aggregate["revision"] + 1,
+    }
+    r.at = datetime(2027, 1, 1, tzinfo=UTC)
+    result = r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)
+    assert first["assessed_sen"] == 100
+    assert (result["assessed_sen"], result["collected_sen"], result["outstanding_sen"]) == (
+        50,
+        50,
+        0,
+    )
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 450
+    count = len(r.ledger())
+    assert r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True) == result
+    assert len(r.ledger()) == count == 3
+
+
+def test_bill_payment_evidence_is_scoped_and_immutable(billing_rig):
+    r = billing_rig
+    r.reading("102", 120)
+    bill = r.evaluate()
+    code = r.management.create_invite(OWNER, r.property["id"], 24)["code"]
+    request = r.management.submit_join(TENANT, code)
+    r.management.decide_join(OWNER, request["id"], True, [], [])
+    r.fund("1.00")
+    owner_detail = r.billing.bill(OWNER, r.property["id"], bill["id"])
+    tenant_detail = r.billing.bill(TENANT, r.property["id"], bill["id"])
+    assert owner_detail["applied_pricing"]["rate_rm_per_kwh"] == "0.50"
+    assert sum(x["amount_sen"] for x in owner_detail["settlements"]) == 100
+    assert tenant_detail["settlements"] == [] and tenant_detail["settlements_incomplete"]
+    assert tenant_detail["collected_sen"] == 100
+    row = next(v for (c, _), v in r.repo.records.items() if c == "billingSettlements")
+    with pytest.raises(AppError, match="IMMUTABLE_RECORD"):
+        r.repo.run(lambda tx: tx.put("billingSettlements", row["id"], row))

@@ -784,8 +784,6 @@ class _FutureFeaturePageState extends State<FutureFeaturePage> {
       PageHeading(page.label, switch (page) {
         ProductPage.insights =>
           'Forecasts, anomalies and energy-saving insights in one place.',
-        ProductPage.autoTransfer =>
-          'Plan a transfer rule for a future approved integration.',
         ProductPage.notifications => 'Account and energy updates, when notification delivery is implemented.',
         ProductPage.supply => 'Device reporting and physical supply are separate kinds of evidence.',
         _ => 'Credit thresholds, usage alerts and delivery preferences.',
@@ -931,65 +929,6 @@ class _FutureFeaturePageState extends State<FutureFeaturePage> {
             ),
           ),
         ]);
-      case ProductPage.autoTransfer:
-        children.addAll([
-          const SectionCard(
-            title: 'Transfer rule preview',
-            subtitle: 'Configuration is disabled and is not persisted.',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SwitchListTile(
-                  value: false,
-                  onChanged: null,
-                  title: Text('Enable Auto Transfer'),
-                  subtitle: Text(
-                    'Unavailable until rules and processing are implemented',
-                  ),
-                ),
-                TextField(
-                  enabled: false,
-                  decoration: InputDecoration(
-                    labelText: 'Destination Home Wallet',
-                    hintText: 'No destination selected',
-                  ),
-                ),
-                SizedBox(height: 20),
-                Text('Trigger threshold · preview range 0–100%'),
-                Slider(
-                  value: 0,
-                  min: 0,
-                  max: 100,
-                  divisions: 100,
-                  onChanged: null,
-                  semanticFormatterCallback: _percentage,
-                ),
-                Text('Transfer amount · preview options'),
-                SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    Chip(label: Text('RM10')),
-                    Chip(label: Text('RM20')),
-                    Chip(label: Text('RM50')),
-                    Chip(label: Text('RM100')),
-                    Chip(label: Text('Other')),
-                  ],
-                ),
-                SizedBox(height: 16),
-                FilledButton(
-                  onPressed: null,
-                  child: Text('Save rule · unavailable'),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          const Notice(
-            'Future transfers must be all-or-nothing and recheck tenancy and funds. A top-up cannot clear an Owner Stop or safety lock. No rule is active.',
-          ),
-        ]);
       case ProductPage.supply:
         children.addAll([
           ResponsiveGrid(
@@ -1121,7 +1060,6 @@ class _FutureFeaturePageState extends State<FutureFeaturePage> {
   }
 }
 
-String _percentage(double value) => '${value.round()} percent, preview only';
 
 class HelpPage extends StatelessWidget {
   const HelpPage({super.key});

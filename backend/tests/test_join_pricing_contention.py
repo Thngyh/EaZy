@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 import pytest
 from backend.tests.test_firestore_retry import Client, repository
 from google.api_core.exceptions import Aborted, ServiceUnavailable
-from management_support import MemoryRepository
+from management_support import MemoryRepository, QueryTransport
 
 from eazy.domain import AppError, Principal, Role
 from eazy.management.service import ManagementService
@@ -56,6 +56,8 @@ def operation(kind, repo, owner, point, request):
 def test_actual_callbacks_pace_before_read_and_commit_only_once(monkeypatch, kind, phase):
     memory, owner, _, _, point, request = pending()
     client, pauses, seen = Client(memory.records), [], set()
+    original = client.collection
+    client.collection = lambda name: QueryTransport(client, name, original(name).document)
     monkeypatch.setattr("eazy.management.contention.sleep", pauses.append)
 
     def first_read(document, transaction):
@@ -90,6 +92,8 @@ def test_actual_callbacks_pace_before_read_and_commit_only_once(monkeypatch, kin
 def test_exhaustion_still_returns_503_with_entire_database_unchanged(monkeypatch, kind):
     memory, owner, _, _, point, request = pending()
     client, pauses = Client(memory.records), []
+    original = client.collection
+    client.collection = lambda name: QueryTransport(client, name, original(name).document)
     monkeypatch.setattr("eazy.management.contention.sleep", pauses.append)
 
     def abort(document, transaction):
@@ -130,6 +134,8 @@ def test_scope_revocation_during_retry_cannot_publish_decision_or_rate(monkeypat
 def test_uncertain_commit_is_not_retried_or_hidden(monkeypatch, kind):
     memory, owner, _, _, point, request = pending()
     client, pauses = Client(memory.records), []
+    original = client.collection
+    client.collection = lambda name: QueryTransport(client, name, original(name).document)
     client.commit_errors.append(ServiceUnavailable("Injected uncertain commit"))
     monkeypatch.setattr("eazy.management.contention.sleep", pauses.append)
     before = deepcopy(client.records)
@@ -143,6 +149,8 @@ def test_uncertain_commit_is_not_retried_or_hidden(monkeypatch, kind):
 def test_tenant_is_denied_before_transaction_or_pacing(monkeypatch, kind):
     memory, _, tenant, _, point, request = pending()
     client, pauses = Client(memory.records), []
+    original = client.collection
+    client.collection = lambda name: QueryTransport(client, name, original(name).document)
     monkeypatch.setattr("eazy.management.contention.sleep", pauses.append)
     before = deepcopy(client.records)
     with pytest.raises(AppError) as failed:
