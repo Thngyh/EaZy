@@ -508,6 +508,17 @@ class TenantProperty extends StatelessWidget {
         ];
       }
       final p = items.single;
+      if (p['schema_version'] != 2) {
+        return [
+          PageHeading(
+            p['name'] as String? ?? 'My Property',
+            'Existing history is retained.',
+          ),
+          const Notice(
+            'Your existing Property needs a scope review before V2 Usage access. No migration or additional access has been applied.',
+          ),
+        ];
+      }
       return [
         PageHeading(p['name'] as String? ?? 'My Property', modeLabel(p)),
         FilledButton(

@@ -50,21 +50,15 @@ class V2Journey(Journey):
         )
 
     def button(self, label):
+        primary = label in {"Home", "Properties", "Usage", "Account"}
         pattern = re.compile(
-            "^"
-            + re.escape(label)
-            + (
-                r"\s+Tab [123] of 3$"
-                if label in {"Home", "Properties", "Usage", "Account"}
-                else r"(?:\s|$)"
-            )
+            "^" + re.escape(label) + (r"(?:\s+Tab [123] of 3)?$" if primary else r"(?:\s|$)")
         )
-        target = (
-            self.page.get_by_role("button", name=pattern)
-            .or_(self.page.get_by_role("tab", name=pattern))
-            .or_(self.page.get_by_label(pattern))
-            .or_(self.page.get_by_text(pattern))
+        target = self.page.get_by_role("button", name=pattern).or_(
+            self.page.get_by_role("tab", name=pattern)
         )
+        if not primary:
+            target = target.or_(self.page.get_by_label(pattern)).or_(self.page.get_by_text(pattern))
         for direction in [1, -1, 1]:
             for _ in range(9):
                 if target.count():

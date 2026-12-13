@@ -40,6 +40,40 @@ final prop = {
 
 void main() {
   testWidgets(
+    'legacy Tenant Usage fails closed without selecting an arbitrary point',
+    (tester) async {
+      final api = ApiClient(
+        LocalEnvironment(),
+        TestIdentity(),
+        client: MockClient(
+          (r) async => reply(
+            page(
+              r.url.path.endsWith('/properties')
+                  ? [
+                      {
+                        ...prop,
+                        'schema_version': 1,
+                        'monitoring_point_id': null,
+                      },
+                    ]
+                  : [],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: TenantProperty(api: api, usage: true)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.textContaining('needs a scope review'), findsOneWidget);
+      expect(find.text('Open Electricity Usage'), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+
+  testWidgets(
     'Property overview labels unverified pilot evidence without financial acceptance',
     (tester) async {
       final api = ApiClient(
