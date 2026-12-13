@@ -47,9 +47,10 @@ void main() {
         TestIdentity(),
         client: MockClient((r) async {
           final path = r.url.path;
-          if (path.endsWith('/point'))
+          if (path.endsWith('/point')) {
             return reply({'id': 'b' * 32, 'active_binding_id': 'c' * 32});
-          if (path.endsWith('/live'))
+          }
+          if (path.endsWith('/live')) {
             return reply({
               'provenance': 'PZEM_PILOT',
               'data_origin': 'UNVERIFIED_DEVICE',
@@ -58,10 +59,13 @@ void main() {
               'freshness': 'UNKNOWN',
               'latest': null,
             });
-          if (path.endsWith('/billing/preview'))
+          }
+          if (path.endsWith('/billing/preview')) {
             return reply({'observed_kwh': null, 'rounded_preview_sen': null});
-          if (path.endsWith('/alerts') || path.endsWith('/home'))
+          }
+          if (path.endsWith('/alerts') || path.endsWith('/home')) {
             return reply(page());
+          }
           return reply(prop);
         }),
       );

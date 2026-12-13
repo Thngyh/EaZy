@@ -17,6 +17,13 @@ Java21 and the official cached RTDB4.11.2 emulator. Normal verified HTTPS to
 `www.gstatic.com` is needed by the genuine Firebase Web SDK. Preserve TLS, proxies,
 trust stores and deny-all Firebase rules. Never load cloud credentials or `.env`.
 
+On this cloud machine, select the already installed pinned Flutter SDK first:
+
+```sh
+export PATH="/tmp/eazy-flutter-3478-toolchain/flutter/bin:$PATH"
+export PUB_CACHE=/tmp/eazy-flutter-3478-toolchain/pub-cache
+```
+
 From the repository root:
 
 ```sh

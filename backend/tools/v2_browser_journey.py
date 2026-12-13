@@ -50,7 +50,15 @@ class V2Journey(Journey):
         )
 
     def button(self, label):
-        pattern = re.compile("^" + re.escape(label) + r"(?:\s|$)")
+        pattern = re.compile(
+            "^"
+            + re.escape(label)
+            + (
+                r"\s+Tab [123] of 3$"
+                if label in {"Home", "Properties", "Usage", "Account"}
+                else r"(?:\s|$)"
+            )
+        )
         target = (
             self.page.get_by_role("button", name=pattern)
             .or_(self.page.get_by_role("tab", name=pattern))
@@ -224,6 +232,36 @@ def main():
             tenant.button("Confirm simulated operation")
             tenant.text("Success · simulated transaction posted").wait_for(timeout=15000)
             tenant.record("Tenant_Personal_manual_transfer_without_automatic_debit")
+            owner.home()
+            owner.button("Open V2 synthetic rental")
+            owner.button("Electricity Supply")
+            for action in ["Stop", "Restore"]:
+                owner.button(action)
+                owner.fill("Reason", "Synthetic UI safety check")
+                with owner.page.expect_response(
+                    lambda r: (
+                        r.request.method == "POST"
+                        and r.url.split("?")[0].endswith("/supply/actions")
+                    )
+                ) as supply_action:
+                    owner.button("Confirm")
+                assert supply_action.value.status == 200
+                supply = supply_action.value.json()
+                assert supply["owner_stop"] == (action == "Stop")
+                assert supply["desired"] == ("OFF" if action == "Stop" else "ON")
+                assert supply["available_sen"] == 2200
+                assert (
+                    supply["physically_confirmed_supply"] == "UNKNOWN"
+                    and not supply["physical_control"]
+                )
+                owner.shot("simulated-" + action.lower())
+            owner.record("actual_Owner_Stop_Restore_UI_same_Home_balance_physical_Unknown")
+            tenant.home()
+            tenant.button("Electricity Supply")
+            assert not tenant.page.get_by_role("button", name="Stop", exact=True).count()
+            assert not tenant.page.get_by_role("button", name="Restore", exact=True).count()
+            tenant.record("Tenant_supply_view_has_no_Owner_actions")
+
             for c in [owner, tenant]:
                 c.home()
                 if c.role == "OWNER":

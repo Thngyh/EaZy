@@ -11,11 +11,13 @@ class AlertsPage extends StatefulWidget {
     required this.api,
     required this.pointId,
     required this.owner,
+    this.consumer = false,
     super.key,
   });
   final ApiClient api;
   final String pointId;
   final bool owner;
+  final bool consumer;
   @override
   State<AlertsPage> createState() => _AlertsPageState();
 }
@@ -168,7 +170,7 @@ class _AlertsPageState extends State<AlertsPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Point alerts'),
+      title: Text(widget.consumer ? 'Usage Alerts' : 'Point alerts'),
       actions: [
         IconButton(
           onPressed: busy ? null : load,
@@ -197,7 +199,9 @@ class _AlertsPageState extends State<AlertsPage> {
                 ),
               if (config != null) ...[
                 SectionCard(
-                  title: 'Point rules · revision ${config!['version']}',
+                  title: widget.consumer
+                      ? 'Alert rules'
+                      : 'Point rules · revision ${config!['version']}',
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -239,11 +243,17 @@ class _AlertsPageState extends State<AlertsPage> {
                         const SizedBox(height: 16),
                         FilledButton(
                           onPressed: save,
-                          child: const Text('Save point rules'),
+                          child: Text(
+                            widget.consumer
+                                ? 'Save alert rules'
+                                : 'Save point rules',
+                          ),
                         ),
                       ] else ...[
-                        const Text(
-                          'Owner manages rules. Your access is limited to this approved point.',
+                        Text(
+                          widget.consumer
+                              ? 'Your Owner manages the alert rules for this Property.'
+                              : 'Owner manages rules. Your access is limited to this approved point.',
                         ),
                         for (final rule in config!['rules'] as List)
                           Text(
@@ -255,12 +265,16 @@ class _AlertsPageState extends State<AlertsPage> {
                         onPressed: () => load(evaluate: true),
                         child: const Text('Evaluate accepted evidence'),
                       ),
-                      const Text(
-                        'Evaluation runs only on this action or the local operator command. Up to 128 samples; insufficient evidence never proves sustained usage. No background notification service.',
+                      Text(
+                        widget.consumer
+                            ? 'The Local Demo worker checks recorded readings. Refresh to review detections. Missing data is not zero, and an alert does not confirm a fault.'
+                            : 'Evaluation runs only on this action or the local operator command. Up to 128 samples; insufficient evidence never proves sustained usage. No background notification service.',
                       ),
                       if (evaluation != null)
                         Text(
-                          '${evaluation!['evidence_status']} · ${evaluation!['samples_examined']} samples · ${(evaluation!['created'] as List).length} new detections',
+                          widget.consumer
+                              ? '${(evaluation!['created'] as List).length} new recorded detections'
+                              : '${evaluation!['evidence_status']} · ${evaluation!['samples_examined']} samples · ${(evaluation!['created'] as List).length} new detections',
                         ),
                     ],
                   ),
@@ -288,7 +302,9 @@ class _AlertsPageState extends State<AlertsPage> {
                             '${event['rule']} · ${event['observed_value']} ${event['unit']}',
                           ),
                           subtitle: Text(
-                            '${formatMyt(event['event_at'])}\nThreshold ${event['threshold']} · ${event['status']} · ${event['category']}\nPoint ${event['monitoring_point_id']} · rule v${event['rule_version']} · ${event['provenance']}\n${telemetryOriginLabel(event)}',
+                            widget.consumer
+                                ? '${formatMyt(event['event_at'])}\nRecorded threshold: ${event['threshold']} ${event['unit']}\n${telemetryOriginLabel(event)}'
+                                : '${formatMyt(event['event_at'])}\nThreshold ${event['threshold']} · ${event['status']} · ${event['category']}\nPoint ${event['monitoring_point_id']} · rule v${event['rule_version']} · ${event['provenance']}\n${telemetryOriginLabel(event)}',
                           ),
                         ),
                       if (cursor != null)

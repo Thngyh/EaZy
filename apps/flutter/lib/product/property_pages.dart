@@ -660,6 +660,7 @@ class V2PropertyDetail extends StatelessWidget {
                 api: api,
                 pointId: point['id'] as String,
                 owner: owner,
+                consumer: true,
               ),
             ),
           ),
