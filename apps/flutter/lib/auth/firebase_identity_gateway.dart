@@ -74,7 +74,13 @@ class FirebaseIdentityGateway
     ),
     'network-request-failed' => const AccountFailure(
       'network',
-      'Connection failed. Check account status or sign in before retrying registration.',
+      'Cannot reach authentication. Check your connection and authentication service. If registration was interrupted, try signing in first.',
+    ),
+    'invalid-api-key' ||
+    'app-not-authorized' ||
+    'configuration-not-found' => const AccountFailure(
+      'auth-configuration',
+      'Authentication is not configured correctly. Check the selected environment and authentication service.',
     ),
     'too-many-requests' => const AccountFailure(
       'rate-limited',
@@ -88,9 +94,19 @@ class FirebaseIdentityGateway
       'provider-disabled',
       'This sign-in method is not enabled.',
     ),
-    _ => const AccountFailure(
+    'invalid-credential' ||
+    'invalid-login-credentials' ||
+    'wrong-password' ||
+    'user-not-found' ||
+    'user-disabled' ||
+    'user-token-expired' ||
+    'invalid-user-token' => const AccountFailure(
       'invalid-credentials',
       'The credentials are invalid or expired. Try again or reset your password.',
+    ),
+    _ => const AccountFailure(
+      'unavailable',
+      'Authentication service is unavailable. Check your connection and selected environment, then try again.',
     ),
   };
 

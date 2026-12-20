@@ -30,8 +30,8 @@ abstract interface class AccountIdentityGateway implements IdentityGateway {
 }
 
 String? passwordProblem(String value) {
-  if (value.length < 12 || value.length > 128) {
-    return 'Use a password between 12 and 128 characters.';
+  if (value.length < 8 || value.length > 12) {
+    return 'Use a password between 8 and 12 characters.';
   }
   if (!RegExp(r'[A-Za-z]').hasMatch(value) ||
       !RegExp(r'[0-9]').hasMatch(value)) {

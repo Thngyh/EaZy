@@ -150,7 +150,7 @@ void main() {
     var now = DateTime.utc(2026, 11, 25);
     final auth = ProviderAuth();
     final gateway = FirebaseIdentityGateway(auth, now: () => now);
-    await gateway.register('sdk@eazy.test', 'Strong-password-123', draft);
+    await gateway.register('sdk@eazy.test', 'Strong123!', draft);
     expect(auth.account!.emailRequests, 0);
     await gateway
         .sendVerification(); // Caller has already confirmed the backend intent.
@@ -196,7 +196,7 @@ void main() {
       final gateway = FirebaseIdentityGateway(auth);
       final registering = gateway.register(
         'sdk@eazy.test',
-        'Strong-password-123',
+        'Strong123!',
         draft,
       );
       var settled = false;
@@ -220,24 +220,20 @@ void main() {
       final auth = ProviderAuth()..createError = 'email-already-in-use';
       final gateway = FirebaseIdentityGateway(auth);
       await expectLater(
-        gateway.register('sdk@eazy.test', 'Strong-password-123', draft),
+        gateway.register('sdk@eazy.test', 'Strong123!', draft),
         throwsA(isA<AccountFailure>()),
       );
       expect(gateway.registrationDraft, isNull);
-      await gateway.signIn('sdk@eazy.test', 'Strong-password-123');
+      await gateway.signIn('sdk@eazy.test', 'Strong123!');
       expect(await gateway.draftFor('sdk-account'), isNull);
     },
   );
   test('SDK boundary rejects overlapping registration without a second provider request', () async {
     final auth = ProviderAuth()..createGate = Completer<void>();
     final gateway = FirebaseIdentityGateway(auth);
-    final first = gateway.register(
-      'sdk@eazy.test',
-      'Strong-password-123',
-      draft,
-    );
+    final first = gateway.register('sdk@eazy.test', 'Strong123!', draft);
     await expectLater(
-      gateway.register('other@eazy.test', 'Strong-password-123', draft),
+      gateway.register('other@eazy.test', 'Strong123!', draft),
       throwsA(
         isA<AccountFailure>().having(
           (e) => e.code,
@@ -254,7 +250,7 @@ void main() {
   test('Firebase registration uses one provider account and defers verification until intent', () async {
     final auth = ProviderAuth();
     final gateway = FirebaseIdentityGateway(auth);
-    await gateway.register('sdk@eazy.test', 'Strong-password-123', draft);
+    await gateway.register('sdk@eazy.test', 'Strong123!', draft);
     expect(auth.creates, 1);
     expect(auth.account!.emailRequests, 0);
     await gateway.sendVerification(); // Separately ordered by AccountSession.
@@ -269,7 +265,7 @@ void main() {
     () async {
       final auth = ProviderAuth()..verificationFails = true;
       final gateway = FirebaseIdentityGateway(auth);
-      await gateway.register('sdk@eazy.test', 'Strong-password-123', draft);
+      await gateway.register('sdk@eazy.test', 'Strong123!', draft);
       expect(auth.account!.emailRequests, 0);
       await expectLater(
         gateway.sendVerification(),
@@ -278,7 +274,7 @@ void main() {
       expect(auth.account, isNotNull);
       expect(auth.creates, 1);
       await expectLater(
-        gateway.register('sdk@eazy.test', 'Strong-password-123', draft),
+        gateway.register('sdk@eazy.test', 'Strong123!', draft),
         throwsA(
           isA<AccountFailure>().having(
             (e) => e.code,
@@ -304,7 +300,7 @@ void main() {
         final auth = ProviderAuth()..createError = code;
         final gateway = FirebaseIdentityGateway(auth);
         await expectLater(
-          gateway.register('sdk@eazy.test', 'Strong-password-123', draft),
+          gateway.register('sdk@eazy.test', 'Strong123!', draft),
           throwsA(
             isA<AccountFailure>().having(
               (e) => e.message.contains('provider messages'),
@@ -356,7 +352,7 @@ void main() {
     () async {
       final auth = ProviderAuth()..account = ProviderUser(<String>[]);
       final gateway = FirebaseIdentityGateway(auth);
-      await gateway.changePassword('old-password', 'New-password-123');
+      await gateway.changePassword('old-password', 'New-pass123');
       expect(auth.account!.events, [
         'reauthenticate',
         'refresh-token',
@@ -366,7 +362,7 @@ void main() {
       auth.account!.events.clear();
       auth.account!.reauthenticationFails = true;
       await expectLater(
-        gateway.changePassword('wrong', 'New-password-123'),
+        gateway.changePassword('wrong', 'New-pass123'),
         throwsA(isA<AccountFailure>()),
       );
       expect(auth.account!.events, ['reauthenticate']);

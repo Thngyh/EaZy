@@ -436,7 +436,7 @@ class _AccountAccessScreenState extends State<AccountAccessScreen> {
               if (registering) ...[
                 const SizedBox(height: 8),
                 const Text(
-                  'Use 12–128 characters, including a letter and a number.',
+                  'Use 8–12 characters, including a letter and a number.',
                 ),
                 const SizedBox(height: 16),
                 PasswordField(

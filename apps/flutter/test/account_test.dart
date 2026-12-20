@@ -52,8 +52,8 @@ Future<void> input(WidgetTester tester, String label, String value) async {
 Future<void> registrationFields(WidgetTester tester) async {
   await input(tester, 'Display name', 'new_person');
   await input(tester, 'Email address', 'account@eazy.test');
-  await input(tester, 'Password', 'Good-password-123');
-  await input(tester, 'Confirm password', 'Good-password-123');
+  await input(tester, 'Password', 'Good-pass123');
+  await input(tester, 'Confirm password', 'Good-pass123');
 }
 
 void main() {
@@ -241,7 +241,7 @@ void main() {
       expect(identity.registrations, 0);
       expect(find.text('Enter a valid email address.'), findsOneWidget);
       expect(
-        find.text('Use a password between 12 and 128 characters.'),
+        find.text('Use a password between 8 and 12 characters.'),
         findsOneWidget,
       );
       expect(find.text('Passwords must match.'), findsOneWidget);
@@ -517,8 +517,8 @@ void main() {
     });
     expect(find.text('Profile saved.'), findsOneWidget);
     await input(tester, 'Current password', 'old-test-password');
-    await input(tester, 'New password', 'new-test-password-123');
-    await input(tester, 'Confirm new password', 'new-test-password-123');
+    await input(tester, 'New password', 'New-pass123');
+    await input(tester, 'Confirm new password', 'New-pass123');
     await tapText(tester, 'Change password');
     expect(identity.changesMade, 1);
     expect(

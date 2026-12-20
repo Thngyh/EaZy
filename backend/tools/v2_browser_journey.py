@@ -286,7 +286,7 @@ def main():
                 c.button("Password & Security")
                 c.button("Send password reset email")
                 mail = c.oob("PASSWORD_RESET")
-                updated = "Reset-" + uuid4().hex + "9z"
+                updated = "Rs" + uuid4().hex[:8] + "9z"
                 SECRETS.append(updated)
                 c.sdk(
                     "const email=await sdk.verifyPasswordResetCode(auth,arg.code);"

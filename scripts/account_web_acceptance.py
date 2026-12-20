@@ -39,7 +39,7 @@ class Journey:
     def __init__(self, browser, name, role, fault=None, viewport=None, context=None):
         self.name, self.role = name, role
         self.email = name + "-" + uuid4().hex + "@eazy.test"
-        self.password = "Browser-" + uuid4().hex + "9a"
+        self.password = "Br" + uuid4().hex[:8] + "9a"
         SECRETS.append(self.password)
         self.ctx = context or browser.new_context(
             viewport=viewport or {"width": 1440, "height": 1000}
@@ -665,7 +665,7 @@ class Journey:
         self.text("Your account").wait_for(timeout=10000)
         self.record("responsive_rebuild_keeps_authorized_profile_route")
         self.stage = "password-change"
-        updated = "Change-" + uuid4().hex + "7c"
+        updated = "Ch" + uuid4().hex[:8] + "7c"
         SECRETS.append(updated)
         self.fill("Current password", "Wrong-password-123")
         self.fill("New password", updated)
@@ -699,7 +699,7 @@ class Journey:
         self.stage = "password-reset"
         self.click("Send password reset email")
         item = self.oob("PASSWORD_RESET")
-        updated = "Reset-" + uuid4().hex + "8b"
+        updated = "Rs" + uuid4().hex[:8] + "8b"
         SECRETS.append(updated)
         self.sdk(
             "const email=await sdk.verifyPasswordResetCode(auth,arg.code);if(email!==arg.email)throw Error('reset identity mismatch');await sdk.confirmPasswordReset(auth,arg.code,arg.password);return {completed:true};",
