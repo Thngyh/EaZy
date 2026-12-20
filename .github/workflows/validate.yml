@@ -125,6 +125,7 @@ jobs:
       - name: Real Auth, Firestore and RTDB security tests
         env:
           PYTEST_ADDOPTS: --junitxml=emulator-results.xml
+          V2_EMULATOR_EVIDENCE_DIR: ${{ runner.temp }}/v2-emulator-evidence-${{ github.run_attempt }}
         run: npm run test:emulators
       - name: Upload emulator test diagnostics
         if: ${{ !cancelled() }}
