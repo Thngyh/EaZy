@@ -1060,7 +1060,6 @@ class _FutureFeaturePageState extends State<FutureFeaturePage> {
   }
 }
 
-
 class HelpPage extends StatelessWidget {
   const HelpPage({super.key});
   @override
