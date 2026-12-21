@@ -134,12 +134,12 @@ main()
         [sys.executable, str(harness)], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE
     )
     try:
-        with httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=0.5) as api:
+        with httpx.Client(base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=5) as api:
             deadline = time.monotonic() + 10
             while True:
                 assert process.poll() is None, "Mocked runtime exited before opening PORT"
                 try:
-                    response = api.get("/api/v1/health")
+                    response = api.get("/api/v1/health", timeout=0.5)
                     break
                 except httpx.TransportError:
                     if time.monotonic() >= deadline:

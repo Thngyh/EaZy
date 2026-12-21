@@ -5,6 +5,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from eazy.domain import AppError, Principal
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
 from eazy.telemetry.aggregation import aggregate_key, bounds
@@ -99,7 +100,7 @@ class TelemetryService:
                 {"data_origin": "SIMULATED"},
             )
 
-        result = self.repository.run(accept)
+        result = run_contended(self.repository, accept)
         if result["quality"] in {"ACCEPTED", "DUPLICATE"}:
             result["projection_status"] = self.project(reading.binding_id)
         return result

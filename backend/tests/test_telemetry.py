@@ -4,7 +4,9 @@ from decimal import Decimal
 from uuid import uuid4
 
 import pytest
+from backend.tests.test_firestore_retry import Client, repository
 from fastapi.testclient import TestClient
+from google.api_core.exceptions import Aborted
 from management_support import FixtureIdentity, MemoryRepository
 from pydantic import ValidationError
 from simulator.scenarios import SCENARIOS, fixtures
@@ -38,6 +40,41 @@ def test_baseline_decimal_deltas_and_replay_survive_detail_expiration(rig):
     assert len(rig.records("energyCheckpoints")) == 2
     assert all(Decimal(row["observed_kwh"]) >= 0 for row in original)
     assert all(row["observed_kwh"] == "1E-9" for row in original)
+
+
+@pytest.mark.parametrize("abort_count", [4, 5])
+def test_local_acceptance_paces_commit_retries_without_duplicate_usage(
+    rig, monkeypatch, abort_count
+):
+    rig.accept(rig.row())
+    row = rig.row(1, "100.001")
+    client = Client(rig.repo.records)
+    client.commit_errors.extend(Aborted("Injected acceptance conflict") for _ in range(abort_count))
+    pauses = []
+    monkeypatch.setattr("eazy.management.contention.sleep", pauses.append)
+    service = TelemetryService(
+        repository(monkeypatch, client), rig.projection, clock=lambda: row.measured_at
+    )
+
+    if abort_count == 5:
+        with pytest.raises(AppError) as failed:
+            service.ingest_local(rig.owner, row)
+        assert failed.value.status == 503 and failed.value.retryable
+        assert client.records == rig.repo.records
+        assert client.commits == 5 and client.budgets == [5]
+        assert rig.projection.read(rig.point["id"], row.binding_id)["sequence"] == 0
+    else:
+        result = service.ingest_local(rig.owner, row)
+        assert result["quality"] == "ACCEPTED" and result["delta_kwh"] == "0.001"
+        assert service.ingest_local(rig.owner, row)["quality"] == "DUPLICATE"
+        assert len([key for key in client.records if key[0] == "acceptedReadings"]) == 2
+        assert len([key for key in client.records if key[0] == "energyCheckpoints"]) == 2
+        aggregates = [
+            record for key, record in client.records.items() if key[0] == "usageAggregates"
+        ]
+        assert aggregates and {record["observed_kwh"] for record in aggregates} == {"0.001"}
+        assert rig.projection.read(rig.point["id"], row.binding_id)["sequence"] == 1
+    assert len(pauses) == 4 and sum(pauses) <= 0.75
 
 
 @pytest.mark.parametrize(
