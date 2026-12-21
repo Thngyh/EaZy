@@ -206,14 +206,17 @@ class MetricTile extends StatelessWidget {
     this.value,
     this.detail, {
     required this.icon,
+    this.highlight = false,
     super.key,
   });
   final String label, value, detail;
   final IconData icon;
+  final bool highlight;
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 184),
     child: Card(
+      color: highlight ? EaZyColors.goldPale : null,
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
@@ -384,3 +387,21 @@ class ObservedUsageChart extends StatelessWidget {
 
 String formatSen(int sen) =>
     'RM${sen < 0 ? '-' : ''}${sen.abs() ~/ 100}.${(sen.abs() % 100).toString().padLeft(2, '0')}';
+
+String displayQuantity(Object? raw, String unit, {int decimals = 2}) {
+  final value = double.tryParse(raw?.toString() ?? '');
+  if (value == null || !value.isFinite || value < 0) return 'Unknown';
+  final precision = decimals == 0
+      ? 1.0
+      : decimals == 1
+      ? 0.1
+      : 0.01;
+  if (value > 0 && value < precision) {
+    return '<${precision.toStringAsFixed(decimals)} $unit';
+  }
+  final formatted = value.toStringAsFixed(decimals);
+  final compact = formatted.contains('.')
+      ? formatted.replaceFirst(RegExp(r'\.?0+$'), '')
+      : formatted;
+  return '$compact $unit';
+}

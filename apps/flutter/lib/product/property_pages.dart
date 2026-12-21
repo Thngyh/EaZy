@@ -9,12 +9,14 @@ import '../auth/identity_gateway.dart';
 import '../core/api_client.dart';
 import '../design/components.dart';
 import '../design/states.dart';
+import '../design/theme.dart';
 import '../management/management.dart'
     show Data, JoinPage, confirm, failure, perform;
 import '../pricing/pricing.dart';
 import '../alerts/alerts.dart';
 import '../reports/reports.dart';
 import '../wallets/wallets.dart';
+import 'support_page.dart';
 
 Future<T?> openV2<T>(BuildContext context, Widget page) =>
     Navigator.of(context).push<T>(
@@ -24,11 +26,43 @@ Future<T?> openV2<T>(BuildContext context, Widget page) =>
         reverseTransitionDuration: Duration.zero,
       ),
     );
+
+Future<void> openHomeTransfer(
+  BuildContext context,
+  ApiClient api,
+  Data home,
+  VoidCallback refresh,
+) async {
+  final personal = await perform(
+    context,
+    () => api.request('GET', 'wallets/personal'),
+  );
+  if (personal == null || !context.mounted) return;
+  await openV2<void>(
+    context,
+    WalletOperationPage(
+      api: api,
+      walletId: personal['id'] as String,
+      kind: 'transfer',
+      homes: [home],
+      consumer: true,
+      availableSen: personal['available_sen'] as int,
+    ),
+  );
+  refresh();
+}
+
 String modeLabel(Data p) => p['billing_mode'] == 'PREPAID'
     ? 'Rental · Prepaid'
     : p['usage'] == 'SELF_USE'
     ? 'Self-use · Monitoring Only'
     : 'Rental · Monitoring Only';
+
+bool payableBill(Data bill) =>
+    bill['status'] == 'CLOSED' && (bill['outstanding_sen'] as int) > 0;
+int outstandingTotal(Iterable<Data> bills) => bills
+    .where(payableBill)
+    .fold(0, (sum, bill) => sum + (bill['outstanding_sen'] as int));
 
 Future<Data> propertyOverview(
   ApiClient api,
@@ -54,10 +88,7 @@ Future<Data> propertyOverview(
   final bills = wallets.isEmpty
       ? <Data>[]
       : await api.records('properties/$id/bills');
-  final outstanding = bills.fold<int>(
-    0,
-    (sum, b) => sum + (b['outstanding_sen'] as int),
-  );
+  final outstanding = outstandingTotal(bills);
   final attention = <String>[];
   final name = p['name'];
   if (point['active_binding_id'] == null) {
@@ -83,7 +114,7 @@ Future<Data> propertyOverview(
     'outstanding_sen': outstanding,
     'attention': attention,
     'description':
-        "${point['active_binding_id'] == null ? 'No Meter Connected' : statusLabel(live['freshness'])} · ${preview['observed_kwh'] == null ? 'Usage unknown' : "${preview['observed_kwh']} kWh recorded"}${wallets.length == 1 ? " · ${money(wallets.single['available_sen'] as int)} Demo credit" : ''}",
+        "${point['active_binding_id'] == null ? 'No Meter Connected' : statusLabel(live['freshness'])} · ${preview['observed_kwh'] == null ? 'Usage unknown' : '${displayQuantity(preview['observed_kwh'], 'kWh')} this month'}${wallets.length == 1 ? " · ${money(wallets.single['available_sen'] as int)} available" : ''}",
   };
 }
 
@@ -224,28 +255,30 @@ class V2Properties extends StatelessWidget {
 
       return [
         if (home) ...[
-          const PageHeading(
+          PageHeading(
             'Your electricity, at a glance',
-            'Choose a property for recorded usage, costs and actions.',
+            '${items.length} ${items.length == 1 ? 'property' : 'properties'} · Select a property to view its usage and bills.',
           ),
-          MetricTile(
-            'My Properties',
-            '${items.length}',
-            'Usage is shown per property; coverage is not assumed to be additive.',
-            icon: Icons.home_outlined,
-          ),
-          const SizedBox(height: 20),
-          const Text('Needs Attention'),
-          if (requests > 0)
-            Text(
-              '$requests join request${requests == 1 ? '' : 's'} awaiting review',
+          if (requests > 0 || attention.isNotEmpty) ...[
+            SectionCard(
+              title: 'Needs attention',
+              icon: Icons.notifications_none,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (requests > 0)
+                    Text(
+                      '$requests join request${requests == 1 ? '' : 's'} awaiting review',
+                    ),
+                  for (var index = 0; index < attention.length; index++) ...[
+                    if (index > 0) const Divider(),
+                    Text(attention[index]),
+                  ],
+                ],
+              ),
             ),
-          if (attention.isEmpty && requests == 0)
-            const Text(
-              'No current issues were identified from the available status. Usage analysis may still need history.',
-            ),
-          for (final message in attention) Text(message),
-          const SizedBox(height: 20),
+            const SizedBox(height: 20),
+          ],
         ],
         Align(
           alignment: Alignment.centerLeft,
@@ -591,17 +624,15 @@ class V2PropertyDetail extends StatelessWidget {
               live['freshness'] == 'FRESH' &&
                       live['quality'] == 'ACCEPTED' &&
                       latest != null
-                  ? '${latest['power_w']} W'
+                  ? displayQuantity(latest['power_w'], 'W', decimals: 0)
                   : 'Unknown',
               statusLabel(live['freshness']),
               icon: Icons.bolt_outlined,
             ),
             MetricTile(
-              'Recorded monthly usage',
-              preview['observed_kwh'] == null
-                  ? 'Unknown'
-                  : '${preview['observed_kwh']} kWh',
-              'Partial recorded usage',
+              'Electricity this month',
+              displayQuantity(preview['observed_kwh'], 'kWh'),
+              'Recorded readings',
               icon: Icons.bar_chart_outlined,
             ),
             MetricTile(
@@ -609,7 +640,7 @@ class V2PropertyDetail extends StatelessWidget {
               preview['rounded_preview_sen'] == null
                   ? 'Unavailable'
                   : money(preview['rounded_preview_sen'] as int),
-              'Estimate · not an official TNB bill',
+              'Based on eligible recorded usage',
               icon: Icons.receipt_long_outlined,
             ),
           ],
@@ -642,8 +673,12 @@ class V2PropertyDetail extends StatelessWidget {
             ),
             Text("Outstanding: ${money(data['outstanding_sen'] as int)}"),
             FilledButton(
-              onPressed: () =>
-                  openV2<void>(context, V2Wallet(api: api, owner: false)),
+              onPressed: () => openHomeTransfer(
+                context,
+                api,
+                data['wallet'] as Data,
+                refresh,
+              ),
               child: const Text('Add Credit'),
             ),
           ],
@@ -1071,15 +1106,26 @@ class V2Wallet extends StatelessWidget {
   Widget build(BuildContext context) => V2Page(
     title: propertyId == null ? 'My Wallet' : 'Home Wallet',
     load: () async {
+      if (propertyId == null) {
+        final wallet = await api.request('GET', 'wallets/personal');
+        List<Data> homes = [];
+        var homeUnavailable = false;
+        try {
+          if (!api.environment.isStaging) {
+            homes = await api.records('wallets/home');
+          }
+        } on ApiFailure {
+          homeUnavailable = true;
+        }
+        return {
+          'wallet': wallet,
+          'homes': homes,
+          'home_unavailable': homeUnavailable,
+        };
+      }
       final homes = api.environment.isStaging
           ? <Data>[]
           : await api.records('wallets/home');
-      if (propertyId == null) {
-        return {
-          'wallet': await api.request('GET', 'wallets/personal'),
-          'homes': homes,
-        };
-      }
       final matches = homes.where((w) => w['property_id'] == propertyId);
       if (matches.length != 1) {
         throw const ApiFailure('Home Wallet is unavailable.');
@@ -1093,6 +1139,10 @@ class V2Wallet extends StatelessWidget {
     content: (context, data, refresh) {
       final wallet = data['wallet'] as Data,
           homes = (data['homes'] as List).cast<Data>();
+      final bills = (data['bills'] as List? ?? []).cast<Data>();
+      final current = bills
+          .where((b) => b['period_key'] == monthKey(malaysiaNow()))
+          .firstOrNull;
       Future<void> operation(String kind) async {
         await openV2<void>(
           context,
@@ -1103,6 +1153,7 @@ class V2Wallet extends StatelessWidget {
             homes: homes,
             demoCheckout: kind == 'topup',
             consumer: true,
+            availableSen: wallet['available_sen'] as int,
           ),
         );
         refresh();
@@ -1116,6 +1167,7 @@ class V2Wallet extends StatelessWidget {
               ? 'Personal simulated funds · not real money'
               : 'Shared Property credit · not an individual Tenant balance',
           icon: Icons.account_balance_wallet_outlined,
+          highlight: true,
         ),
         const SizedBox(height: 20),
         Wrap(
@@ -1132,35 +1184,56 @@ class V2Wallet extends StatelessWidget {
                 onPressed: homes.isEmpty ? null : () => operation('transfer'),
                 child: const Text('Transfer'),
               ),
-            if (propertyId != null && owner)
-              OutlinedButton(
-                onPressed: () => operation('adjustment'),
-                child: const Text('Adjust Balance'),
-              ),
             if (propertyId != null && !owner)
               OutlinedButton(
                 onPressed: () =>
-                    openV2<void>(context, V2Wallet(api: api, owner: false)),
+                    openHomeTransfer(context, api, wallet, refresh),
                 child: const Text('Add Credit'),
               ),
           ],
         ),
+        if (propertyId == null && data['home_unavailable'] == true)
+          const Notice(
+            'Your Home Wallet could not be loaded. You can still use your Personal Wallet and try refreshing the transfer destination.',
+          ),
+        if (propertyId == null &&
+            homes.isEmpty &&
+            data['home_unavailable'] != true)
+          const Text('Join an eligible prepaid Property to transfer credit.'),
         if (propertyId != null && !owner)
           const Text(
-            'Add Credit opens My Wallet for the same manual Transfer flow.',
+            'Add Credit transfers funds from your Personal Wallet with your confirmation.',
           ),
         if (propertyId != null) ...[
           const SizedBox(height: 20),
           Text(
-            "Recorded charges: ${money((data['bills'] as List).fold<int>(0, (sum, b) => sum + (b['assessed_sen'] as int)))}",
+            'Current month charges: ${current == null ? 'Awaiting assessment' : money(current['assessed_sen'] as int)}',
           ),
-          Text(
-            "Outstanding: ${money((data['bills'] as List).fold<int>(0, (sum, b) => sum + (b['outstanding_sen'] as int)))}",
-          ),
-          const Text(
-            'Recorded bills only. Missing billing evidence is not a zero usage assessment.',
-          ),
+          Text("Outstanding: ${money(outstandingTotal(bills))}"),
+          if (current == null)
+            const Notice(
+              'Current-month billing has not been assessed yet. An effective rate and eligible readings are required.',
+            ),
         ],
+        if (propertyId != null || homes.isNotEmpty)
+          ListTile(
+            leading: const Icon(Icons.receipt_long_outlined),
+            title: const Text('Outstanding Payments'),
+            subtitle: const Text('Select bills and pay using your wallet'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await openV2<void>(
+                context,
+                V2OutstandingPayments(
+                  api: api,
+                  propertyId:
+                      propertyId ?? homes.first['property_id'] as String,
+                  owner: owner,
+                ),
+              );
+              refresh();
+            },
+          ),
         ListTile(
           title: const Text('Transaction History'),
           subtitle: Text(
@@ -1184,7 +1257,7 @@ class V2Wallet extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => openV2<void>(
               context,
-              V2Bills(api: api, propertyId: propertyId!),
+              V2Bills(api: api, propertyId: propertyId!, owner: owner),
             ),
           ),
       ];
@@ -1193,84 +1266,594 @@ class V2Wallet extends StatelessWidget {
 }
 
 class V2Bills extends StatelessWidget {
-  const V2Bills({required this.api, required this.propertyId, super.key});
+  const V2Bills({
+    required this.api,
+    required this.propertyId,
+    required this.owner,
+    super.key,
+  });
   final ApiClient api;
   final String propertyId;
+  final bool owner;
   @override
   Widget build(BuildContext context) => V2Page(
     title: 'Electricity Bills',
-    load: () async => {
-      'items': await api.records('properties/$propertyId/bills'),
+    load: () async {
+      final items = await api.records('properties/$propertyId/bills');
+      items.sort(
+        (a, b) =>
+            (b['period_key'] as String).compareTo(a['period_key'] as String),
+      );
+      return {'items': items};
     },
     content: (context, data, refresh) => [
       const Notice(
         'EaZy Demo bills use valid recorded usage and are not official TNB bills. Missing consumption is not assumed to be zero.',
+      ),
+      MetricTile(
+        'Unpaid closed bills',
+        money(outstandingTotal((data['items'] as List).cast<Data>())),
+        'Select the monthly bills you want to pay',
+        icon: Icons.receipt_long_outlined,
+        highlight: true,
+      ),
+      FilledButton(
+        onPressed: outstandingTotal((data['items'] as List).cast<Data>()) == 0
+            ? null
+            : () async {
+                await openV2<void>(
+                  context,
+                  V2OutstandingPayments(
+                    api: api,
+                    propertyId: propertyId,
+                    owner: owner,
+                  ),
+                );
+                refresh();
+              },
+        child: const Text('Pay outstanding bills'),
       ),
       if ((data['items'] as List).isEmpty)
         const Text(
           'No electricity assessments or bills yet. A valid source and an effective price are required.',
         ),
       for (final bill in data['items'] as List)
-        ListTile(
-          title: Text(
-            '${formatMonth(bill['period_key'])} · ${money(bill['assessed_sen'] as int)}',
-          ),
-          subtitle: Text(
-            "${bill['observed_kwh']} kWh · Paid ${money(bill['collected_sen'] as int)}\nOutstanding ${money(bill['outstanding_sen'] as int)}${bill['due_at'] == null ? '' : '\nDue ${formatMyt(bill['due_at'])}'}",
-          ),
-          trailing: const Icon(Icons.chevron_right),
-          onTap: () => openV2<void>(
-            context,
-            V2Page(
-              title: 'Bill Details',
-              load: () => api.request(
-                'GET',
-                "properties/$propertyId/bills/${bill['id']}",
+        Padding(
+          padding: const EdgeInsets.only(bottom: 10),
+          child: Card(
+            child: ListTile(
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 18,
+                vertical: 12,
               ),
-              content: (context, detail, refresh) => [
-                Text('Period: ${formatMonth(detail['period_key'])}'),
-                Text('Recorded usage: ${detail['observed_kwh']} kWh'),
-                Text(
-                  'Electricity cost: ${money(detail['assessed_sen'] as int)}',
+              title: Text(
+                '${formatMonth(bill['period_key'])} · ${money((bill['outstanding_sen'] as int) > 0 ? bill['outstanding_sen'] as int : bill['assessed_sen'] as int)}',
+              ),
+              subtitle: Text(
+                "${bill['status'] == 'OPEN'
+                    ? 'Current assessment'
+                    : payableBill(Map<String, Object?>.from(bill as Map))
+                    ? 'Unpaid'
+                    : 'Paid'} · ${displayQuantity(bill['observed_kwh'], 'kWh')}\nPaid ${money(bill['collected_sen'] as int)} · Outstanding ${money(bill['outstanding_sen'] as int)}${bill['due_at'] == null ? '' : '\nDue ${formatMyt(bill['due_at'])}'}",
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => openV2<void>(
+                context,
+                V2Page(
+                  title: 'Bill Details',
+                  load: () => api.request(
+                    'GET',
+                    "properties/$propertyId/bills/${bill['id']}",
+                  ),
+                  content: (context, detail, refresh) => [
+                    MetricTile(
+                      detail['status'] == 'CLOSED'
+                          ? 'Amount due'
+                          : 'Current unpaid usage',
+                      money(detail['outstanding_sen'] as int),
+                      '${formatMonth(detail['period_key'])} · ${detail['due_at'] == null ? 'Monthly assessment' : 'Due ${formatMyt(detail['due_at'])}'}',
+                      icon: Icons.receipt_long_outlined,
+                    ),
+                    const SizedBox(height: 12),
+                    SectionCard(
+                      title: 'Bill summary',
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Electricity used'),
+                            trailing: Text(
+                              displayQuantity(detail['observed_kwh'], 'kWh'),
+                            ),
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Total electricity cost'),
+                            trailing: Text(
+                              money(detail['assessed_sen'] as int),
+                            ),
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Amount paid'),
+                            trailing: Text(
+                              money(detail['collected_sen'] as int),
+                            ),
+                          ),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Outstanding'),
+                            trailing: Text(
+                              money(detail['outstanding_sen'] as int),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (detail['billing_coverage'] is Map &&
+                        (detail['billing_coverage']
+                                as Map)['has_unallocated'] ==
+                            true)
+                      Notice(
+                        'Unallocated usage excluded from charges. ${(detail['billing_coverage'] as Map)['excluded_observed_kwh']} kWh of observed gap usage; ${(detail['billing_coverage'] as Map)['unallocated_readings']} crossing readings could not be assigned to this month.',
+                      ),
+                    StatusPill(
+                      detail['overdue'] == true
+                          ? 'Overdue'
+                          : detail['status'] == 'CLOSED'
+                          ? (detail['outstanding_sen'] as int) == 0
+                                ? 'Paid'
+                                : 'Unpaid'
+                          : 'Current assessment',
+                      warning: detail['overdue'] == true,
+                    ),
+                    const SizedBox(height: 20),
+                    SectionCard(
+                      title: 'Electricity charge breakdown',
+                      child: Column(
+                        children: [
+                          for (final entry
+                              in (detail['components'] as Map).entries)
+                            ListTile(
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(
+                                billingComponentLabel(entry.key as String),
+                              ),
+                              trailing: Text(money(entry.value as int)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (detail['applied_pricing'] is Map) ...[
+                      Text(
+                        (detail['applied_pricing'] as Map)['mode'] ==
+                                'TNB_DOMESTIC_GENERAL'
+                            ? 'TNB Domestic General'
+                            : "Custom Rate: RM${(detail['applied_pricing'] as Map)['rate_rm_per_kwh']}/kWh",
+                      ),
+                      Text(
+                        "Effective: ${formatMonth((detail['applied_pricing'] as Map)['effective_month'])}",
+                      ),
+                    ],
+                    if (detail['tariff_evidence'] is Map) ...[
+                      Text(
+                        'Tariff protection threshold: ${(detail['tariff_evidence'] as Map)['protection_kwh']} kWh',
+                      ),
+                      if ((detail['tariff_evidence']
+                              as Map)['afa_rate_rm_per_kwh'] !=
+                          null)
+                        Text(
+                          'Monthly AFA: RM${(detail['tariff_evidence'] as Map)['afa_rate_rm_per_kwh']}/kWh',
+                        ),
+                    ],
+                    if (detail['pricing_start_at'] != null)
+                      Text(
+                        'Pricing activated: ${formatMyt(detail['pricing_start_at'])}',
+                      ),
+                    const Text('Recorded payments and refunds'),
+                    for (final row in detail['settlements'] as List? ?? [])
+                      Text(
+                        "${money(row['amount_sen'] as int)} · ${formatMyt(row['posted_at'])} · Demo",
+                      ),
+                    if (detail['settlements_incomplete'] == true)
+                      const Text(
+                        'Only permitted records are shown; this is not a complete shared statement.',
+                      ),
+                  ],
                 ),
-                Text('Amount paid: ${money(detail['collected_sen'] as int)}'),
-                Text('Outstanding: ${money(detail['outstanding_sen'] as int)}'),
-                Text(
-                  'Due: ${detail['due_at'] == null ? 'Not applicable' : formatMyt(detail['due_at'])}',
-                ),
-                Text(
-                  detail['overdue'] == true
-                      ? 'Overdue'
-                      : detail['status'] == 'CLOSED'
-                      ? 'Closed'
-                      : 'Current assessment',
-                ),
-                const SizedBox(height: 20),
-                const Text('Custom Rate electricity charge'),
-                for (final value in (detail['components'] as Map).values)
-                  Text(money(value as int)),
-                if (detail['applied_pricing'] is Map) ...[
-                  Text(
-                    "Custom Rate: RM${(detail['applied_pricing'] as Map)['rate_rm_per_kwh']}/kWh",
-                  ),
-                  Text(
-                    "Effective: ${formatMonth((detail['applied_pricing'] as Map)['effective_month'])}",
-                  ),
-                ],
-                const Text('Recorded payments and refunds'),
-                for (final row in detail['settlements'] as List? ?? [])
-                  Text(
-                    "${money(row['amount_sen'] as int)} · ${formatMyt(row['posted_at'])} · Demo",
-                  ),
-                if (detail['settlements_incomplete'] == true)
-                  const Text(
-                    'Only permitted records are shown; this is not a complete shared statement.',
-                  ),
-              ],
+              ),
             ),
           ),
         ),
     ],
+  );
+}
+
+class V2OutstandingPayments extends StatefulWidget {
+  const V2OutstandingPayments({
+    required this.api,
+    required this.propertyId,
+    required this.owner,
+    super.key,
+  });
+  final ApiClient api;
+  final String propertyId;
+  final bool owner;
+
+  @override
+  State<V2OutstandingPayments> createState() => _V2OutstandingPaymentsState();
+}
+
+class _V2OutstandingPaymentsState extends State<V2OutstandingPayments> {
+  final selected = <String>{};
+  late Future<Data> pending;
+  Data? request;
+  Data? receipt;
+  String? error;
+  bool busy = false;
+  Timer? scopeTimer;
+
+  String get walletName => widget.owner ? 'Home Wallet' : 'Personal Wallet';
+
+  @override
+  void initState() {
+    super.initState();
+    pending = load();
+    scopeTimer = Timer.periodic(const Duration(seconds: 15), (_) async {
+      if (!mounted || busy) return;
+      try {
+        await widget.api.request(
+          'GET',
+          'properties/${widget.propertyId}/point',
+        );
+      } on ApiFailure catch (failure) {
+        if (mounted && const {401, 403, 404}.contains(failure.status)) {
+          setState(() {
+            selected.clear();
+            request = null;
+            receipt = null;
+            pending = Future<Data>.error(failure)..ignore();
+          });
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    scopeTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<Data> load() async {
+    final bills = (await widget.api.records(
+      'properties/${widget.propertyId}/bills',
+    )).where(payableBill).toList();
+    bills.sort(
+      (a, b) =>
+          (a['period_key'] as String).compareTo(b['period_key'] as String),
+    );
+    final wallet = widget.owner
+        ? (await widget.api.records('wallets/home'))
+              .firstWhere((w) => w['property_id'] == widget.propertyId)
+        : await widget.api.request('GET', 'wallets/personal');
+    return {'bills': bills, 'balance': wallet['available_sen']};
+  }
+
+  void refresh() {
+    if (busy || request != null) return;
+    setState(() {
+      selected.clear();
+      pending = load();
+      error = null;
+    });
+  }
+
+  Future<void> pay(int total) async {
+    if (busy || receipt != null) return;
+    if (request == null) {
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Confirm bill payment'),
+          content: Text(
+            'Pay ${money(total)} from your $walletName for ${selected.length} selected bill(s)?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Confirm payment'),
+            ),
+          ],
+        ),
+      );
+      if (confirmed != true || !mounted) return;
+      request = {
+        'bill_ids': selected.toList()..sort(),
+        'expected_total_sen': total,
+        'idempotency_key': newKey(),
+      };
+    }
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final result = await widget.api.request(
+        'POST',
+        'properties/${widget.propertyId}/bills/pay',
+        body: request!,
+      );
+      if (!mounted) return;
+      setState(() {
+        request = null;
+        if (result['status'] == 'posted') {
+          receipt = result;
+        } else {
+          error = 'Payment declined. Top up your wallet or select fewer bills.';
+          selected.clear();
+          pending = load();
+        }
+      });
+    } on ApiFailure catch (failure) {
+      if (!mounted) return;
+      setState(() {
+        error = failure.message;
+        if (failure.status == 409 || failure.status == 422) {
+          request = null;
+          selected.clear();
+          pending = load();
+        }
+      });
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: const Text('Outstanding Payments'),
+      actions: [
+        IconButton(
+          onPressed: busy || request != null ? null : refresh,
+          icon: const Icon(Icons.refresh),
+          tooltip: 'Refresh',
+        ),
+      ],
+    ),
+    body: receipt != null
+        ? ProductBody(
+            children: [
+              const Icon(Icons.check_circle_outline, size: 56),
+              Text(
+                'Payment successful',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              MetricTile(
+                'Bills paid',
+                money(receipt!['amount_sen'] as int),
+                '${(receipt!['bill_ids'] as List).length} selected electricity bill(s)',
+                icon: Icons.check_circle_outline,
+              ),
+              FilledButton(
+                onPressed: () => openV2<void>(
+                  context,
+                  ReceiptPage(
+                    api: widget.api,
+                    receiptId: receipt!['receipt_id'] as String,
+                  ),
+                ),
+                child: const Text('View receipt'),
+              ),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Done'),
+              ),
+            ],
+          )
+        : FutureBuilder<Data>(
+            future: pending,
+            builder: (context, snapshot) {
+              if (snapshot.hasError) {
+                return ErrorView(
+                  message: failure(snapshot.error),
+                  onRetry: refresh,
+                );
+              }
+              if (!snapshot.hasData) return const LoadingView();
+              final bills = (snapshot.data!['bills'] as List).cast<Data>();
+              final balance = snapshot.data!['balance'] as int;
+              final total = bills
+                  .where((bill) => selected.contains(bill['id']))
+                  .fold<int>(
+                    0,
+                    (sum, bill) => sum + (bill['outstanding_sen'] as int),
+                  );
+              final locked = busy || request != null;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 760),
+                  child: Column(
+                    children: [
+                      Expanded(
+                        child: ProductBody(
+                          children: [
+                            MetricTile(
+                              'Total outstanding',
+                              money(outstandingTotal(bills)),
+                              'Closed monthly electricity bills',
+                              icon: Icons.receipt_long_outlined,
+                              highlight: true,
+                            ),
+                            const SizedBox(height: 12),
+                            SectionCard(
+                              title: 'Payment source',
+                              child: ListTile(
+                                leading: const Icon(
+                                  Icons.account_balance_wallet_outlined,
+                                ),
+                                title: Text(walletName),
+                                trailing: Text(
+                                  money(balance),
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .titleMedium,
+                                ),
+                                subtitle: const Text('Available Demo balance'),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            if (bills.isEmpty)
+                              const Notice(
+                                'No outstanding bills. Your closed bills are fully paid.',
+                              ),
+                            if (bills.isNotEmpty)
+                              SectionCard(
+                                title: 'Select bills',
+                                child: Column(
+                                  children: [
+                                    CheckboxListTile(
+                                      title: const Text('Select all'),
+                                      controlAffinity:
+                                          ListTileControlAffinity.leading,
+                                      value: selected.length == bills.length,
+                                      onChanged: locked || bills.length > 50
+                                          ? null
+                                          : (value) => setState(() {
+                                              selected.clear();
+                                              if (value == true) {
+                                                selected.addAll(
+                                                  bills.map(
+                                                    (bill) =>
+                                                        bill['id'] as String,
+                                                  ),
+                                                );
+                                              }
+                                            }),
+                                    ),
+                                    for (final bill in bills) ...[
+                                      const Divider(height: 1),
+                                      CheckboxListTile(
+                                        value: selected.contains(bill['id']),
+                                        controlAffinity:
+                                            ListTileControlAffinity.leading,
+                                        title: Row(
+                                          children: [
+                                            Expanded(
+                                              child: Text(
+                                                formatMonth(bill['period_key']),
+                                              ),
+                                            ),
+                                            Text(
+                                              money(
+                                                bill['outstanding_sen'] as int,
+                                              ),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .titleMedium,
+                                            ),
+                                          ],
+                                        ),
+                                        subtitle: Text(
+                                          'Due ${bill['due_at'] == null ? 'Unavailable' : formatDate(bill['due_at'])}',
+                                        ),
+                                        onChanged:
+                                            locked ||
+                                                (selected.length >= 50 &&
+                                                    !selected.contains(
+                                                      bill['id'],
+                                                    ))
+                                            ? null
+                                            : (value) => setState(() {
+                                                final id = bill['id'] as String;
+                                                if (value == true) {
+                                                  selected.add(id);
+                                                } else {
+                                                  selected.remove(id);
+                                                }
+                                              }),
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            if (bills.length > 50)
+                              const Notice(
+                                'You may select up to 50 bills in one payment.',
+                              ),
+                            if (error != null) Notice(error!),
+                            if (request != null && !busy)
+                              const Notice(
+                                'Payment status is uncertain. Retry the same confirmed selection.',
+                              ),
+                            if (total > balance)
+                              const Notice(
+                                'Wallet balance is insufficient. Top up or select fewer bills.',
+                              ),
+                          ],
+                        ),
+                      ),
+                      SafeArea(
+                        top: false,
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            border: Border(
+                              top: BorderSide(color: EaZyColors.border),
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text('${selected.length} selected'),
+                                      Text(
+                                        money(total),
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleLarge,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                FilledButton(
+                                  onPressed:
+                                      busy ||
+                                          (request == null &&
+                                              (total == 0 || total > balance))
+                                      ? null
+                                      : () => pay(total),
+                                  child: Text(
+                                    busy
+                                        ? 'Processing…'
+                                        : request == null
+                                        ? 'Pay bills'
+                                        : 'Retry payment',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
   );
 }
 
@@ -1436,7 +2019,7 @@ class V2Inbox extends StatelessWidget {
                             : target == 'supply'
                             ? V2Supply(api: api, propertyId: id, owner: owner)
                             : target.startsWith('bill')
-                            ? V2Bills(api: api, propertyId: id)
+                            ? V2Bills(api: api, propertyId: id, owner: owner)
                             : V2PropertyDetail(
                                 api: api,
                                 propertyId: id,
@@ -1534,21 +2117,14 @@ class V2Account extends StatelessWidget {
           leading: const Icon(Icons.help_outline),
           title: const Text('Help and Support'),
           children: [
-            for (final entry in {
-              'Help Centre': 'Add a Property as Owner, or join with an Owner’s code as Tenant. Pricing and a securely provisioned meter can be configured later. My Wallet uses isolated Demo funds only.',
-              'Terms & Conditions': 'Demo funds are not real money. When TNB Rate is selected, EaZy calculates electricity charges using the applicable verified TNB Domestic General Tariff. EaZy bills are independently calculated from recorded usage and are not official TNB bills. TNB numerical calculation is currently unavailable pending verification. Custom prices are versioned. Unpaid closed bills have seven days to pay; safe demonstration restrictions apply. This product text requires legal review before public release.',
-              'Privacy Policy': 'Property information requires current authorization. Tenants cannot see other Tenants’ private identities or funding. Necessary financial and audit history is retained after Property removal. Public-release privacy terms require review.',
-              'About EaZy': 'EaZy · AI-enhanced electricity monitoring. FYP Demo software; no real payment or physical switching.',
-            }.entries)
+            for (final topic in SupportTopic.values)
               ListTile(
-                title: Text(entry.key),
+                leading: Icon(topic.icon),
+                title: Text(topic.title),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openV2<void>(
                   context,
-                  Scaffold(
-                    appBar: AppBar(title: Text(entry.key)),
-                    body: ProductBody(children: [Text(entry.value)]),
-                  ),
+                  SupportPage(topic: topic, owner: profile.role == 'OWNER'),
                 ),
               ),
           ],

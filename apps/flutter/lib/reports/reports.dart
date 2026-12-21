@@ -215,10 +215,12 @@ class _ReportsPageState extends State<ReportsPage> {
               ] else
                 const PageHeading(
                   'Usage & cost evidence',
-                  'One authorized point',
+                  'Electricity from your property meter',
                 ),
-              const Notice(
-                'Partial observed usage only. Missing intervals remain Unknown, not zero. Coverage is unverified; overlapping points are never added.',
+              Notice(
+                widget.consumer
+                    ? 'Recorded readings show only electricity that the meter has reported. Missing readings are marked Unknown.'
+                    : 'Partial observed usage only. Missing intervals remain Unknown, not zero. Coverage is unverified; overlapping points are never added.',
               ),
               const SizedBox(height: 20),
               SegmentedButton<String>(
@@ -241,7 +243,9 @@ class _ReportsPageState extends State<ReportsPage> {
               ),
               const SizedBox(height: 20),
               SectionCard(
-                title: 'Accepted consumption trend',
+                title: widget.consumer
+                    ? 'Electricity used over time'
+                    : 'Accepted consumption trend',
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -274,7 +278,7 @@ class _ReportsPageState extends State<ReportsPage> {
                       ListTile(
                         contentPadding: EdgeInsets.zero,
                         title: Text(
-                          '${formatPeriodLabel(row['local_label'])} · ${row['observed_kwh'] ?? 'Unknown'} kWh',
+                          '${formatPeriodLabel(row['local_label'])} · ${widget.consumer ? displayQuantity(row['observed_kwh'], 'kWh') : '${row['observed_kwh'] ?? 'Unknown'} kWh'}',
                         ),
                         subtitle: Text(
                           widget.consumer
@@ -304,7 +308,9 @@ class _ReportsPageState extends State<ReportsPage> {
                             : 'Estimated observed subtotal: ${formatSen(preview!['rounded_preview_sen'] as int)}',
                       ),
                       Text(
-                        'Accepted observed energy: ${preview!['observed_kwh'] ?? 'Unknown'} kWh',
+                        widget.consumer
+                            ? 'Recorded use: ${displayQuantity(preview!['observed_kwh'], 'kWh')}'
+                            : 'Accepted observed energy: ${preview!['observed_kwh'] ?? 'Unknown'} kWh',
                       ),
                       if (!widget.consumer)
                         Text(
@@ -320,8 +326,8 @@ class _ReportsPageState extends State<ReportsPage> {
                         ),
                       Text(
                         widget.consumer
-                            ? 'Viewing this estimate does not create charges. Eligible Prepaid Demo charges appear in Home Wallet. TNB calculation is unavailable pending tariff verification.'
-                            : 'Monthly preview is separate from Today / 7-day trends. No wallet deduction or financial obligation. TNB calculations remain unverified.',
+                            ? 'Viewing this estimate does not create charges. Eligible Prepaid Demo charges appear in Home Wallet. TNB monthly charges are finalized when the applicable tariff evidence is available.'
+                            : 'Monthly preview is separate from Today / 7-day trends. No wallet deduction or financial obligation. TNB extra charges are assessed at month close.',
                       ),
                       if (!widget.consumer)
                         for (final warning

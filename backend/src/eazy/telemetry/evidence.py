@@ -5,9 +5,49 @@ from decimal import Decimal, localcontext
 
 from eazy.management.ports import Record, UnitOfWork
 from eazy.management.service import digest
-from eazy.telemetry.aggregation import apply_checkpoint
+from eazy.telemetry.aggregation import aggregate_key, apply_checkpoint, bounds
 from eazy.telemetry.models import Observation
-from eazy.telemetry.sources import PZEM_PILOT, Source, epoch_collection
+from eazy.telemetry.sources import PZEM_PILOT, Source, aggregate_collection, epoch_collection
+
+
+def capture_initial_pricing_baseline(tx: UnitOfWork, checkpoint: Record) -> None:
+    point_id = checkpoint["monitoring_point_id"]
+    policy = tx.get("pricingPolicies", point_id)
+    activation = (policy or {}).get("initial_activation")
+    if not policy or not activation or activation.get("baseline"):
+        return
+    measured = datetime.fromisoformat(checkpoint["measured_at"])
+    start, _, month = bounds(measured, "month")
+    if month != activation["month"] or measured < datetime.fromisoformat(
+        activation["effective_from"]
+    ):
+        return
+    key = aggregate_key(point_id, "month", start)
+    aggregate = tx.get(aggregate_collection(checkpoint["provenance"]), key)
+    tx.put(
+        "pricingPolicies",
+        point_id,
+        {
+            **policy,
+            "initial_activation": {
+                **activation,
+                "baseline": {
+                    "checkpoint_id": checkpoint["id"],
+                    "binding_id": checkpoint["binding_id"],
+                    "aggregate_id": key,
+                    "measured_at": checkpoint["measured_at"],
+                    "observed_kwh": aggregate["observed_kwh"] if aggregate else "0",
+                    "billable_kwh": aggregate.get("billable_kwh", aggregate["observed_kwh"])
+                    if aggregate
+                    else "0",
+                    "aggregate_revision": aggregate["revision"] if aggregate else 0,
+                    "delta_count": aggregate["delta_count"] if aggregate else 0,
+                    "gap_count": aggregate.get("gap_count", 0) if aggregate else 0,
+                    "unallocated_count": aggregate.get("unallocated_count", 0) if aggregate else 0,
+                },
+            },
+        },
+    )
 
 
 def record_issue(
@@ -111,6 +151,7 @@ def accept_reading(
                 ),
             }
         )
+        capture_initial_pricing_baseline(tx, checkpoint)
     if source == PZEM_PILOT:
         checkpoint["billing_eligible"] = False
     tx.put("acceptedReadings", key, accepted)

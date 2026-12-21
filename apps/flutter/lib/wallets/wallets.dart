@@ -21,6 +21,7 @@ String accountLabel(Object? type) => switch (type) {
   'home' => 'Home Wallet',
   'mock_clearing' => 'Simulated funding',
   'mock_adjustment' => 'Owner simulation adjustment',
+  'electricity_bill' => 'Electricity bills',
   _ => 'Unavailable',
 };
 
@@ -292,11 +293,6 @@ class _WalletDetailState extends State<WalletDetail> {
                 onPressed: widget.homes.isEmpty ? null : () => form('transfer'),
                 child: const Text('Transfer to Home Wallet'),
               ),
-            if (!personal && widget.profile.role == 'OWNER')
-              OutlinedButton(
-                onPressed: () => form('adjustment'),
-                child: const Text('Owner adjustment'),
-              ),
             OutlinedButton(
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
@@ -327,6 +323,7 @@ class WalletOperationPage extends StatefulWidget {
     this.homes = const [],
     this.demoCheckout = false,
     this.consumer = false,
+    this.availableSen,
     super.key,
   });
   final ApiClient api;
@@ -335,6 +332,7 @@ class WalletOperationPage extends StatefulWidget {
   final List<WalletData> homes;
   final bool demoCheckout;
   final bool consumer;
+  final int? availableSen;
   @override
   State<WalletOperationPage> createState() => _WalletOperationPageState();
 }
@@ -351,6 +349,32 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
   bool busy = false;
   bool submitted = false;
   bool terminalFailure = false;
+
+  Future<void> refreshPending() async {
+    if (busy || result?['status'] != 'pending') return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final requests = await widget.api.records('wallets/topup-requests');
+      final matches = requests.where((row) => row['id'] == result!['id']);
+      if (mounted && matches.isNotEmpty) {
+        setState(() {
+          result = matches.single;
+          terminalFailure = const {
+            'failed',
+            'rejected',
+          }.contains(result!['status']);
+        });
+      }
+    } on ApiFailure catch (failure) {
+      if (mounted) setState(() => error = walletError(failure));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -512,6 +536,8 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
         children: [
           const Text('FYP test credit · Simulated funds'),
           if (result == null) ...[
+            if (widget.kind == 'transfer' && widget.availableSen != null)
+              Text('Available Personal Wallet: ${money(widget.availableSen!)}'),
             if (widget.kind == 'transfer')
               DropdownButtonFormField<String>(
                 key: ValueKey('destination-$operationKey'),
@@ -612,6 +638,16 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             Text('Reference: ${result!['id']}'),
+            if ((result!['settled_sen'] as int? ?? 0) > 0)
+              Text(
+                'Applied to outstanding electricity bills: ${money(result!['settled_sen'] as int)}',
+              ),
+            if (result!['status'] == 'pending')
+              OutlinedButton(
+                onPressed: busy ? null : refreshPending,
+                child: const Text('Check payment status'),
+              ),
+            if (error != null) Text(error!),
             if (result!['receipt_id'] != null)
               FilledButton(
                 onPressed: () => Navigator.of(context).push(
@@ -816,6 +852,16 @@ class _ReceiptBodyState extends State<_ReceiptBody> {
             ),
           Text('From: ${accountLabel(row['source_type'])}'),
           Text('To: ${accountLabel(row['destination_type'])}'),
+          if ((row['settled_sen'] as int? ?? 0) > 0) ...[
+            Text(
+              'Applied to outstanding bills: ${money(row['settled_sen'] as int)}',
+            ),
+            if (row['transaction_type'] == 'topup' ||
+                row['transaction_type'] == 'transfer')
+              Text(
+                'Remaining wallet credit: ${money((row['amount_sen'] as int) - (row['settled_sen'] as int))}',
+              ),
+          ],
         ],
       );
     },

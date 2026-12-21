@@ -7,7 +7,7 @@ physical transport, implicit rate backdating or device eligibility promotion.
 import argparse
 import json
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from eazy.alerts.service import AlertService
 from eazy.analysis.service import AnalysisService
@@ -18,9 +18,10 @@ from eazy.firebase_identity import FirebaseIdentityAdapter
 from eazy.management.firestore import FirestoreManagementRepository
 from eazy.management.service import ManagementService, digest
 from eazy.notifications.events import emit, materialize
-from eazy.pricing.billing import DemoBilling
-from eazy.pricing.service import month_at
-from eazy.telemetry.sources import binding_source, epoch_collection
+from eazy.pricing.billing import DemoBilling, period_id
+from eazy.pricing.service import ZONE, month_at
+from eazy.telemetry.aggregation import aggregate_key, bounds
+from eazy.telemetry.sources import aggregate_collection, binding_source, epoch_collection
 from eazy.wallets.demo_verifier import drain_demo_payments
 from eazy.wallets.service import WalletService
 
@@ -130,9 +131,43 @@ def tick(repository, settings, resolve_role, verifier, clock=lambda: datetime.no
                     )
                     if len(previous) > 50:
                         raise AppError("BILLING_REVIEW_REQUIRED", "Too many open periods.", 409)
-                    for bill in previous:
-                        if bill["period_key"] < month_at(clock()):
-                            billing.evaluate(actor, prop["id"], bill["period_key"], close=True)
+                    current_month = month_at(clock())
+                    months = {
+                        bill["period_key"]
+                        for bill in previous
+                        if bill["period_key"] < current_month
+                    }
+                    previous_date = clock().astimezone(ZONE).replace(day=1) - timedelta(days=1)
+                    prior_start, _, prior_month = bounds(previous_date, "month")
+
+                    def unassessed_prior_month(
+                        tx, prop=prop, actor=actor, prior_month=prior_month, prior_start=prior_start
+                    ):
+                        if tx.get("billingPeriods", period_id(prop["id"], prior_month)):
+                            return False
+                        point = ManagementService(repository).effective_point(tx, actor, prop["id"])
+                        binding = (
+                            tx.get("deviceBindings", point["active_binding_id"])
+                            if point.get("active_binding_id")
+                            else None
+                        )
+                        return bool(
+                            binding
+                            and tx.get(
+                                aggregate_collection(binding_source(binding)),
+                                aggregate_key(point["id"], "month", prior_start),
+                            )
+                        )
+
+                    if repository.run(unassessed_prior_month):
+                        months.add(prior_month)
+                    for month in sorted(months):
+                        try:
+                            billing.evaluate(actor, prop["id"], month, close=True)
+                        except AppError as error:
+                            outcomes.append({"component": "month_close", "blocked": error.code})
+                        else:
+                            outcomes.append({"component": "month_close", "status": "CLOSED"})
                     billing.evaluate(actor, prop["id"])
                     outcomes.append({"component": "billing", "status": "ASSESSED"})
                 except AppError as error:

@@ -118,7 +118,10 @@ ThemeData eazyTheme() => ThemeData(
       foregroundColor: Colors.white,
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      textStyle: const TextStyle(
+        fontFamily: 'Arial',
+        fontWeight: FontWeight.w700,
+      ),
     ),
   ),
   outlinedButtonTheme: OutlinedButtonThemeData(
@@ -128,7 +131,10 @@ ThemeData eazyTheme() => ThemeData(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       side: const BorderSide(color: EaZyColors.border),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
-      textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      textStyle: const TextStyle(
+        fontFamily: 'Arial',
+        fontWeight: FontWeight.w700,
+      ),
     ),
   ),
   dividerColor: EaZyColors.border,

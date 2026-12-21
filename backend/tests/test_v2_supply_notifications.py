@@ -1,7 +1,7 @@
 """Ledger-backed simulated control and durable privacy-scoped inbox regression."""
 
 from copy import deepcopy
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from test_v2_billing import BillingRig
@@ -108,17 +108,7 @@ def test_expired_or_balance_changed_command_cannot_be_acknowledged(rig):
     r = rig
     r.fund("0.01")
     r.supply.evaluate(OWNER, r.property["id"])
-    recent = Principal(OWNER.uid, Role.OWNER, int(r.at.timestamp()))
-    r.wallets.adjustment(
-        recent,
-        r.home["id"],
-        {
-            "direction": "debit",
-            "reason": "Return Demo credit",
-            "amount": "0.01",
-            "idempotency_key": "adjust_before_ack_01",
-        },
-    )
+    r.consume(1)
     view = r.supply.acknowledge_simulated(OWNER, r.property["id"])
     assert view["command"]["status"] == "SUPERSEDED"
     assert view["simulated_confirmed_supply"] == "UNKNOWN"
@@ -131,17 +121,7 @@ def test_threshold_coalescing_rearming_and_deduplication_without_ai(rig):
     r = rig
     r.fund("20.00")
     r.supply.evaluate(OWNER, r.property["id"])
-    actor = Principal(OWNER.uid, Role.OWNER, int(r.at.timestamp()))
-    r.wallets.adjustment(
-        actor,
-        r.home["id"],
-        {
-            "direction": "debit",
-            "reason": "Threshold test",
-            "amount": "16.00",
-            "idempotency_key": "threshold_drop_0001",
-        },
-    )
+    r.consume(1600)
     view = r.supply.evaluate(OWNER, r.property["id"])
     assert view["crossed_thresholds_sen"] == [1500, 1000, 500]
 
@@ -157,16 +137,7 @@ def test_threshold_coalescing_rearming_and_deduplication_without_ai(rig):
     assert len(events()) == 1
     r.fund("8.00")
     r.supply.evaluate(OWNER, r.property["id"])
-    r.wallets.adjustment(
-        actor,
-        r.home["id"],
-        {
-            "direction": "debit",
-            "reason": "Rearmed threshold",
-            "amount": "3.00",
-            "idempotency_key": "threshold_drop_0002",
-        },
-    )
+    r.consume(300)
     assert r.supply.evaluate(OWNER, r.property["id"])["crossed_thresholds_sen"] == [1000]
     assert len(events()) == 2
 
@@ -228,17 +199,7 @@ def test_mode_and_removal_dependencies_are_real_and_history_retained(rig):
 def test_atomic_credit_crossing_is_not_lost_between_policy_polls(rig):
     r = rig
     r.fund("20.00")
-    actor = Principal(OWNER.uid, Role.OWNER, int(r.at.timestamp()))
-    r.wallets.adjustment(
-        actor,
-        r.home["id"],
-        {
-            "direction": "debit",
-            "reason": "Drop before next poll",
-            "amount": "16.00",
-            "idempotency_key": "between_poll_drop_01",
-        },
-    )
+    r.consume(1600)
     r.fund("20.00")
     events = [
         v
@@ -319,26 +280,42 @@ def test_worker_tick_reuses_billing_and_scope_then_durable_outbox(rig):
     assert r.supply.view(OWNER, r.property["id"])["physically_confirmed_supply"] == "UNKNOWN"
 
 
+def test_worker_closes_unassessed_previous_month_when_it_resumes(rig):
+    from backend.tools.v2_demo_worker import tick
+
+    r = rig
+    r.fund("5.00")
+    r.reading("102", 120)
+    r.at = datetime(2027, 1, 1, tzinfo=UTC)
+    verifier = Principal("owner-b", Role.OWNER)
+    result = tick(
+        r.repo,
+        r.settings,
+        lambda uid: Role.OWNER if uid in {OWNER.uid, verifier.uid} else None,
+        verifier,
+        r.clock,
+    )
+    assert {"component": "month_close", "status": "CLOSED"} in result
+    bill = r.billing.bills(OWNER, r.property["id"])["items"][0]
+    assert bill["period_key"] == "2026-12" and bill["outstanding_sen"] == 100
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 500
+
+
 def test_removed_property_owner_can_read_own_financial_history_but_not_post(rig):
     r = rig
     r.fund("1.00")
     actor = Principal(OWNER.uid, Role.OWNER, int(r.at.timestamp()))
-    debit = r.wallets.adjustment(
-        actor,
-        r.home["id"],
-        {
-            "direction": "debit",
-            "amount": "1.00",
-            "reason": "Resolve credit before removal",
-            "idempotency_key": "resolve_before_delete_01",
-        },
-    )
+    bill = r.consume(100)
+    debit = r.repo.records["billingAssessments", bill["last_assessment_id"]]
+    r.at = datetime(2027, 1, 1, tzinfo=UTC)
+    r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)
     point = r.repo.records["monitoringPoints", r.point["id"]]
     r.management.bind_device(OWNER, point["id"], None, point["version"])
     r.management.remove_property(OWNER, r.property["id"], 1)
     assert len(r.wallets.history(OWNER, r.home["id"], 20, None)["items"]) == 2
     assert (
-        r.wallets.receipt(OWNER, debit["receipt_id"])["transaction_id"] == debit["transaction_id"]
+        r.wallets.receipt(OWNER, debit["transaction_id"])["transaction_id"]
+        == debit["transaction_id"]
     )
     with pytest.raises(AppError):
         r.wallets.history(TENANT, r.home["id"], 20, None)

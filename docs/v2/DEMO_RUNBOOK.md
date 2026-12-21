@@ -1,5 +1,12 @@
 # EaZy V2 local FYP demonstration
 
+**21 December 2026 update:** follow the approved amendments in the
+[Master Specification](MASTER_SPECIFICATION.md#approved-billing-and-ui-amendments--21-december-2026)
+for first-month pricing, verified TNB rates, manual outstanding-payment selection
+and removal of V2 adjustments. The earlier walkthrough below documents its
+original December 13 scope. The [billing continuation](BILLING_WALLET_CONTINUATION.md)
+describes the updated behavior and tariff evidence.
+
 13/12/2026, Malaysia. Local synthetic demonstration only. Follow the
 [Master Specification](MASTER_SPECIFICATION.md) and
 [implementation authorization](IMPLEMENTATION_AUTHORIZATION.md). No cloud,

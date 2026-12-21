@@ -264,3 +264,16 @@ financial-policy and hardware acceptance. No merge or deployment is authorized.
   the seven fixes: [proposal](uiux-consistency/CLUTTER_ASSESSMENT_PROPOSAL.md).
 - Historical Wallet and Device Binding concurrency risks remain OPEN; this patch
   does not alter retry/ledger/binding semantics or close them from green CI.
+
+## V2 billing and wallet update — 21 December 2026
+
+[Billing and wallet continuation](v2/BILLING_WALLET_CONTINUATION.md) records
+verified Domestic General RP4 calculation evidence and the approved manual
+outstanding-payment workflow. The following V2 validation items remain open.
+
+- Verify and record each future applicable monthly AFA notice before finalizing
+  that month's affected bills, and validate any new tariff or protection rules.
+- Decide the Property archive/refund workflow where Home Wallet credit remains.
+  The existing zero-balance restriction on deletion applies until approved.
+- Complete full Firebase emulator contention, native application and eventual
+  deployment validation before release.

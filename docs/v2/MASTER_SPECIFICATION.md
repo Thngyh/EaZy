@@ -6,6 +6,34 @@
 **Status:** Consolidated product requirements and approved implementation direction; start with a read-only implementation plan. Not permission to edit, publish, deploy, migrate live data or operate physical hardware.  
 **Authority:** User-confirmed decisions Q01–Q29, C01–C16, R01–R08, P01–P04, U01–U08 and F01–F04, interpreted in chronological order. This document supersedes conflicting earlier EaZy requirements. Preserve nonconflicting security and correctness constraints. Do not revive superseded features from old documents.
 
+## Approved billing and UI amendments — 21 December 2026
+
+The user confirmed the following decisions during the subsequent implementation.
+They supersede the conflicting wallet, pricing, settlement and display rules in
+sections 5–8 and the earlier decision register.
+
+- Treat each Owner-created Property as its own EaZy billing unit under its selected
+  pricing category. Property physical size and meter type do not determine prices.
+- The first effective price may start in the current Malaysian month. Use the
+  first eligible reading after activation as a baseline. Earlier usage is excluded
+  from billing; subsequent pricing changes start in a future month.
+- Charge only verified, allocated electricity. Display gap and boundary evidence
+  excluded from charges, without estimating unassigned energy.
+- Remove manual Add/Deduct Balance adjustment from V2. Historical financial
+  evidence remains readable under the existing access rules.
+- Home Wallet top-ups and manual Personal-to-Home transfers add available credit.
+  They do not automatically settle outstanding bills. Current eligible electricity
+  continues to debit available Home credit. Month close creates the remaining
+  liability as Outstanding with its seven-day deadline; it makes no further debit.
+- The user selects one or more closed unpaid bills. Tenant pays from their own
+  Personal Wallet; Owner pays from the Property Home Wallet. The entire selected
+  remaining total is paid atomically or rejected without partial settlement.
+  Outstanding and paid bills remain visible in the monthly bill list.
+- Use simple consumer-friendly summaries, meaningful units and a grouped bill
+  selection screen with a live total and clear confirmation. Put technical
+  evidence in optional details and use framed, readable help/terms/privacy sections.
+  Keep the existing yellow/white EaZy Flutter visual identity.
+
 ## 1. Instructions to Codex
 
 Continue the existing EaZy project. Do not rebuild it or replace its technology stack. The objective is to simplify the product, consolidate existing capabilities, complete missing essential functionality and validate a single-property FYP demonstration. Use targeted Flutter and FastAPI/backend refactoring, not blanket rewriting. Prefer existing working services, UI components, data models and tests wherever compatible with this specification.

@@ -179,8 +179,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Demo Balance'), findsOneWidget);
     expect(calls.where((path) => path.contains('/wallets/')), [
-      '/api/v1/wallets/home',
       '/api/v1/wallets/personal',
+      '/api/v1/wallets/home',
     ]);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());

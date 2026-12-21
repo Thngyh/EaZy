@@ -73,7 +73,8 @@ void main() {
     expect(find.text('Estimated cost unavailable'), findsOneWidget);
     expect(find.text('Active rate: Not configured'), findsOneWidget);
     expect(find.text('Scheduled rate: RM0.50/kWh'), findsOneWidget);
-    expect(find.text('Data completeness: PARTIAL'), findsOneWidget);
+    expect(find.text('Pricing has not started'), findsOneWidget);
+    expect(find.text('Data completeness: PARTIAL'), findsNothing);
     expect(find.text('Preview period: Current month'), findsOneWidget);
     expect(find.textContaining('Non-posting preview'), findsOneWidget);
     expect(find.text('Save scheduled pricing'), findsNothing);
@@ -116,14 +117,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Active rate: Not configured'), findsOneWidget);
       expect(find.text('Scheduled rate: TNB unverified'), findsOneWidget);
+      await tester.tap(find.text('Rate history (2)'));
+      await tester.pumpAndSettle();
+      expect(find.text('11/2026 · Version 1'), findsOneWidget);
       expect(
-        find.textContaining('v1 · CUSTOM_FIXED_RATE · 11/2026 · RM0.50/kWh'),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining(
-          'v2 · TNB_DOMESTIC_GENERAL · 01/2027 · TNB unverified · Replaced pending version',
-        ),
+        find.textContaining('01/2027 · Version 2 · Replaced pending version'),
         findsOneWidget,
       );
       api.close();
@@ -200,11 +198,20 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Observed subtotal preview: RM2.88'), findsOneWidget);
-    expect(find.text('Unrounded RM: 2.875'), findsOneWidget);
-    expect(find.text('Aggregate revision: 2'), findsOneWidget);
+    expect(find.text('Unrounded RM: 2.875'), findsNothing);
     expect(find.textContaining('Rate history'), findsOneWidget);
     expect(find.textContaining('Scheduled rate:'), findsOneWidget);
-    await tester.drag(find.byType(ListView), const Offset(0, -700));
+    await tester.ensureVisible(find.text('Advanced details'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advanced details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Unrounded RM: 2.875'), findsOneWidget);
+    expect(find.text('Aggregate revision: 2'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Save scheduled pricing'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('Save scheduled pricing'), findsOneWidget);
     expect(paths.length, 2);

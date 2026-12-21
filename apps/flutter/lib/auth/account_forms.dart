@@ -207,9 +207,17 @@ void showLegalDraft(BuildContext context, {required bool privacy}) {
       title: Text(
         privacy ? 'Privacy Policy — draft' : 'Terms of Service — draft',
       ),
-      content: const SingleChildScrollView(
-        child: Text(
-          'This notice has not been approved for public use. The EaZy owner must supply and approve the final legal text before public registration opens. Acknowledging this draft does not represent approval of final terms.',
+      content: SingleChildScrollView(
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: EaZyColors.goldPale,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: EaZyColors.goldSoft),
+          ),
+          child: const Text(
+            'This notice has not been approved for public use. The EaZy owner must supply and approve the final legal text before public registration opens. Acknowledging this draft does not represent approval of final terms.',
+          ),
         ),
       ),
       actions: [

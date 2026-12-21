@@ -4,6 +4,7 @@ No timers/network/cloud construction at import; no user-supplied kWh or final to
 Real-money eligibility is never enabled. An unverified pilot remains blocked.
 """
 
+import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
@@ -13,11 +14,12 @@ from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest, fail
 from eazy.pricing.service import (
     ZONE,
+    billable_usage,
     checked_month,
     current_rate,
-    custom_cost,
     effective_rows,
     month_at,
+    price_usage,
 )
 from eazy.telemetry.aggregation import aggregate_key, bounds
 from eazy.telemetry.sources import (
@@ -87,13 +89,13 @@ class DemoBilling:
             aggregate = tx.get(
                 aggregate_collection(source), aggregate_key(point["id"], "month", start)
             )
+            policy = tx.get("pricingPolicies", point["id"])
+            chosen = current_rate(effective_rows(tx, policy), target)
             if (
                 not epoch
                 or epoch.get("blocked")
                 or not aggregate
-                or not aggregate.get("delta_count")
-                or aggregate.get("has_gaps")
-                or aggregate.get("has_unallocated")
+                or (not aggregate.get("delta_count") and not aggregate.get("unallocated_count"))
                 or aggregate.get("quality") != "PARTIAL"
                 or aggregate.get("interval_start") != start.isoformat()
                 or aggregate.get("interval_end") != end.isoformat()
@@ -108,14 +110,12 @@ class DemoBilling:
                 or checkpoint.get("provenance") != source
             ):
                 fail("UNRESOLVED_EVIDENCE", "Measurement provenance could not be verified.")
-            chosen = current_rate(
-                effective_rows(tx, tx.get("pricingPolicies", point["id"])), target
-            )
             if not chosen:
                 fail("RATE_NOT_EFFECTIVE", "No rate is effective for this month.")
-            if chosen["mode"] != "CUSTOM_FIXED_RATE":
-                fail("TNB_UNVERIFIED", "Verified TNB tariff evidence is not available.")
-            _, assessed = custom_cost(aggregate["observed_kwh"], chosen["rate_rm_per_kwh"])
+            usage, coverage = billable_usage(policy, chosen, aggregate, target, binding)
+            _, assessed, components, tariff_evidence = price_usage(
+                chosen, usage, target, close=close
+            )
             signature = digest(
                 f"{key}:{binding['id']}:{chosen['id']}:{aggregate['revision']}:{assessed}:{close}"
             )
@@ -172,11 +172,7 @@ class DemoBilling:
                 kind = "refund"
             else:
                 outstanding += delta
-                payment = (
-                    min(wallet["available_sen"], outstanding)
-                    if close
-                    else min(wallet["available_sen"], delta)
-                )
+                payment = 0 if close else min(wallet["available_sen"], delta)
                 outstanding -= payment
                 collected += payment
                 wallet_delta = -payment
@@ -230,10 +226,16 @@ class DemoBilling:
                 "assessed_sen": assessed,
                 "collected_sen": collected,
                 "outstanding_sen": outstanding,
-                "observed_kwh": aggregate["observed_kwh"],
+                "observed_kwh": usage,
+                "total_observed_kwh": aggregate["observed_kwh"],
+                "billing_coverage": coverage,
                 "aggregate_revision": aggregate["revision"],
                 "last_assessment_id": signature,
-                "components": {"custom_usage_sen": assessed},
+                "components": components,
+                "tariff_evidence": tariff_evidence,
+                "pricing_start_at": chosen.get("effective_from")
+                if chosen["effective_month"] == target
+                else None,
                 "usage_completeness": "PARTIAL",
                 "updated_at": timestamp,
                 "status": "CLOSED" if close else "OPEN",
@@ -271,6 +273,9 @@ class DemoBilling:
                     "checkpoint_id": checkpoint["id"],
                     "aggregate_revision": aggregate["revision"],
                     "rate_version_id": chosen["id"],
+                    "components": components,
+                    "tariff_evidence": tariff_evidence,
+                    "observed_kwh": usage,
                     "source": source,
                     "data_origin": origin,
                     "evaluated_at": timestamp,
@@ -281,6 +286,110 @@ class DemoBilling:
             return state
 
         return self.wallets.run(actor, assess)
+
+    def pay(self, actor: Principal, property_id: str, body: Record) -> Record:
+        self.wallets.guard()
+        identifiers = sorted(body["bill_ids"])
+        if not identifiers or len(set(identifiers)) != len(identifiers) or len(identifiers) > 50:
+            fail("INVALID_SELECTION", "Select distinct outstanding bills.", 422)
+        total = body["expected_total_sen"]
+        if type(total) is not int or not 0 < total <= 1_000_000_000:
+            fail("INVALID_AMOUNT", "Invalid selected total.", 422)
+        key = digest(json.dumps([actor.uid, property_id, "bill-payment", body["idempotency_key"]]))
+        fingerprint = digest(json.dumps([identifiers, total]))
+
+        def settle(tx: UnitOfWork, now: str) -> Record:
+            prop = self.management.property(tx, actor, property_id)
+            point = self.management.effective_point(tx, actor, property_id)
+            if prop["billing_mode"] != "PREPAID" or not point["prepaid_enabled"]:
+                fail("MONITORING_ONLY", "This property has no outstanding prepaid bills.")
+            previous = tx.get("walletOperations", key)
+            if previous:
+                if previous["request_payload_hash"] != fingerprint:
+                    fail(
+                        "IDEMPOTENCY_CONFLICT",
+                        "Payment key was already used for another selection.",
+                    )
+                return previous
+            bills = []
+            for identifier in identifiers:
+                bill = self.management.required(tx, "billingPeriods", identifier)
+                if bill["property_id"] != property_id:
+                    fail("NOT_FOUND", "Bill was not found.", 404)
+                if bill["status"] != "CLOSED" or bill["outstanding_sen"] <= 0:
+                    fail("BILL_NOT_PAYABLE", "Refresh the selection; a bill is no longer payable.")
+                if bill["assessed_sen"] != bill["collected_sen"] + bill["outstanding_sen"]:
+                    fail("RECONCILIATION_REQUIRED", "Bill evidence does not reconcile.")
+                bills.append(bill)
+            if sum(bill["outstanding_sen"] for bill in bills) != total:
+                fail(
+                    "BILL_TOTAL_CHANGED", "The selected bill total changed. Refresh before paying."
+                )
+            wallet = self.wallets.ensure(
+                tx, actor, now, point if actor.role == Role.OWNER else None
+            )
+            op: Record = {
+                "id": key,
+                "operation_type": "settlement",
+                "requester_uid": actor.uid,
+                "requester_role": actor.role.value,
+                "property_id": property_id,
+                "source_wallet_id": wallet["id"],
+                "destination_type": "electricity_bill",
+                "amount_sen": total,
+                "settled_sen": total,
+                "bill_ids": identifiers,
+                "currency": "MYR",
+                "status": "pending",
+                "reason": "Outstanding electricity bill payment",
+                "idempotency_key": body["idempotency_key"],
+                "request_payload_hash": fingerprint,
+                "created_at": now,
+                "simulated": True,
+            }
+            posted = self.wallets.post(
+                tx,
+                actor,
+                op,
+                [(wallet, -total)],
+                now,
+                extra_entries=[
+                    {"account": "receivable:" + bill["id"], "delta_sen": bill["outstanding_sen"]}
+                    for bill in bills
+                ],
+            )
+            if posted["status"] != "posted":
+                return posted
+            for bill in bills:
+                amount = bill["outstanding_sen"]
+                tx.put(
+                    "billingPeriods",
+                    bill["id"],
+                    {
+                        **bill,
+                        "outstanding_sen": 0,
+                        "collected_sen": bill["collected_sen"] + amount,
+                        "updated_at": now,
+                    },
+                )
+                settlement_id = digest("bill-payment:" + key + ":" + bill["id"])
+                tx.create(
+                    "billingSettlements",
+                    settlement_id,
+                    {
+                        "id": settlement_id,
+                        "bill_id": bill["id"],
+                        "transaction_id": key,
+                        "amount_sen": amount,
+                        "origin": "MANUAL",
+                        "payer_uid": actor.uid,
+                        "posted_at": now,
+                        "simulated": True,
+                    },
+                )
+            return posted
+
+        return self.wallets.run(actor, settle)
 
     def bills(
         self, actor: Principal, property_id: str, limit: int = 20, cursor: str | None = None

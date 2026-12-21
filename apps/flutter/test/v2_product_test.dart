@@ -5,6 +5,7 @@ import 'package:eazy/auth/identity_gateway.dart';
 import 'package:eazy/core/api_client.dart';
 import 'package:eazy/core/environment.dart';
 import 'package:eazy/product/property_pages.dart';
+import 'package:eazy/product/support_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -39,6 +40,105 @@ final prop = {
 };
 
 void main() {
+  testWidgets('Outstanding bills select and confirm a single total', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final posted = <Map<String, dynamic>>[];
+    final bills = [
+      {
+        'id': 'd' * 32,
+        'period_key': '2026-11',
+        'status': 'CLOSED',
+        'outstanding_sen': 300,
+        'due_at': '2026-12-08T00:00:00Z',
+      },
+      {
+        'id': 'e' * 32,
+        'period_key': '2026-12',
+        'status': 'CLOSED',
+        'outstanding_sen': 400,
+        'due_at': '2027-01-08T00:00:00Z',
+      },
+      {
+        'id': 'f' * 32,
+        'period_key': '2027-01',
+        'status': 'OPEN',
+        'outstanding_sen': 100,
+      },
+    ];
+    final api = ApiClient(
+      LocalEnvironment(),
+      TestIdentity(),
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('/bills/pay')) {
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          posted.add(body);
+          return reply({
+            'status': 'posted',
+            'amount_sen': body['expected_total_sen'],
+            'bill_ids': body['bill_ids'],
+            'receipt_id': 'r' * 32,
+          });
+        }
+        if (request.url.path.endsWith('/bills')) return reply(page(bills));
+        return reply({'id': 'p' * 32, 'available_sen': 1000});
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: V2OutstandingPayments(
+          api: api,
+          propertyId: prop['id'] as String,
+          owner: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Personal Wallet'), findsOneWidget);
+    await tester.ensureVisible(find.text('Select all'));
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 selected'), findsOneWidget);
+    await tester.tap(find.text('Pay bills'));
+    await tester.pumpAndSettle();
+    expect(posted, isEmpty);
+    await tester.tap(find.text('Confirm payment'));
+    await tester.pumpAndSettle();
+    expect(posted.single['expected_total_sen'], 700);
+    expect(posted.single['bill_ids'], ['d' * 32, 'e' * 32]);
+    expect(find.text('Payment successful'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    api.close();
+  });
+
+  testWidgets(
+    'Terms have readable sections and reflect manual outstanding payments',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 740);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: SupportPage(topic: SupportTopic.terms, owner: false),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Demo funds'), findsOneWidget);
+      await tester.ensureVisible(find.text('Monthly bills'));
+      expect(
+        find.textContaining('Select and confirm the closed bills'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'legacy Tenant Usage fails closed without selecting an arbitrary point',
     (tester) async {

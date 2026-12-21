@@ -27,6 +27,177 @@ from eazy.telemetry.service import TelemetryService
 pytestmark = [pytest.mark.emulator, pytest.mark.data_emulator]
 
 
+def test_real_tnb_current_month_personal_home_and_deduction(live):  # noqa: F811
+    original, repo, actors = live
+    auth = original.app.state.authentication
+    settings = original.app.state.settings.model_copy(
+        update={
+            "financial_simulation": True,
+            "test_verifier_uids": actors["other"][0],
+        }
+    )
+    owner = Principal(actors["owner"][0], Role.OWNER)
+    oh, th, vh = (actors[name][1] for name in ("owner", "tenant", "other"))
+    at = datetime(2026, 12, 27, 4, tzinfo=UTC)
+
+    def clock():
+        return at
+
+    with TestClient(
+        create_app(
+            settings,
+            verifier=auth.verifier,
+            identities=auth.identities,
+            management_repository=repo,
+            telemetry_projection=original.app.state.telemetry_projection,
+        )
+    ) as client:
+
+        def post(path, headers, body):
+            result = client.post("/api/v1/" + path, headers=headers, json=body)
+            assert result.status_code in {200, 201}, result.text
+            return result.json()
+
+        prop = post(
+            "properties",
+            oh,
+            {
+                "name": "TNB synthetic property",
+                "usage": "RENTAL",
+                "billing_mode": "PREPAID",
+                "idempotency_key": "tnb-" + uuid4().hex,
+            },
+        )
+        service = ManagementService(repo, clock=clock)
+        point = repo.run(lambda tx: service.effective_point(tx, owner, prop["id"]))
+        meter = service.provision_local_device(owner, "Synthetic tariff meter", uuid4().hex)
+        point = service.bind_device(owner, point["id"], meter["id"], 1)
+        code = post(f"properties/{prop['id']}/join-codes", oh, {})["code"]
+        join = post("join-requests", th, {"code": code})
+        post(f"join-requests/{join['id']}/approve", oh, {})
+        personal = client.get("/api/v1/wallets/personal", headers=th).json()
+        home = next(
+            w
+            for w in client.get("/api/v1/wallets/home", headers=oh).json()["items"]
+            if w["property_id"] == prop["id"]
+        )
+
+        def fund(wallet, headers, amount):
+            request = post(
+                "wallets/topup-requests",
+                headers,
+                {
+                    "destination_wallet_id": wallet["id"],
+                    "amount": amount,
+                    "idempotency_key": "tnb-fund-" + uuid4().hex,
+                },
+            )
+            assert (
+                post(f"wallets/topup-requests/{request['id']}/confirm-demo", headers, {})["status"]
+                == "pending"
+            )
+            assert (
+                post(
+                    f"admin/topup-requests/{request['id']}/approve",
+                    vh,
+                    {"idempotency_key": "tnb-verify-" + uuid4().hex},
+                )["status"]
+                == "posted"
+            )
+
+        fund(personal, th, "5.00")
+        fund(home, oh, "1.00")
+        transfer = {
+            "destination_wallet_id": home["id"],
+            "amount": "2.00",
+            "idempotency_key": "tnb-transfer-" + uuid4().hex,
+        }
+        posted = post("wallets/transfers", th, transfer)
+        assert posted["status"] == "posted"
+        assert post("wallets/transfers", th, transfer)["transaction_id"] == posted["transaction_id"]
+        telemetry = TelemetryService(repo, original.app.state.telemetry_projection, clock)
+
+        def read(seq, energy):
+            row = Observation.model_validate(
+                {
+                    "device_id": meter["id"],
+                    "monitoring_point_id": point["id"],
+                    "binding_id": point["active_binding_id"],
+                    "energy_epoch": point["active_binding_id"],
+                    "sequence": seq,
+                    "measured_at": at.isoformat(),
+                    "voltage_v": "300",
+                    "current_a": "200",
+                    "power_w": "60000",
+                    "cumulative_kwh": energy,
+                }
+            )
+            assert telemetry.ingest_local(owner, row)["quality"] == "ACCEPTED"
+
+        read(0, "100")
+        at += timedelta(seconds=120)
+        read(1, "102")
+        at += timedelta(seconds=1)
+        PricingService(repo, clock).configure(
+            owner,
+            point["id"],
+            {
+                "mode": "TNB_DOMESTIC_GENERAL",
+                "rate_rm_per_kwh": None,
+                "effective_month": "2026-12",
+                "expected_version": 0,
+            },
+        )
+        at += timedelta(seconds=59)
+        read(2, "103")
+        at += timedelta(seconds=120)
+        read(3, "105")
+        billing = DemoBilling(repo, settings, clock)
+        bill = billing.evaluate(owner, prop["id"])
+        assert bill["observed_kwh"] == "2" and bill["assessed_sen"] == 39
+        assert billing.evaluate(owner, prop["id"]) == bill
+        assert (
+            client.get(f"/api/v1/wallets/{home['id']}", headers=oh).json()["available_sen"] == 261
+        )
+        assert (
+            client.get(f"/api/v1/wallets/{personal['id']}", headers=th).json()["available_sen"]
+            == 300
+        )
+        for seq in range(4, 13):
+            at += timedelta(seconds=120)
+            read(seq, str(105 + 2 * (seq - 3)))
+        assert billing.evaluate(owner, prop["id"])["outstanding_sen"] == 89
+        at = datetime(2027, 1, 1, tzinfo=UTC)
+        closed = billing.evaluate(owner, prop["id"], "2026-12", close=True)
+        assert (closed["assessed_sen"], closed["collected_sen"], closed["outstanding_sen"]) == (
+            389,
+            300,
+            89,
+        )
+        assert sum(closed["components"].values()) == 389
+        fund(home, oh, "1.00")
+        assert (
+            client.get(f"/api/v1/wallets/{home['id']}", headers=oh).json()["available_sen"] == 100
+        )
+        payment = {
+            "bill_ids": [closed["id"]],
+            "expected_total_sen": 89,
+            "idempotency_key": "tnb-manual-" + uuid4().hex,
+        }
+        paid = post(f"properties/{prop['id']}/bills/pay", th, payment)
+        assert paid["status"] == "posted" and paid["settled_sen"] == 89
+        assert post(f"properties/{prop['id']}/bills/pay", th, payment) == paid
+        assert (
+            client.get(f"/api/v1/wallets/{home['id']}", headers=th).json()["available_sen"] == 100
+        )
+        assert (
+            client.get(f"/api/v1/wallets/{personal['id']}", headers=th).json()["available_sen"]
+            == 211
+        )
+        assert billing.bill(owner, prop["id"], closed["id"])["outstanding_sen"] == 0
+        assert client.get(f"/api/v1/wallets/{personal['id']}", headers=oh).status_code == 404
+
+
 @pytest.mark.parametrize("trial", range(10))
 def test_real_v2_auth_wallet_and_assessment_concurrency(live, trial):  # noqa: F811
     original, repo, actors = live

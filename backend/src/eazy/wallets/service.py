@@ -213,51 +213,7 @@ class WalletService:
         extra_entries: list[Record] | None = None,
     ) -> Record:
         entries = list(extra_entries or [])
-        settled = 0
-        allocated = []
-        period_updates = []
-        settlement_records = []
-        for wallet, delta in changes:
-            if (
-                wallet["wallet_type"] == "home"
-                and delta > 0
-                and op["operation_type"] in {"topup", "transfer"}
-                and (tx.get("properties", wallet["property_id"]) or {}).get("schema_version") == 2
-            ):
-                periods = tx.find(
-                    "billingPeriods", {"property_id": wallet["property_id"]}, limit=51
-                )
-                debts = [row for row in periods if row["outstanding_sen"] > 0]
-                if len(periods) > 50 or len(debts) > 1:
-                    fail("ALLOCATION_POLICY_REQUIRED", "Multiple bill allocation needs review.")
-                if debts:
-                    bill = debts[0]
-                    payment = min(delta, bill["outstanding_sen"])
-                    period_updates.append(
-                        {
-                            **bill,
-                            "outstanding_sen": bill["outstanding_sen"] - payment,
-                            "collected_sen": bill["collected_sen"] + payment,
-                            "updated_at": now,
-                        }
-                    )
-                    settlement_records.append(
-                        {
-                            "id": digest("bill-payment:" + op["id"] + ":" + bill["id"]),
-                            "bill_id": bill["id"],
-                            "transaction_id": op["id"],
-                            "amount_sen": payment,
-                            "payer_uid": op["requester_uid"],
-                            "origin": "FUNDING",
-                            "posted_at": now,
-                            "simulated": True,
-                        }
-                    )
-                    entries.append({"account": "receivable:" + bill["id"], "delta_sen": payment})
-                    delta -= payment
-                    settled += payment
-            allocated.append((wallet, delta))
-        changes = allocated
+        settled = op.get("settled_sen", 0)
         for wallet, delta in changes:
             self.active(wallet)
             new_balance = wallet["available_sen"] + delta
@@ -265,6 +221,7 @@ class WalletService:
                 failed = {
                     **op,
                     "status": "failed",
+                    "settled_sen": 0,
                     "failure_code": "INSUFFICIENT_FUNDS",
                     "completed_at": now,
                 }
@@ -285,10 +242,6 @@ class WalletService:
             entries.append({"account": counter, "delta_sen": -sum(e["delta_sen"] for e in entries)})
         if sum(e["delta_sen"] for e in entries) != 0:
             fail("UNBALANCED_LEDGER", "Financial entries do not balance.", 500)
-        for period in period_updates:
-            tx.put("billingPeriods", period["id"], period)
-        for record in settlement_records:
-            tx.create("billingSettlements", record["id"], record)
         transaction_id = op["id"]
         ledger = {
             "id": transaction_id,
@@ -306,12 +259,12 @@ class WalletService:
             "wallet_ids": [w["id"] for w, _ in changes],
             "reason": op["reason"],
             "settled_sen": settled,
-            "property_id": next(
-                (w.get("property_id") for w, _ in changes if w["wallet_type"] == "home"), None
-            ),
+            "property_id": op.get("property_id")
+            or next((w.get("property_id") for w, _ in changes if w["wallet_type"] == "home"), None),
             "source_type": next((w["wallet_type"] for w, delta in changes if delta < 0), counter),
             "destination_type": next(
-                (w["wallet_type"] for w, delta in changes if delta > 0), counter
+                (w["wallet_type"] for w, delta in changes if delta > 0),
+                op.get("destination_type", counter),
             ),
         }
         tx.create("ledgerTransactions", transaction_id, ledger)
@@ -360,6 +313,7 @@ class WalletService:
             "completed_at": now,
             "transaction_id": transaction_id,
             "receipt_id": transaction_id,
+            "settled_sen": settled,
         }
         tx.put("walletOperations", op["id"], op)
         self.audit(
@@ -382,7 +336,9 @@ class WalletService:
                 tx,
                 "financial:" + op["id"],
                 op["operation_type"].upper(),
-                "Home Wallet " + op["operation_type"].replace("_", " "),
+                "Electricity bill payment completed"
+                if op.get("bill_ids")
+                else "Home Wallet " + op["operation_type"].replace("_", " "),
                 now,
                 property_id=ledger["property_id"],
                 target="wallet",
@@ -467,15 +423,8 @@ class WalletService:
             if wallet["wallet_type"] != "home":
                 fail("FORBIDDEN", "Only Home Wallets support Owner adjustments.", 403)
             prop = self.management.property(tx, p, wallet["property_id"])
-            periods = (
-                tx.find("billingPeriods", {"property_id": wallet["property_id"]}, limit=51)
-                if prop.get("schema_version") == 2
-                else []
-            )
-            if len(periods) > 50 or any(row["outstanding_sen"] for row in periods):
-                fail(
-                    "ADJUSTMENT_POLICY_REQUIRED", "Adjustment with outstanding bills needs review."
-                )
+            if prop.get("schema_version") == 2:
+                fail("ADJUSTMENT_DISABLED", "Manual balance adjustment is unavailable in V2.", 403)
             op, replay = self.operation(
                 tx, p, "adjustment", {**body, "destination_wallet_id": key}, now
             )
