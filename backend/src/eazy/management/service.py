@@ -96,6 +96,19 @@ class ManagementService:
             fail("SCOPE_INTEGRITY", "Property monitoring configuration needs review.")
         return self.authorized(tx, p, "monitoring_point", point_id)
 
+    def historical_point(self, tx: UnitOfWork, p: Principal, key: str) -> Record:
+        prop = self.required(tx, "properties", key)
+        if (
+            p.role == Role.OWNER
+            and prop["owner_uid"] == p.uid
+            and prop.get("lifecycle") == "REMOVED"
+            and prop.get("schema_version") == 2
+        ):
+            point = self.required(tx, "monitoringPoints", prop["monitoring_point_id"])
+            if point["property_id"] == key and point["owner_uid"] == p.uid:
+                return point
+        return self.effective_point(tx, p, key)
+
     def reject_legacy_creation(self, p: Principal, key: str) -> Record:
         self.owner(p)
         self.repository.run(lambda tx: self.property(tx, p, key))
@@ -370,6 +383,46 @@ class ManagementService:
             }
 
         return self.run(p, None, inspect)
+
+    def list_archived_properties(
+        self, p: Principal, limit: int, after: str | None, *, include_financial: bool = True
+    ) -> Record:
+        self.owner(p)
+
+        def read(tx: UnitOfWork) -> Record:
+            page = self.page(
+                tx.find(
+                    "properties",
+                    {"owner_uid": p.uid, "lifecycle": "REMOVED"},
+                    limit=limit + 1,
+                    after=after,
+                ),
+                limit,
+            )
+            items = []
+            for prop in page["items"]:
+                point = self.historical_point(tx, p, prop["id"])
+                wallet = (
+                    tx.get("wallets", digest("home:" + point["id"])) if include_financial else None
+                )
+                if wallet and (
+                    wallet.get("property_id") != prop["id"]
+                    or wallet.get("monitoring_point_id") != point["id"]
+                    or wallet.get("wallet_type") != "home"
+                    or type(wallet.get("available_sen")) is not int
+                    or wallet["available_sen"] < 0
+                ):
+                    fail("SCOPE_INTEGRITY", "Archived wallet requires review.")
+                items.append(
+                    {
+                        **prop,
+                        "home_wallet_id": wallet["id"] if wallet else None,
+                        "retained_balance_sen": wallet["available_sen"] if wallet else None,
+                    }
+                )
+            return {**page, "items": items}
+
+        return self.repository.run(read)
 
     def relation(self, tx: UnitOfWork, collection: str, key: str | None, property_id: str) -> None:
         if key:
@@ -1021,13 +1074,15 @@ class ManagementService:
                 )
             ),
         }
-        allowed = not any(dependencies.values())
+        allowed = not any(
+            value for name, value in dependencies.items() if name != "available_funds"
+        )
         return {
             "property_id": key,
             "property_version": prop["version"],
             "can_delete": allowed,
             "code": "READY" if allowed else "DEPENDENCIES_PRESENT",
-            "message": "History will be retained."
+            "message": "Home Wallet balance and history will be retained."
             if allowed
             else "Resolve the listed dependencies first.",
             "dependencies": dependencies,

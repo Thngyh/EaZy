@@ -556,6 +556,24 @@ def test_real_pending_payment_and_removal_race(live):  # noqa: F811
         state.update(statuses=[r.status_code for r in results], captured_before_cleanup=True)
         with (Path(os.environ["V2_EMULATOR_EVIDENCE_DIR"]) / "removal-race.json").open("x") as file:
             file.write(json.dumps(state, indent=2) + "\n")
-        assert state["statuses"] == [200, 409]
-        assert state["property_lifecycle"] == "ACTIVE"
+        assert state["statuses"][0] == 200
+        assert state["statuses"][1] in (200, 409)
+        assert state["property_lifecycle"] == (
+            "REMOVED" if state["statuses"][1] == 200 else "ACTIVE"
+        )
         assert state["available_sen"] == 500 and state["ledger_count"] == 1
+        # Pending funding may win the race. Once settled, credit is never a blocker.
+        archived = client.post(
+            f"/api/v1/properties/{prop['id']}/remove",
+            headers=owner,
+            json={"expected_version": 1},
+        )
+        assert archived.status_code == 200
+        records = client.get("/api/v1/properties/archived", headers=owner).json()["items"]
+        retained = next(item for item in records if item["id"] == prop["id"])
+        assert retained["retained_balance_sen"] == 500
+        assert retained["home_wallet_id"] == home["id"]
+        assert (
+            client.get(f"/api/v1/wallets/{home['id']}", headers=owner).json()["available_sen"]
+            == 500
+        )

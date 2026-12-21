@@ -40,6 +40,72 @@ final prop = {
 };
 
 void main() {
+  testWidgets(
+    'Archived properties expose retained balance and read-only bills',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final paths = <String>[];
+      final api = ApiClient(
+        LocalEnvironment(),
+        TestIdentity(),
+        client: MockClient((request) async {
+          paths.add(request.url.path);
+          if (request.url.path.endsWith('/properties/archived')) {
+            return reply(
+              page([
+                {
+                  ...prop,
+                  'lifecycle': 'REMOVED',
+                  'removed_at': '2026-12-21T09:00:00Z',
+                  'home_wallet_id': 'c' * 32,
+                  'retained_balance_sen': 400,
+                },
+              ]),
+            );
+          }
+          if (request.url.path.endsWith('/bills')) {
+            return reply(
+              page([
+                {
+                  'id': 'd' * 32,
+                  'period_key': '2026-12',
+                  'status': 'CLOSED',
+                  'assessed_sen': 100,
+                  'collected_sen': 100,
+                  'outstanding_sen': 0,
+                  'observed_kwh': '2',
+                },
+              ]),
+            );
+          }
+          return reply({}, 404);
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: V2ArchivedProperties(api: api)),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Synthetic Rental'), findsOneWidget);
+      expect(find.text('RM4.00'), findsOneWidget);
+      expect(find.text('Transaction history'), findsOneWidget);
+      await tester.tap(find.text('Electricity bills'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Archived billing history is read-only.'),
+        findsOneWidget,
+      );
+      expect(find.text('Pay outstanding bills'), findsNothing);
+      expect(find.textContaining('RM1.00'), findsWidgets);
+      expect(paths.last, endsWith('/bills'));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+
   testWidgets('Outstanding bills select and confirm a single total', (
     tester,
   ) async {

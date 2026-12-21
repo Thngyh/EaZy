@@ -21,6 +21,11 @@ sections 5–8 and the earlier decision register.
   excluded from charges, without estimating unassigned energy.
 - Remove manual Add/Deduct Balance adjustment from V2. Historical financial
   evidence remains readable under the existing access rules.
+- An Owner may archive a Property with remaining Home Wallet credit. Preserve
+  the exact wallet balance, bill and transaction history for Owner-only read
+  access from Properties. Refund arrangements are made by the Owner outside EaZy.
+  Existing active-tenancy, meter, outstanding-debt and pending-operation checks
+  still apply; archived Properties are excluded from active charging and funding.
 - Home Wallet top-ups and manual Personal-to-Home transfers add available credit.
   They do not automatically settle outstanding bills. Current eligible electricity
   continues to debit available Home credit. Month close creates the remaining
@@ -83,7 +88,7 @@ Use exactly three primary destinations per role: Owner **Home / Properties / Acc
 - Home is always an all-property overview: greeting, meaningful current/monthly electricity summary, property count and monitoring state, Needs Attention (abnormal usage, low credit, outstanding overdue, join requests, device issues), short My Properties list. Do not total separate Home Wallet balances as personal funds. Only aggregate electricity/cost when measurement coverage is disjoint, valid and comparable; otherwise clearly show partial scope or omit totals.
 - Properties: simple property list with one clickable entry per Property, appropriate mode, monitoring state, recorded usage and balance only if applicable. Add Property form: name, optional address, Self-use/Rental, Billing Mode only for Rental. No redundant View/Edit/Manage actions, setup wizard, Room, Point or tenant fields. Create then open Property Detail.
 - Property Detail: valid current power, usage, estimated cost and analysis/status; Electricity Usage, Tenants (Rental only), Home Wallet (Prepaid only), Property Settings. Electricity Supply with Stop/Restore only for Rental Prepaid. Home Wallet area opens its existing management flow. No independent Power Control page.
-- Property Settings: edit name/address/usage/billing mode, Pricing, Meter Connection (connect/replace/disconnect, status, last valid update as relevant), Delete Property. The No Meter Connected state may link to the same connection flow; no duplicate device management system. No raw technical configuration in routine consumer UI.
+- Property Settings: edit name/address/usage/billing mode, Pricing, Meter Connection (connect/replace/disconnect, status, last valid update as relevant), Archive Property. The No Meter Connected state may link to the same connection flow; no duplicate device management system. No raw technical configuration in routine consumer UI.
 - Tenants: one page with Join Code, Copy Code and contextual management, approved tenants and requests; approve/reject without selecting rooms or points. Tenant detail includes authorized fields and Remove Tenant confirmation.
 - Owner Home Wallet: Demo Balance, Top Up, Adjust Balance, current electricity charges, outstanding summary, Transaction History, Electricity Bills. Outstanding links to applicable bill, not a separate administration module.
 
@@ -143,7 +148,7 @@ One Notification Centre with scoped recipient read/unread/history/deduplication,
 
 ## 11. Property deletion (F03)
 
-Support safe Owner-only removal through Property Settings with property-name context, clear confirmation/cancel and server-side current dependency review. No independent Archive Management Centre. Require active tenants removed, meter disconnected, available balance addressed and outstanding obligations settled before removal. Stop safely when dependency evidence is unknown. Preserve necessary historical consumption, bill, financial, security and audit records; do not cascade erase them. Use a minimal soft-delete/internal archive approach so removed Property no longer appears in normal lists, with historical access governed by authorization. Physical erasure/retention duration and exceptional financial disposal are not authorized. Recheck dependencies atomically against concurrent funding/binding/approval. Never present success until actual removal is committed. Historical PR20 implements only read-only deletion review; removal itself must be completed.
+Support safe Owner-only archiving through Property Settings with property-name context, clear confirmation/cancel and server-side current dependency review. Require active tenants removed, meter disconnected and outstanding obligations settled before archiving. Remaining Home Wallet credit is retained as approved above. Stop safely when dependency evidence is unknown. Preserve necessary historical consumption, bill, financial, security and audit records. Archived Property no longer appears in normal active lists; a read-only Archived Properties list provides authorized Owner access to retained credit and bill/transaction history. Refunds are arranged directly by the Owner. Physical erasure/retention duration and exceptional financial disposal are not authorized. Recheck dependencies atomically against concurrent funding/binding/approval. Present success only once archiving commits.
 
 ## 12. Hardware and demonstration boundary
 

@@ -4,11 +4,14 @@ from copy import deepcopy
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from fastapi.testclient import TestClient
+from management_support import FixtureIdentity
 from test_v2_billing import BillingRig
 from test_v2_properties import OWNER, TENANT
 
 from eazy.demonstrations.supply import SupplyPolicy
 from eazy.domain import AppError, Principal, Role
+from eazy.main import create_app
 from eazy.notifications.events import materialize
 from eazy.notifications.service import Notifications
 
@@ -303,7 +306,7 @@ def test_worker_closes_unassessed_previous_month_when_it_resumes(rig):
 
 def test_removed_property_owner_can_read_own_financial_history_but_not_post(rig):
     r = rig
-    r.fund("1.00")
+    r.fund("5.00")
     actor = Principal(OWNER.uid, Role.OWNER, int(r.at.timestamp()))
     bill = r.consume(100)
     debit = r.repo.records["billingAssessments", bill["last_assessment_id"]]
@@ -311,7 +314,44 @@ def test_removed_property_owner_can_read_own_financial_history_but_not_post(rig)
     r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)
     point = r.repo.records["monitoringPoints", r.point["id"]]
     r.management.bind_device(OWNER, point["id"], None, point["version"])
+    review = r.management.property_deletion_status(OWNER, r.property["id"])
+    assert review["can_delete"] and review["dependencies"]["available_funds"]
+    financial = {
+        key: deepcopy(value)
+        for key, value in r.repo.records.items()
+        if key[0] in {"wallets", "ledgerTransactions", "walletTransactions", "billingPeriods"}
+    }
     r.management.remove_property(OWNER, r.property["id"], 1)
+    assert all(r.repo.records[key] == value for key, value in financial.items())
+    assert r.management.list_properties(OWNER, 20, None)["items"] == []
+    assert r.wallets.homes(OWNER, 20, None)["items"] == []
+    archived = r.management.list_archived_properties(OWNER, 20, None)["items"]
+    assert len(archived) == 1
+    assert archived[0]["id"] == r.property["id"]
+    assert archived[0]["retained_balance_sen"] == 400
+    assert archived[0]["home_wallet_id"] == r.home["id"]
+    other_owner = Principal("owner-b", Role.OWNER)
+    assert r.management.list_archived_properties(other_owner, 20, None)["items"] == []
+    with pytest.raises(AppError):
+        r.management.list_archived_properties(TENANT, 20, None)
+    assert r.billing.bills(OWNER, r.property["id"])["items"][0]["id"] == bill["id"]
+    assert r.billing.bill(OWNER, r.property["id"], bill["id"])["collected_sen"] == 100
+    for unauthorized in (TENANT, other_owner):
+        with pytest.raises(AppError):
+            r.billing.bills(unauthorized, r.property["id"])
+        with pytest.raises(AppError):
+            r.wallets.detail(unauthorized, r.home["id"])
+    with pytest.raises(AppError):
+        r.billing.evaluate(OWNER, r.property["id"])
+    with pytest.raises(AppError):
+        r.wallets.topup(
+            OWNER,
+            {
+                "destination_wallet_id": r.home["id"],
+                "amount": "1.00",
+                "idempotency_key": "archive_topup_denied_01",
+            },
+        )
     assert len(r.wallets.history(OWNER, r.home["id"], 20, None)["items"]) == 2
     assert (
         r.wallets.receipt(OWNER, debit["transaction_id"])["transaction_id"]
@@ -319,8 +359,7 @@ def test_removed_property_owner_can_read_own_financial_history_but_not_post(rig)
     )
     with pytest.raises(AppError):
         r.wallets.history(TENANT, r.home["id"], 20, None)
-    with pytest.raises(AppError):
-        r.wallets.detail(OWNER, r.home["id"])
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 400
     with pytest.raises(AppError):
         r.wallets.adjustment(
             actor,
@@ -332,6 +371,33 @@ def test_removed_property_owner_can_read_own_financial_history_but_not_post(rig)
                 "idempotency_key": "forbidden_after_delete",
             },
         )
+
+
+def test_archived_property_endpoint_uses_current_owner_and_finance_configuration(rig):
+    r = rig
+    r.fund("5.00")
+    point = r.repo.records["monitoringPoints", r.point["id"]]
+    r.management.bind_device(OWNER, point["id"], None, point["version"])
+    r.management.remove_property(OWNER, r.property["id"], 1)
+    identity = FixtureIdentity()
+    for enabled in (True, False):
+        settings = r.settings.model_copy(update={"financial_simulation": enabled})
+        with TestClient(
+            create_app(
+                settings, verifier=identity, identities=identity, management_repository=r.repo
+            )
+        ) as client:
+            path = "/api/v1/properties/archived"
+            response = client.get(path, headers={"Authorization": "Bearer owner-a"})
+            assert response.status_code == 200
+            archived = response.json()["items"][0]
+            assert archived["id"] == r.property["id"]
+            assert archived["retained_balance_sen"] == (500 if enabled else None)
+            assert archived["home_wallet_id"] == (r.home["id"] if enabled else None)
+            assert (
+                client.get(path, headers={"Authorization": "Bearer owner-b"}).json()["items"] == []
+            )
+            assert client.get(path, headers={"Authorization": "Bearer tenant-a"}).status_code == 403
 
 
 def test_unverified_pilot_cannot_be_treated_as_safe_restore_evidence(rig):

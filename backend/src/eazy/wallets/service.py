@@ -140,7 +140,11 @@ class WalletService:
                     after=cursor,
                 )
                 next_cursor = points[page_limit - 1]["id"] if len(points) > page_limit else None
-                points = points[:page_limit]
+                points = [
+                    point
+                    for point in points[:page_limit]
+                    if point.get("lifecycle", "ACTIVE") == "ACTIVE"
+                ]
             else:
                 # Page tenancies first; at most 50 explicit point grants per tenancy.
                 leases = tx.find(
@@ -167,7 +171,7 @@ class WalletService:
         return self.run(p, read)
 
     def detail(self, p: Principal, key: str) -> Record:
-        return self.run(p, lambda tx, now: self.authorized(tx, p, key))
+        return self.run(p, lambda tx, now: self.historical_wallet(tx, p, key))
 
     def operation(
         self, tx: UnitOfWork, p: Principal, kind: str, body: Record, now: str
@@ -533,6 +537,7 @@ class WalletService:
                 if (
                     point["property_id"] == prop["id"]
                     and prop.get("monitoring_point_id") == point["id"]
+                    and point["owner_uid"] == p.uid
                 ):
                     return wallet
         return self.authorized(tx, p, key)

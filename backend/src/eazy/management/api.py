@@ -6,6 +6,7 @@ from eazy.api import current_principal
 from eazy.domain import Principal
 from eazy.management.models import (
     ApproveJoin,
+    ArchivedPropertyView,
     AssignDevice,
     BindingView,
     DeviceEdit,
@@ -34,6 +35,7 @@ from eazy.management.models import (
 )
 from eazy.management.ports import Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
+from eazy.wallets.service import WalletService
 
 router = APIRouter()
 Actor = Annotated[Principal, Depends(current_principal)]
@@ -55,6 +57,18 @@ def properties(p: Actor, s: Service, limit: Limit = 20, cursor: EntityId | None 
 @router.post("/properties", response_model=PropertyView, status_code=201)
 def create_property(body: PropertyRegistration, p: Actor, s: Service) -> Record:
     return s.create_property(p, body.model_dump())
+
+
+@router.get("/properties/archived", response_model=Page[ArchivedPropertyView])
+def archived_properties(
+    p: Actor, s: Service, request: Request, limit: Limit = 20, cursor: EntityId | None = None
+) -> Record:
+    settings = request.app.state.settings
+    if settings.financial_simulation:
+        WalletService(s.repository, settings).guard()
+    return s.list_archived_properties(
+        p, limit, cursor, include_financial=settings.financial_simulation
+    )
 
 
 @router.get("/properties/{key}/point", response_model=PointView)

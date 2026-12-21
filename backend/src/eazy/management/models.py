@@ -111,6 +111,12 @@ class PropertyView(Entity):
     lifecycle: Literal["ACTIVE", "REMOVED"] = "ACTIVE"
 
 
+class ArchivedPropertyView(PropertyView):
+    removed_at: str
+    home_wallet_id: str | None = None
+    retained_balance_sen: int | None = None
+
+
 class PropertyDeletionStatus(BaseModel):
     property_id: str
     property_version: int

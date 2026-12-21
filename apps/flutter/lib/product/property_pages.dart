@@ -301,6 +301,14 @@ class V2Properties extends StatelessWidget {
             label: const Text('Add Property'),
           ),
         ),
+        if (!home)
+          ListTile(
+            leading: const Icon(Icons.archive_outlined),
+            title: const Text('Archived Properties'),
+            subtitle: const Text('View retained balances and billing history'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => openV2<void>(context, V2ArchivedProperties(api: api)),
+          ),
         const SizedBox(height: 20),
         if (items.isEmpty)
           const SizedBox(
@@ -341,6 +349,78 @@ class V2Properties extends StatelessWidget {
           ),
       ];
     },
+  );
+}
+
+class V2ArchivedProperties extends StatelessWidget {
+  const V2ArchivedProperties({required this.api, super.key});
+  final ApiClient api;
+
+  @override
+  Widget build(BuildContext context) => V2Page(
+    title: 'Archived Properties',
+    load: () async => {'items': await api.records('properties/archived')},
+    content: (context, data, refresh) => [
+      const Notice(
+        'Archived properties retain their Home Wallet balance and billing history. Any refund is arranged directly by the Owner.',
+      ),
+      if ((data['items'] as List).isEmpty)
+        const SizedBox(
+          height: 220,
+          child: EmptyView(
+            title: 'No archived properties',
+            message: 'Properties you archive will appear here.',
+          ),
+        ),
+      for (final p in (data['items'] as List).cast<Data>())
+        SectionCard(
+          title: p['name'] as String,
+          icon: Icons.archive_outlined,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Archived ${formatMyt(p['removed_at'])}'),
+              if (p['retained_balance_sen'] is int)
+                MetricTile(
+                  'Retained Home Wallet balance',
+                  money(p['retained_balance_sen'] as int),
+                  'Archived balance',
+                  icon: Icons.account_balance_wallet_outlined,
+                  highlight: true,
+                ),
+              if (p['home_wallet_id'] != null)
+                ListTile(
+                  title: const Text('Transaction history'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => openV2<void>(
+                    context,
+                    WalletHistoryPage(
+                      api: api,
+                      walletId: p['home_wallet_id'] as String,
+                      consumer: true,
+                    ),
+                  ),
+                ),
+              if (!api.environment.isStaging &&
+                  (p['billing_mode'] == 'PREPAID' ||
+                      p['home_wallet_id'] != null))
+                ListTile(
+                  title: const Text('Electricity bills'),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => openV2<void>(
+                    context,
+                    V2Bills(
+                      api: api,
+                      propertyId: p['id'] as String,
+                      owner: true,
+                      archived: true,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+    ],
   );
 }
 
@@ -807,11 +887,8 @@ class V2PropertySettings extends StatelessWidget {
         ),
       ),
       ListTile(
-        leading: Icon(
-          Icons.delete_outline,
-          color: Theme.of(context).colorScheme.error,
-        ),
-        title: const Text('Delete Property'),
+        leading: const Icon(Icons.archive_outlined),
+        title: const Text('Archive Property'),
         onTap: () async {
           final review = await perform(
             context,
@@ -825,7 +902,7 @@ class V2PropertySettings extends StatelessWidget {
               builder: (c) => AlertDialog(
                 title: const Text('Resolve dependencies first'),
                 content: const Text(
-                  'Remove active tenants, disconnect the meter, address credit and outstanding bills, and resolve pending requests. History will be retained.',
+                  'Remove active tenants, disconnect the meter, settle outstanding bills and resolve pending requests. Any remaining Home Wallet credit may be retained.',
                 ),
                 actions: [
                   TextButton(
@@ -839,8 +916,8 @@ class V2PropertySettings extends StatelessWidget {
           }
           final accepted = await confirm(
             context,
-            'Delete "${p['name']}"?',
-            'This removes the Property from normal lists. Required historical records are retained.',
+            'Archive "${p['name']}"?',
+            'The Property will move to Archived Properties. Its Home Wallet balance, bills and transaction history will be preserved. Any refund is arranged directly by you.',
           );
           if (accepted == null || !context.mounted) return;
           final removed = await perform(
@@ -1270,11 +1347,13 @@ class V2Bills extends StatelessWidget {
     required this.api,
     required this.propertyId,
     required this.owner,
+    this.archived = false,
     super.key,
   });
   final ApiClient api;
   final String propertyId;
   final bool owner;
+  final bool archived;
   @override
   Widget build(BuildContext context) => V2Page(
     title: 'Electricity Bills',
@@ -1290,29 +1369,32 @@ class V2Bills extends StatelessWidget {
       const Notice(
         'EaZy Demo bills use valid recorded usage and are not official TNB bills. Missing consumption is not assumed to be zero.',
       ),
-      MetricTile(
-        'Unpaid closed bills',
-        money(outstandingTotal((data['items'] as List).cast<Data>())),
-        'Select the monthly bills you want to pay',
-        icon: Icons.receipt_long_outlined,
-        highlight: true,
-      ),
-      FilledButton(
-        onPressed: outstandingTotal((data['items'] as List).cast<Data>()) == 0
-            ? null
-            : () async {
-                await openV2<void>(
-                  context,
-                  V2OutstandingPayments(
-                    api: api,
-                    propertyId: propertyId,
-                    owner: owner,
-                  ),
-                );
-                refresh();
-              },
-        child: const Text('Pay outstanding bills'),
-      ),
+      if (archived) const Notice('Archived billing history is read-only.'),
+      if (!archived)
+        MetricTile(
+          'Unpaid closed bills',
+          money(outstandingTotal((data['items'] as List).cast<Data>())),
+          'Select the monthly bills you want to pay',
+          icon: Icons.receipt_long_outlined,
+          highlight: true,
+        ),
+      if (!archived)
+        FilledButton(
+          onPressed: outstandingTotal((data['items'] as List).cast<Data>()) == 0
+              ? null
+              : () async {
+                  await openV2<void>(
+                    context,
+                    V2OutstandingPayments(
+                      api: api,
+                      propertyId: propertyId,
+                      owner: owner,
+                    ),
+                  );
+                  refresh();
+                },
+          child: const Text('Pay outstanding bills'),
+        ),
       if ((data['items'] as List).isEmpty)
         const Text(
           'No electricity assessments or bills yet. A valid source and an effective price are required.',
@@ -1331,7 +1413,7 @@ class V2Bills extends StatelessWidget {
               ),
               subtitle: Text(
                 "${bill['status'] == 'OPEN'
-                    ? 'Current assessment'
+                    ? (archived ? 'Last assessment' : 'Current assessment')
                     : payableBill(Map<String, Object?>.from(bill as Map))
                     ? 'Unpaid'
                     : 'Paid'} · ${displayQuantity(bill['observed_kwh'], 'kWh')}\nPaid ${money(bill['collected_sen'] as int)} · Outstanding ${money(bill['outstanding_sen'] as int)}${bill['due_at'] == null ? '' : '\nDue ${formatMyt(bill['due_at'])}'}",
@@ -1349,7 +1431,9 @@ class V2Bills extends StatelessWidget {
                     MetricTile(
                       detail['status'] == 'CLOSED'
                           ? 'Amount due'
-                          : 'Current unpaid usage',
+                          : (archived
+                                ? 'Unpaid at archive'
+                                : 'Current unpaid usage'),
                       money(detail['outstanding_sen'] as int),
                       '${formatMonth(detail['period_key'])} · ${detail['due_at'] == null ? 'Monthly assessment' : 'Due ${formatMyt(detail['due_at'])}'}',
                       icon: Icons.receipt_long_outlined,
@@ -1405,7 +1489,9 @@ class V2Bills extends StatelessWidget {
                           ? (detail['outstanding_sen'] as int) == 0
                                 ? 'Paid'
                                 : 'Unpaid'
-                          : 'Current assessment',
+                          : (archived
+                                ? 'Last assessment'
+                                : 'Current assessment'),
                       warning: detail['overdue'] == true,
                     ),
                     const SizedBox(height: 20),

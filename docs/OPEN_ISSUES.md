@@ -273,7 +273,8 @@ outstanding-payment workflow. The following V2 validation items remain open.
 
 - Verify and record each future applicable monthly AFA notice before finalizing
   that month's affected bills, and validate any new tariff or protection rules.
-- Decide the Property archive/refund workflow where Home Wallet credit remains.
-  The existing zero-balance restriction on deletion applies until approved.
 - Complete full Firebase emulator contention, native application and eventual
   deployment validation before release.
+
+Property archiving with remaining Home Wallet credit is approved and implemented.
+The Owner retains access to balance and history and independently arranges any refund.

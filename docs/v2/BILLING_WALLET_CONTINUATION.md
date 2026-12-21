@@ -103,6 +103,14 @@ describe a Flutter-rendered authenticated application.
   adding prior-month recovery for an aggregate that had never been assessed.
   Full emulator contention acceptance and Windows native compilation remain
   open. No live wallet, utility account, cloud or physical device was used.
-- A Property with remaining Home Wallet credit still follows the existing
-  zero-balance deletion restriction. An archive/refund policy is awaiting the
-  Owner workflow decision; no manual balance adjustment is reintroduced.
+- The user approved archiving Properties with remaining Home Wallet credit.
+  The exact retained balance, monthly bills and transaction history remain
+  visible to the Owner in Archived Properties. The Owner makes any refund
+  arrangements independently. Outstanding debts and active dependencies must
+  still be resolved before archiving. Archived wallets are unavailable for new
+  postings and are excluded from the active wallet list. Existing open
+  assessments remain available as the last recorded assessment; archiving
+  stops subsequent billing assessments. The archived finance view is read-only.
+  Verification: 94 focused backend tests, 17 V2 Flutter widget tests (including
+  a retained balance and bill history at 390-pixel width), Flutter analysis,
+  Ruff, mypy and the targeted Firebase funding/archiving race passed.

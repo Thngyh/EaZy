@@ -397,7 +397,7 @@ class DemoBilling:
         self.wallets.guard()
 
         def read(tx: UnitOfWork) -> Record:
-            self.management.effective_point(tx, actor, property_id)
+            self.management.historical_point(tx, actor, property_id)
             return self.management.page(
                 tx.find(
                     "billingPeriods", {"property_id": property_id}, limit=limit + 1, after=cursor
@@ -411,7 +411,7 @@ class DemoBilling:
         self.wallets.guard()
 
         def read(tx: UnitOfWork) -> Record:
-            self.management.effective_point(tx, actor, property_id)
+            self.management.historical_point(tx, actor, property_id)
             value = self.management.required(tx, "billingPeriods", identifier)
             if value["property_id"] != property_id:
                 fail("NOT_FOUND", "Bill was not found.", 404)
