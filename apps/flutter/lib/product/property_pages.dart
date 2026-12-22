@@ -1023,6 +1023,28 @@ class V2Tenants extends StatefulWidget {
 
 class _V2TenantsState extends State<V2Tenants> {
   String? code;
+
+  ButtonStyle actionStyle({required bool positive}) =>
+      ElevatedButton.styleFrom(
+        backgroundColor: positive ? EaZyColors.success : EaZyColors.dangerSoft,
+        foregroundColor: positive ? Colors.white : EaZyColors.danger,
+        shadowColor: EaZyColors.ink.withValues(alpha: 0.28),
+        elevation: 1,
+        minimumSize: const Size(48, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ).copyWith(
+        elevation: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return 0;
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused)) {
+            return 5;
+          }
+          return states.contains(WidgetState.pressed) ? 2 : 1;
+        }),
+      );
+
   @override
   Widget build(BuildContext context) => V2Page(
     title: 'Join Code',
@@ -1078,40 +1100,60 @@ class _V2TenantsState extends State<V2Tenants> {
       const Text('Requests'),
       for (final request in data['requests'] as List)
         if (request['status'] == 'PENDING')
-          ListTile(
-            title: const Text('Tenant access request'),
-            subtitle: Text('User ID: ${request['tenant_uid']}'),
-            trailing: Wrap(
-              children: [
-                TextButton(
-                  onPressed: () async {
-                    await perform(
-                      context,
-                      () => widget.api.request(
-                        'POST',
-                        "join-requests/${request['id']}/approve",
-                        body: {},
-                      ),
-                    );
-                    refresh();
-                  },
-                  child: const Text('Approve'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Tenant access request'),
+                      subtitle: Text('User ID: ${request['tenant_uid']}'),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: [
+                        ElevatedButton(
+                          style: actionStyle(positive: true),
+                          onPressed: () async {
+                            await perform(
+                              context,
+                              () => widget.api.request(
+                                'POST',
+                                "join-requests/${request['id']}/approve",
+                                body: {},
+                              ),
+                            );
+                            refresh();
+                          },
+                          child: const Text('Approve'),
+                        ),
+                        ElevatedButton(
+                          style: actionStyle(positive: false),
+                          onPressed: () async {
+                            await perform(
+                              context,
+                              () => widget.api.request(
+                                'POST',
+                                "join-requests/${request['id']}/reject",
+                                body: {},
+                              ),
+                            );
+                            refresh();
+                          },
+                          child: const Text('Reject'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                TextButton(
-                  onPressed: () async {
-                    await perform(
-                      context,
-                      () => widget.api.request(
-                        'POST',
-                        "join-requests/${request['id']}/reject",
-                        body: {},
-                      ),
-                    );
-                    refresh();
-                  },
-                  child: const Text('Reject'),
-                ),
-              ],
+              ),
             ),
           ),
       const Divider(),
@@ -1123,7 +1165,8 @@ class _V2TenantsState extends State<V2Tenants> {
             "User ID: ${tenant['tenant_uid']}\nJoined ${formatMyt(tenant['created_at'])} · ${tenant['status']}",
           ),
           trailing: tenant['status'] == 'ACTIVE'
-              ? TextButton(
+              ? ElevatedButton(
+                  style: actionStyle(positive: false),
                   onPressed: () async {
                     if (await confirm(
                               context,
@@ -2378,7 +2421,10 @@ class V2Account extends StatelessWidget {
         const Divider(),
         ListTile(
           leading: const Icon(Icons.logout),
-          title: const Text('Log Out'),
+          title: const Text(
+            'Log Out',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           onTap: () async {
             await perform(context, () async {
               await identity.signOut();

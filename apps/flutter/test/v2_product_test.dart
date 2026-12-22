@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:eazy/app.dart';
@@ -8,6 +9,7 @@ import 'package:eazy/product/property_pages.dart';
 import 'package:eazy/product/support_page.dart';
 import 'package:eazy/wallets/wallets.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -93,6 +95,7 @@ void main() {
     'Transfer selects a named Property and directly renders the downloadable receipt',
     (tester) async {
       final posted = <Map<String, dynamic>>[];
+      final response = Completer<http.Response>();
       final record = <String, Object?>{
         'transaction_id': 'a' * 64,
         'receipt_id': 'a' * 64,
@@ -110,11 +113,7 @@ void main() {
         client: MockClient((request) async {
           if (request.method == 'POST') {
             posted.add(jsonDecode(request.body) as Map<String, dynamic>);
-            return reply({
-              'id': 'a' * 64,
-              'receipt_id': 'a' * 64,
-              'status': 'posted',
-            });
+            return response.future;
           }
           return reply(record);
         }),
@@ -141,6 +140,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField).first, '5');
       await tester.tap(find.text('Confirm simulated operation'));
+      await tester.pump();
+      expect(find.text('Submitting…'), findsOneWidget);
+      expect(find.text('Pending'), findsNothing);
+      response.complete(
+        reply({'id': 'a' * 64, 'receipt_id': 'a' * 64, 'status': 'posted'}),
+      );
       await tester.pumpAndSettle();
       expect(posted.single['destination_wallet_id'], 'b' * 64);
       expect(find.text('Transfer successful'), findsOneWidget);
@@ -149,11 +154,86 @@ void main() {
       expect(find.text('View receipt'), findsNothing);
       final pdf = await receiptPdf(record);
       expect(String.fromCharCodes(pdf.take(4)), '%PDF');
+      const channel = 'dev.flutter.pigeon.file_saver.FileSaverHostApi.saveAs';
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var pickerCalls = 0;
+      messenger.setMockMessageHandler(channel, (message) async {
+        pickerCalls++;
+        return const StandardMessageCodec().encodeMessage(<Object?>[
+          'receipt.pdf',
+        ]);
+      });
+      addTearDown(() => messenger.setMockMessageHandler(channel, null));
+      expect(await downloadReceipt(record), isTrue);
+      expect(pickerCalls, 1);
+      messenger.setMockMessageHandler(
+        channel,
+        (_) async =>
+            const StandardMessageCodec().encodeMessage(<Object?>[null]),
+      );
+      expect(await downloadReceipt(record), isFalse);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
       api.close();
     },
   );
+
+  testWidgets('tenant management actions are buttons with hover elevation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = ApiClient(
+      LocalEnvironment(),
+      TestIdentity(),
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('/join-requests')) {
+          return reply(
+            page([
+              {
+                'id': 'request',
+                'status': 'PENDING',
+                'tenant_uid': 'tenant-123',
+              },
+            ]),
+          );
+        }
+        return reply(
+          page([
+            {
+              'id': 'tenancy',
+              'username': 'Tenant A',
+              'tenant_uid': 'tenant-123',
+              'status': 'ACTIVE',
+              'created_at': '2026-12-22T00:00:00Z',
+              'version': 1,
+            },
+          ]),
+        );
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: V2Tenants(api: api, propertyId: 'a' * 32),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final name in ['Approve', 'Reject', 'Remove']) {
+      final button = tester.widget<ElevatedButton>(
+        find.widgetWithText(ElevatedButton, name),
+      );
+      expect(
+        button.style!.elevation!.resolve({WidgetState.hovered}),
+        greaterThan(button.style!.elevation!.resolve({})!),
+      );
+    }
+    expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
+    api.close();
+  });
 
   testWidgets(
     'Archived properties expose retained balance and read-only bills',

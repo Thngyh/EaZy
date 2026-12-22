@@ -1,13 +1,17 @@
 import 'dart:convert';
 
 import 'package:eazy/alerts/alerts.dart';
+import 'package:eazy/core/api_client.dart';
+import 'package:eazy/core/environment.dart';
 import 'package:eazy/reports/reports.dart';
 import 'package:eazy/product/feature_pages.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 
 import 'management_test.dart' show apiWith, host, json;
+import 'staging_test.dart' show stagingValues, FakeIdentity, healthValues;
 
 Map<String, Object?> preview() => {
   'period_key': '2026-11',
@@ -53,6 +57,71 @@ void size(WidgetTester t, double width) {
 }
 
 void main() {
+  testWidgets(
+    'Spark usage retains successful sections when the cost API times out',
+    (t) async {
+      size(t, 1200);
+      final env = StagingEnvironment({
+        ...stagingValues(android: true),
+        'FIREBASE_PROJECT_ID': 'eazy-staging-4aca4',
+        'EAZY_STAGING_PROJECT_ID': 'eazy-staging-4aca4',
+        'FIREBASE_AUTH_DOMAIN': 'eazy-staging-4aca4.firebaseapp.com',
+        'EAZY_API_BASE_URL': 'https://192.168.0.2:18443/api/v1',
+        'EAZY_SPARK_LOCAL': 'true',
+        'EAZY_SPARK_CA_CERTIFICATE': 'YQ==',
+      });
+      var failCost = true;
+      final api = ApiClient(
+        env,
+        FakeIdentity(),
+        client: MockClient((request) async {
+          final path = request.url.path;
+          if (path.endsWith('/health')) {
+            return json({...healthValues(), 'project_id': env.projectId});
+          }
+          if (path.endsWith('/preview')) {
+            return failCost
+                ? json({
+                    'error': {'code': 'DATABASE_UNAVAILABLE'},
+                  }, 503)
+                : json(preview());
+          }
+          if (path.endsWith('/live')) {
+            return json({
+              'freshness': 'FRESH',
+              'quality': 'ACCEPTED',
+              'latest': {'power_w': '600'},
+            });
+          }
+          return json({'items': <Object?>[], 'next_cursor': null});
+        }),
+      );
+      await t.pumpWidget(
+        host(ReportsPage(api: api, pointId: 'point', consumer: true)),
+      );
+      await t.pumpAndSettle();
+      expect(find.text('600 W'), findsOneWidget);
+      expect(
+        find.text(
+          'Cost estimate is temporarily unavailable. Refresh report to retry.',
+        ),
+        findsOneWidget,
+      );
+      failCost = false;
+      await t.tap(find.byTooltip('Refresh report'));
+      await t.pumpAndSettle();
+      expect(find.text('600 W'), findsOneWidget);
+      expect(
+        find.text(
+          'Cost estimate is temporarily unavailable. Refresh report to retry.',
+        ),
+        findsNothing,
+      );
+      await t.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+
   testWidgets(
     'property picker exposes a separate actionable accessible control',
     (t) async {
