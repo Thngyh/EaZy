@@ -83,7 +83,7 @@ class _OverviewPageState extends State<OverviewPage> {
                 ),
             ],
           ),
-          if (widget.api.environment.isStaging)
+          if (!widget.api.environment.simulationEnabled)
             const Padding(
               padding: EdgeInsets.only(bottom: 20),
               child: Notice('Finance unavailable in Staging'),
@@ -249,7 +249,7 @@ class _OverviewPageState extends State<OverviewPage> {
                   label: const Text('Open point reports'),
                 ),
               ),
-              if (!widget.api.environment.isStaging)
+              if (widget.api.environment.simulationEnabled)
                 SectionCard(
                   title: owner ? 'Point rules & alerts' : 'Your point alerts',
                   subtitle: owner

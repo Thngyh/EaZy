@@ -85,6 +85,7 @@ def materialize(repository: ManagementRepository, budget: int = 5) -> int:
                             "channel": "MOCK_ONLY",
                             "delivery_status": "READY",
                             "external_delivery": False,
+                            "push_state": "READY",
                         },
                     )
                     created += 1

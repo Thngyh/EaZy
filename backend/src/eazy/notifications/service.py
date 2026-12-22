@@ -245,6 +245,7 @@ class Notifications:
                             "read_at": None,
                             "channel": "MOCK_ONLY",
                             "delivery_status": "READY",
+                            "push_state": "READY",
                             "attempts": 0,
                             "next_attempt_at": None,
                             "lease_token": None,
@@ -267,7 +268,11 @@ class Notifications:
 
     @staticmethod
     def public(row: Record) -> Record:
-        return {k: v for k, v in row.items() if k not in {"recipient_uid", "lease_token"}}
+        return {
+            k: v
+            for k, v in row.items()
+            if k not in {"recipient_uid", "lease_token"} and not k.startswith("push_")
+        }
 
     def mine(self, tx: UnitOfWork, actor: Principal, point: str, identifier: str) -> Record:
         self.management.authorized(tx, actor, "monitoring_point", point)
@@ -374,18 +379,30 @@ class Notifications:
             )
             page = self.management.page(rows, limit)
             visible = []
+            scope_access: dict[tuple[str, str], bool] = {}
             for row in page["items"]:
+                if row.get("property_id"):
+                    scope = ("property", row["property_id"])
+                elif row.get("monitoring_point_id"):
+                    scope = ("monitoring_point", row["monitoring_point_id"])
+                else:
+                    visible.append(self.public(row))
+                    continue
+                if scope in scope_access:
+                    if scope_access[scope]:
+                        visible.append(self.public(row))
+                    continue
                 try:
-                    if row.get("property_id"):
-                        self.management.property(tx, actor, row["property_id"])
-                    elif row.get("monitoring_point_id"):
-                        self.management.authorized(
-                            tx, actor, "monitoring_point", row["monitoring_point_id"]
-                        )
+                    if scope[0] == "property":
+                        self.management.property(tx, actor, scope[1])
+                    else:
+                        self.management.authorized(tx, actor, scope[0], scope[1])
+                    scope_access[scope] = True
                     visible.append(self.public(row))
                 except AppError as error:
                     if error.status not in {403, 404}:
                         raise
+                    scope_access[scope] = False
             page["items"] = visible
             page["external_delivery"] = False
             return page

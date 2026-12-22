@@ -28,11 +28,13 @@ class WalletService:
 
     def guard(self) -> None:
         s = self.settings
-        if (
-            not s.financial_simulation
-            or s.environment not in {"development", "test"}
-            or not s.use_emulators
-            or not s.project_id.startswith("demo-")
+        if not s.financial_simulation or not (
+            s.simulation_profile
+            or (
+                s.environment in {"development", "test"}
+                and s.use_emulators
+                and s.project_id.startswith("demo-")
+            )
         ):
             fail("SIMULATION_DISABLED", "Financial simulation is not enabled.", 403)
 

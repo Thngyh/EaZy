@@ -88,7 +88,7 @@ class _ControlDemoPageState extends State<ControlDemoPage> {
   String get base =>
       'monitoring-points/${widget.pointId}/demonstrations/control';
   bool get local =>
-      {'development', 'test'}.contains(widget.api.environment.name) &&
+      widget.api.environment.simulationEnabled &&
       widget.api.environment.controlDemoEnabled;
 
   @override

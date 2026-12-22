@@ -32,12 +32,7 @@ def capabilities(request: Request, _actor: Actor) -> Record:
 
 def configured(request: Request) -> ControlDemonstrations | None:
     config = request.app.state.settings
-    if (
-        config.control_demo_enabled is not True
-        or config.environment not in {"development", "test"}
-        or not config.use_emulators
-        or config.project_id != "demo-eazy-local"
-    ):
+    if config.control_demo_enabled is not True or not config.simulation_profile:
         return None
     try:
         config.validate_profile()

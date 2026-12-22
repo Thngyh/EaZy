@@ -12,6 +12,7 @@ import '../design/states.dart';
 import '../design/theme.dart';
 import '../management/management.dart'
     show Data, JoinPage, confirm, failure, perform;
+import '../notifications/push_client.dart';
 import '../pricing/pricing.dart';
 import '../alerts/alerts.dart';
 import '../reports/reports.dart';
@@ -68,19 +69,21 @@ Future<Data> propertyOverview(
   ApiClient api,
   Data p, {
   required bool owner,
+  bool includeAnalysis = true,
 }) async {
   final id = p['id'] as String;
   final point = await api.request('GET', 'properties/$id/point');
   final base = "monitoring-points/${point['id']}";
   final live = await api.request('GET', '$base/live');
   final preview = await api.request('GET', '$base/billing/preview');
-  final analysis = api.environment.analysisEnabled
+  final analysis = includeAnalysis && api.environment.analysisEnabled
       ? await api.request('GET', '$base/analysis')
       : null;
-  final alerts = api.environment.isStaging
+  final alerts = !api.environment.simulationEnabled
       ? <Data>[]
       : await api.records('$base/alerts');
-  final wallets = p['billing_mode'] == 'PREPAID' && !api.environment.isStaging
+  final wallets =
+      p['billing_mode'] == 'PREPAID' && api.environment.simulationEnabled
       ? (await api.records('wallets/home'))
             .where((w) => w['property_id'] == id)
             .toList()
@@ -152,10 +155,17 @@ class V2Page extends StatefulWidget {
 class _V2PageState extends State<V2Page> {
   late Future<Data> pending;
   Timer? timer;
+  bool loading = false;
+
+  Future<Data> load() {
+    loading = true;
+    return Future.sync(widget.load).whenComplete(() => loading = false);
+  }
+
   @override
   void initState() {
     super.initState();
-    pending = widget.load();
+    pending = load();
     pending.ignore();
     timer = Timer.periodic(const Duration(seconds: 15), (_) {
       if (mounted) refresh();
@@ -163,8 +173,8 @@ class _V2PageState extends State<V2Page> {
   }
 
   void refresh() {
-    if (mounted) {
-      final next = widget.load();
+    if (mounted && !loading) {
+      final next = load();
       next.ignore(); // Revocation may dispose this page before FutureBuilder subscribes.
       setState(() {
         pending = next;
@@ -361,7 +371,7 @@ class V2ArchivedProperties extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (!api.environment.isStaging &&
+              if (api.environment.simulationEnabled &&
                   (p['billing_mode'] == 'PREPAID' ||
                       p['home_wallet_id'] != null))
                 ListTile(
@@ -690,7 +700,7 @@ class V2PropertyDetail extends StatelessWidget {
             ),
           ),
         ),
-        if (!api.environment.isStaging)
+        if (api.environment.simulationEnabled)
           ListTile(
             title: Text(owner ? 'Usage Alerts and Rules' : 'Usage Alerts'),
             trailing: const Icon(Icons.chevron_right),
@@ -714,7 +724,8 @@ class V2PropertyDetail extends StatelessWidget {
               V2Tenants(api: api, propertyId: propertyId),
             ),
           ),
-        if (p['billing_mode'] == 'PREPAID' && !api.environment.isStaging) ...[
+        if (p['billing_mode'] == 'PREPAID' &&
+            api.environment.simulationEnabled) ...[
           ListTile(
             leading: const Icon(Icons.power_settings_new_outlined),
             title: const Text('Electricity Supply'),
@@ -1082,7 +1093,7 @@ class V2WalletDirectory extends StatelessWidget {
     title: 'Wallet',
     load: () async => {'items': await api.records('properties')},
     content: (context, data, refresh) => [
-      if (api.environment.isStaging)
+      if (!api.environment.simulationEnabled)
         const Notice('Wallet is unavailable in Staging.')
       else ...[
         if (!owner)
@@ -1208,7 +1219,7 @@ class V2Wallet extends StatelessWidget {
         List<Data> homes = [];
         var homeUnavailable = false;
         try {
-          if (!api.environment.isStaging) {
+          if (api.environment.simulationEnabled) {
             homes = await api.records('wallets/home');
           }
         } on ApiFailure {
@@ -1220,7 +1231,7 @@ class V2Wallet extends StatelessWidget {
           'home_unavailable': homeUnavailable,
         };
       }
-      final homes = api.environment.isStaging
+      final homes = !api.environment.simulationEnabled
           ? <Data>[]
           : await api.records('wallets/home');
       final matches = homes.where((w) => w['property_id'] == propertyId);
@@ -2086,7 +2097,7 @@ class V2Inbox extends StatelessWidget {
   final ApiClient api;
   final bool owner;
   @override
-  Widget build(BuildContext context) => api.environment.isStaging
+  Widget build(BuildContext context) => !api.environment.simulationEnabled
       ? Scaffold(
           appBar: AppBar(title: const Text('Notifications')),
           body: const Center(
@@ -2102,7 +2113,12 @@ class V2Inbox extends StatelessWidget {
             if (owner) {
               for (final p in await api.records('properties')) {
                 if (p['schema_version'] != 2) continue;
-                final overview = await propertyOverview(api, p, owner: true);
+                final overview = await propertyOverview(
+                  api,
+                  p,
+                  owner: true,
+                  includeAnalysis: false,
+                );
                 attention.addAll(
                   (overview['attention'] as List).cast<String>(),
                 );
@@ -2122,19 +2138,17 @@ class V2Inbox extends StatelessWidget {
             return [
               SwitchListTile(
                 title: const Text('Push notifications'),
-                subtitle: const Text(
-                  'Save your preference. Background delivery requires Firebase setup.',
+                subtitle: Text(
+                  api.environment.sparkLocal
+                      ? 'Receive updates when EaZy is in the background on Android.'
+                      : 'Save your preference. Background delivery requires Firebase setup.',
                 ),
                 value: (data['push'] as Data)['enabled'] == true,
                 onChanged: (enabled) async {
-                  await perform(
-                    context,
-                    () => api.request(
-                      'PATCH',
-                      'notifications/push-preference',
-                      body: {'enabled': enabled},
-                    ),
-                  );
+                  await perform(context, () async {
+                    await setPushPreference(api, enabled);
+                    return <String, Object?>{};
+                  });
                   refresh();
                 },
               ),

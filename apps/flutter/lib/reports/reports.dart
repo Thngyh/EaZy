@@ -89,7 +89,7 @@ class _ReportsPageState extends State<ReportsPage> {
           '$base/billing/preview',
           query: {'period': monthKey},
         ),
-        if (!widget.api.environment.isStaging)
+        if (widget.api.environment.simulationEnabled)
           widget.api.request('GET', '$base/alerts', query: {'limit': '50'}),
         if (widget.consumer) widget.api.request('GET', '$base/live'),
       ]);
@@ -114,7 +114,7 @@ class _ReportsPageState extends State<ReportsPage> {
         ];
         cursor = results[0]['next_cursor'] as String?;
         if (widget.consumer) live = results.last;
-        alerts = widget.api.environment.isStaging
+        alerts = !widget.api.environment.simulationEnabled
             ? []
             : (results[2]['items'] as List)
                   .map((r) => Data.from(r as Map))

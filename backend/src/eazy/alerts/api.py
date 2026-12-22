@@ -16,7 +16,8 @@ Actor = Annotated[Principal, Depends(current_principal)]
 
 
 def service(request: Request) -> AlertService:
-    if request.app.state.settings.is_staging:
+    config = request.app.state.settings
+    if config.is_staging and not config.simulation_profile:
         raise AppError("ALERTS_LOCAL_ONLY", "Rule detection awaits cloud acceptance approval.", 403)
     return AlertService(request.app.state.management_repository)
 

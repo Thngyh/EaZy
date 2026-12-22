@@ -8,8 +8,10 @@ import firebase_admin
 import google.auth
 import requests
 from google.auth.compute_engine.credentials import Credentials as RuntimeCredentials
+from google.auth.impersonated_credentials import Credentials as ImpersonatedCredentials
 from google.auth.transport.requests import Request
 from google.cloud import firestore
+from google.oauth2.credentials import Credentials as UserCredentials
 
 from eazy.config import Settings
 from eazy.domain import AppError
@@ -47,7 +49,22 @@ class CloudRuntime:
         self.request = BoundedRequest(session=self.session)
         try:
             credential, project = google.auth.default(scopes=SCOPES, request=self.request)
-            if not isinstance(credential, RuntimeCredentials) or project != settings.project_id:
+            if settings.spark_local:
+                # Obtain short-lived credentials for only the configured staging service account.
+                # User ADC is used solely as the source of impersonation, never for data access.
+                if not isinstance(credential, UserCredentials) or project not in {
+                    None,
+                    settings.project_id,
+                }:
+                    raise ValueError("Spark staging requires local operator ADC")
+                assert settings.runtime_service_account is not None
+                credential = ImpersonatedCredentials(  # type: ignore[no-untyped-call]
+                    source_credentials=credential,
+                    target_principal=settings.runtime_service_account,
+                    target_scopes=[*SCOPES, "https://www.googleapis.com/auth/firebase.messaging"],
+                    lifetime=900,
+                )
+            elif not isinstance(credential, RuntimeCredentials) or project != settings.project_id:
                 raise ValueError("Unsupported runtime identity")
             self.credentials = credential
             self.credentials.refresh(self.request)  # type: ignore[no-untyped-call]

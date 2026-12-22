@@ -11,6 +11,7 @@ class FirebaseIdentityGateway
   FirebaseIdentityGateway(this.auth, {DateTime Function()? now})
     : _now = now ?? DateTime.now;
   final FirebaseAuth auth;
+  Future<void> Function()? beforeSignOut;
   final DateTime Function() _now;
   final _mailSent = <String, DateTime>{};
   final _mailPending = <String>{};
@@ -295,6 +296,11 @@ class FirebaseIdentityGateway
 
   @override
   Future<void> signOut() async {
+    try {
+      await beforeSignOut?.call();
+    } catch (_) {
+      // An unavailable notification transport must not prevent sign-out.
+    }
     await _accountOperation(auth.signOut);
     clearRegistrationDraft();
   }

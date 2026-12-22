@@ -91,6 +91,50 @@ class FakeBootstrap implements FirebaseBootstrap {
 }
 
 void main() {
+  test('Spark staging is pinned to the test project and private TLS API', () {
+    final values = {
+      ...stagingValues(android: true),
+      'FIREBASE_PROJECT_ID': 'eazy-staging-4aca4',
+      'EAZY_STAGING_PROJECT_ID': 'eazy-staging-4aca4',
+      'FIREBASE_AUTH_DOMAIN': 'eazy-staging-4aca4.firebaseapp.com',
+      'EAZY_API_BASE_URL': 'https://192.168.0.2:18443/api/v1',
+      'EAZY_SPARK_LOCAL': 'true',
+      'EAZY_SPARK_CA_CERTIFICATE': 'YQ==',
+      'EAZY_CONTROL_DEMO_ENABLED': 'true',
+      'EAZY_ANALYSIS_ENABLED': 'true',
+    };
+    final spark = StagingEnvironment(values);
+    expect(spark.sparkLocal, isTrue);
+    expect(spark.simulationEnabled, isTrue);
+    expect(spark.controlDemoEnabled, isTrue);
+    expect(spark.analysisEnabled, isTrue);
+    expect(StagingEnvironment(stagingValues()).simulationEnabled, isFalse);
+    expect(
+      () => StagingEnvironment({
+        ...values,
+        'EAZY_API_BASE_URL': 'https://api.example.test/api/v1',
+      }),
+      throwsArgumentError,
+    );
+    expect(
+      () => StagingEnvironment({
+        ...values,
+        'EAZY_API_BASE_URL': 'http://192.168.0.2:18443/api/v1',
+      }),
+      throwsArgumentError,
+    );
+    expect(
+      () =>
+          StagingEnvironment({...values}..remove('EAZY_SPARK_CA_CERTIFICATE')),
+      throwsArgumentError,
+    );
+    expect(
+      () =>
+          StagingEnvironment({...values, 'FIREBASE_PROJECT_ID': 'eazy-1d9af'}),
+      throwsArgumentError,
+    );
+  });
+
   test('explicit profiles accept Staging and preserve Local defaults', () {
     final config = AppEnvironment.fromValues(stagingValues());
     expect(config, isA<StagingEnvironment>());

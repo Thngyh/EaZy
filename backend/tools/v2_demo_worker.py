@@ -109,7 +109,7 @@ def meter_events(repository, actor, property_id, clock):
 def tick(repository, settings, resolve_role, verifier, clock=lambda: datetime.now(UTC)):
     wallets = WalletService(repository, settings, clock)
     wallets.guard()
-    if settings.project_id != "demo-eazy-local" or settings.is_staging:
+    if not settings.simulation_profile:
         raise ValueError("Only the explicitly isolated Local Demo project is allowed")
     outcomes = []
     try:
