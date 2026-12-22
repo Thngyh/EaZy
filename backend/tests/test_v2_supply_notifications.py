@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 from management_support import FixtureIdentity
 from test_v2_billing import BillingRig
-from test_v2_properties import OWNER, TENANT
+from test_v2_properties import OWNER, TENANT, registration
 
 from eazy.demonstrations.supply import SupplyPolicy
 from eazy.domain import AppError, Principal, Role
@@ -331,6 +331,33 @@ def test_worker_closes_unassessed_previous_month_when_it_resumes(rig):
     bill = r.billing.bills(OWNER, r.property["id"])["items"][0]
     assert bill["period_key"] == "2026-12" and bill["outstanding_sen"] == 100
     assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 500
+
+
+@pytest.mark.parametrize("code,status", [("INVALID_IDENTITY", 401), ("IDENTITY_UNAVAILABLE", 503)])
+def test_worker_isolates_unavailable_owner_and_keeps_other_properties_running(rig, code, status):
+    from backend.tools.v2_demo_worker import tick
+
+    r = rig
+    unavailable = Principal("unavailable-owner", Role.OWNER)
+    orphan = r.management.create_property(unavailable, registration("unavailable_owner_property"))
+    verifier = Principal("owner-b", Role.OWNER)
+    r.reading("102", 120)
+    r.fund("5.00")
+
+    def role(uid):
+        if uid == unavailable.uid:
+            raise AppError(code, "Synthetic identity failure", status)
+        return Role.OWNER if uid in {OWNER.uid, verifier.uid} else None
+
+    results = tick(r.repo, r.settings, role, verifier, r.clock)
+    assert {"component": "property", "blocked": code} in results
+    assert {"component": "billing", "status": "ASSESSED"} in results
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 400
+    assert not any(
+        row.get("property_id") == orphan["id"]
+        for (collection, _), row in r.repo.records.items()
+        if collection in {"wallets", "billingPeriods", "supplyPolicies"}
+    )
 
 
 def test_removed_property_owner_can_read_own_financial_history_but_not_post(rig):

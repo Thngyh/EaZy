@@ -129,7 +129,12 @@ def tick(repository, settings, resolve_role, verifier, clock=lambda: datetime.no
             )
         )
         for prop in props[:50]:
-            if resolve_role(prop["owner_uid"]) != Role.OWNER:
+            try:
+                owner_role = resolve_role(prop["owner_uid"])
+            except AppError as error:
+                outcomes.append({"component": "property", "blocked": error.code})
+                continue
+            if owner_role != Role.OWNER:
                 outcomes.append({"component": "property", "blocked": "OWNER_UNAVAILABLE"})
                 continue
             actor = Principal(prop["owner_uid"], Role.OWNER)
