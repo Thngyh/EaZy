@@ -19,14 +19,21 @@ import '../reports/reports.dart';
 import '../wallets/wallets.dart';
 import 'support_page.dart';
 
-Future<T?> openV2<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(
+Future<T?> openV2<T>(BuildContext context, Widget page) async {
+  final parent = context.findAncestorStateOfType<_V2PageState>();
+  parent?.coveredByPage = true;
+  try {
+    return await Navigator.of(context).push<T>(
       PageRouteBuilder<T>(
         pageBuilder: (_, _, _) => page,
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
       ),
     );
+  } finally {
+    parent?.coveredByPage = false;
+  }
+}
 
 Future<void> openHomeTransfer(
   BuildContext context,
@@ -76,9 +83,18 @@ Future<Data> propertyOverview(
   final base = "monitoring-points/${point['id']}";
   final live = await api.request('GET', '$base/live');
   final preview = await api.request('GET', '$base/billing/preview');
-  final analysis = includeAnalysis && api.environment.analysisEnabled
-      ? await api.request('GET', '$base/analysis')
-      : null;
+  Data? analysis;
+  if (includeAnalysis &&
+      api.environment.analysisEnabled &&
+      point['active_binding_id'] != null) {
+    try {
+      analysis = await api.request('GET', '$base/analysis');
+    } on ApiFailure catch (error) {
+      // Optional analysis should not block a usable property overview on a
+      // temporary network or server failure. Access denials still propagate.
+      if (error.status != 0 && error.status < 500) rethrow;
+    }
+  }
   final alerts = !api.environment.simulationEnabled
       ? <Data>[]
       : await api.records('$base/alerts');
@@ -132,6 +148,31 @@ String analysisStatus(Data? data) {
       : 'More usage history is needed';
 }
 
+Future<Data> archiveProperty(ApiClient api, String id, int version) async {
+  try {
+    return await api.request(
+      'POST',
+      'properties/$id/remove',
+      body: {'expected_version': version},
+    );
+  } on ApiFailure catch (error) {
+    if (error.status != 0 && error.status < 500) rethrow;
+    // The commit may have succeeded even when its response was lost. The
+    // archived collection can confirm it without fetching a revoked detail.
+    final archived = await api.records('properties/archived');
+    for (final property in archived) {
+      if (property['id'] == id) return property;
+    }
+    // The endpoint is idempotent for an already archived property and checks
+    // the original version if it is still active.
+    return api.request(
+      'POST',
+      'properties/$id/remove',
+      body: {'expected_version': version},
+    );
+  }
+}
+
 /// Shared existing loading/error/body components; never show retained data after
 /// a denied refresh. Poll beneath dialogs too so revocation clears protected routes.
 class V2Page extends StatefulWidget {
@@ -156,10 +197,19 @@ class _V2PageState extends State<V2Page> {
   late Future<Data> pending;
   Timer? timer;
   bool loading = false;
+  bool refreshRequested = false;
+  bool pollingPaused = false;
+  bool coveredByPage = false;
 
   Future<Data> load() {
     loading = true;
-    return Future.sync(widget.load).whenComplete(() => loading = false);
+    return Future.sync(widget.load).whenComplete(() {
+      loading = false;
+      if (refreshRequested) {
+        refreshRequested = false;
+        scheduleMicrotask(refresh);
+      }
+    });
   }
 
   @override
@@ -168,12 +218,17 @@ class _V2PageState extends State<V2Page> {
     pending = load();
     pending.ignore();
     timer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) refresh();
+      if (mounted && !loading && !pollingPaused && !coveredByPage) {
+        refresh();
+      }
     });
   }
 
   void refresh() {
-    if (mounted && !loading) {
+    if (!mounted || pollingPaused) return;
+    if (loading) {
+      refreshRequested = true;
+    } else {
       final next = load();
       next.ignore(); // Revocation may dispose this page before FutureBuilder subscribes.
       setState(() {
@@ -835,15 +890,30 @@ class V2PropertySettings extends StatelessWidget {
             'The Property will move to Archived Properties. Its Home Wallet balance, bills and transaction history will be preserved. Any refund is arranged directly by you.',
           );
           if (accepted == null || !context.mounted) return;
+          final page = context.findAncestorStateOfType<_V2PageState>();
+          if (page != null) {
+            page.pollingPaused = true;
+            // Finish an already-started detail request before removing its scope.
+            try {
+              await page.pending;
+            } on Exception {
+              // The existing page error handler owns this result.
+            }
+          }
+          if (!context.mounted) return;
           final removed = await perform(
             context,
-            () => api.request(
-              'POST',
-              "properties/${p['id']}/remove",
-              body: {'expected_version': review['property_version']},
+            () => archiveProperty(
+              api,
+              p['id'] as String,
+              review['property_version'] as int,
             ),
           );
-          if (removed != null && context.mounted) Navigator.pop(context, true);
+          if (removed != null && context.mounted) {
+            Navigator.pop(context, true);
+          } else if (page != null) {
+            page.pollingPaused = false;
+          }
         },
       ),
     ],

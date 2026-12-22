@@ -1088,8 +1088,19 @@ class ManagementService:
                 fail("REMOVAL_BLOCKED", review["message"])
             point = self.required(tx, "monitoringPoints", prop["monitoring_point_id"])
             state = tx.get("supplyPolicies", key)
+            # The removal review has already established that no meter is bound.
+            # A queued simulated command cannot be acknowledged after archival.
             if state and (state.get("command") or {}).get("status") == "QUEUED":
-                fail("PENDING_COMMAND", "Wait for the pending simulated command to resolve.")
+                tx.put(
+                    "supplyPolicies",
+                    key,
+                    {
+                        **state,
+                        "command": {**state["command"], "status": "SUPERSEDED"},
+                        "version": state["version"] + 1,
+                        "updated_at": now,
+                    },
+                )
             result = {
                 **prop,
                 "lifecycle": "REMOVED",

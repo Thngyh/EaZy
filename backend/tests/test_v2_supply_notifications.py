@@ -106,6 +106,30 @@ def test_zero_stops_without_any_auto_transfer_and_small_positive_can_restore(rig
     )
 
 
+def test_unbound_property_does_not_queue_commands_and_can_archive_legacy_queue(rig):
+    r = rig
+    prop = r.management.create_property(OWNER, registration("archive_unbound_0001"))
+    r.wallets.homes(OWNER, 20, None)
+    key = prop["id"]
+    state = r.supply.evaluate(OWNER, key)
+    assert state["desired"] == "OFF"
+    assert state["command"]["status"] == "UNAVAILABLE"
+    command = state["command"]
+    r.at += timedelta(minutes=2)
+    assert r.supply.evaluate(OWNER, key)["command"] == command
+
+    # Older software queued OFF even though no device could acknowledge it.
+    stored = r.repo.records["supplyPolicies", key]
+    stored["command"] = {**stored["command"], "status": "QUEUED"}
+    assert r.management.property_deletion_status(OWNER, key)["can_delete"]
+    assert r.management.remove_property(OWNER, key, prop["version"])["lifecycle"] == "REMOVED"
+    assert r.repo.records["supplyPolicies", key]["command"]["status"] == "SUPERSEDED"
+    assert all(p["id"] != key for p in r.management.list_properties(OWNER, 20, None)["items"])
+    assert any(
+        p["id"] == key for p in r.management.list_archived_properties(OWNER, 20, None)["items"]
+    )
+
+
 def test_safety_and_permission_and_offline_restore_fail_closed(rig):
     r = rig
     r.fund()
