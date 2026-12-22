@@ -35,6 +35,40 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
   }) async {
+    try {
+      return await _requestOnce(
+        method,
+        path,
+        body: body,
+        query: query,
+        authenticated: authenticated,
+      );
+    } on ApiFailure catch (error) {
+      if (!environment.sparkLocal ||
+          method != 'GET' ||
+          !{0, 502, 503, 504}.contains(error.status)) {
+        rethrow;
+      }
+      // Only read-only Spark requests can be replayed automatically. Each
+      // attempt rechecks the pinned API and obtains the current ID token.
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      return _requestOnce(
+        method,
+        path,
+        body: body,
+        query: query,
+        authenticated: authenticated,
+      );
+    }
+  }
+
+  Future<Map<String, Object?>> _requestOnce(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+    Map<String, String>? query,
+    required bool authenticated,
+  }) async {
     if (environment.isStaging && authenticated) {
       if (!environment.simulationEnabled &&
           RegExp(r'^(wallets|financial|admin/topup-requests)(/|$)')
