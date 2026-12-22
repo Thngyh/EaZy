@@ -2282,12 +2282,7 @@ class V2Account extends StatelessWidget {
             for (final topic in SupportTopic.values)
               ListTile(
                 leading: Icon(topic.icon),
-                title: Text(
-                  topic.title,
-                  style: topic == SupportTopic.about
-                      ? null
-                      : const TextStyle(fontWeight: FontWeight.bold),
-                ),
+                title: Text(topic.title),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openV2<void>(
                   context,
