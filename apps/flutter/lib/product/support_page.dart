@@ -5,7 +5,7 @@ import '../design/theme.dart';
 
 enum SupportTopic {
   help('Help Centre', Icons.help_outline),
-  terms('Terms & Conditions', Icons.description_outlined),
+  terms('Terms and Conditions', Icons.description_outlined),
   privacy('Privacy Policy', Icons.shield_outlined),
   about('About EaZy', Icons.info_outline);
 
@@ -43,7 +43,7 @@ class SupportPage extends StatelessWidget {
             'Add wallet credit',
             owner
                 ? 'Top up the property’s Home Wallet to make credit available for electricity.'
-                : 'Open Account → My Wallet to top up your Personal Wallet. Choose Transfer to move credit to your Home Wallet.',
+                : 'Open Wallet → Personal Wallet to top up your Personal Wallet. Choose Transfer to move credit to your Home Wallet.',
           ),
           (
             'Pay an outstanding bill',

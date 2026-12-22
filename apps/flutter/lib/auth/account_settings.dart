@@ -1,10 +1,34 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../core/api_client.dart';
 import '../design/components.dart';
 import 'account_api.dart';
 import 'account_forms.dart';
 import 'account_gateway.dart';
+
+Widget profileAvatar(String? photo, String? name, {double radius = 24}) {
+  final fallback = CircleAvatar(
+    radius: radius,
+    child: Text(name?.isNotEmpty == true ? name![0].toUpperCase() : 'T'),
+  );
+  if (photo == null || photo.isEmpty) return fallback;
+  try {
+    return ClipOval(
+      child: Image.memory(
+        base64Decode(photo),
+        width: radius * 2,
+        height: radius * 2,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => fallback,
+      ),
+    );
+  } on FormatException {
+    return fallback;
+  }
+}
 
 class AccountSettings extends StatefulWidget {
   const AccountSettings({
@@ -29,6 +53,7 @@ class _AccountSettingsState extends State<AccountSettings> {
   final newPassword = TextEditingController();
   final confirm = TextEditingController();
   AccountState? account;
+  String? gender, birthDate, avatar;
   String? error;
   String? notice;
   bool busy = false;
@@ -70,6 +95,9 @@ class _AccountSettingsState extends State<AccountSettings> {
       account = result;
       username.text = result.username ?? '';
       phone.text = result.phone ?? '';
+      gender = result.gender;
+      birthDate = result.birthDate;
+      avatar = result.avatar;
     });
   });
   Future<void> save() async {
@@ -81,6 +109,9 @@ class _AccountSettingsState extends State<AccountSettings> {
         username: username.text,
         phone: phone.text.isEmpty ? null : phone.text,
         revision: account!.revision,
+        gender: gender,
+        birthDate: birthDate,
+        avatar: avatar,
       );
       if (mounted) {
         setState(() {
@@ -90,6 +121,24 @@ class _AccountSettingsState extends State<AccountSettings> {
       }
     });
   }
+
+  Future<void> choosePhoto() => action(() async {
+    final photo = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 384,
+      maxHeight: 384,
+      imageQuality: 80,
+    );
+    if (photo == null) return;
+    final bytes = await photo.readAsBytes();
+    if (bytes.length > 300000) {
+      throw const AccountFailure(
+        'PHOTO_TOO_LARGE',
+        'Please select a smaller JPEG or PNG photo.',
+      );
+    }
+    if (mounted) setState(() => avatar = base64Encode(bytes));
+  });
 
   Future<void> changePassword() async {
     if (busy || !passwordForm.currentState!.validate()) return;
@@ -119,81 +168,154 @@ class _AccountSettingsState extends State<AccountSettings> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (widget.section != 'security')
-        SectionCard(
-          title: 'Profile',
-          icon: Icons.person_outline,
-          child: Form(
-            key: profileForm,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (account == null) ...[
-                  if (busy) const LinearProgressIndicator(),
-                  if (!busy)
-                    OutlinedButton(
-                      onPressed: load,
-                      child: const Text('Load profile'),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Form(
+              key: profileForm,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (account == null) ...[
+                    if (busy) const LinearProgressIndicator(),
+                    if (!busy)
+                      OutlinedButton(
+                        onPressed: load,
+                        child: const Text('Load profile'),
+                      ),
+                  ] else ...[
+                    Center(
+                      child: profileAvatar(avatar, username.text, radius: 48),
                     ),
-                ] else ...[
-                  SelectableText(account!.email ?? 'No email address'),
-                  const SizedBox(height: 12),
-                  const Text('Account reference'),
-                  SelectableText(account!.uid),
-                  const SizedBox(height: 12),
-                  Text(
-                    account!.emailVerified
-                        ? 'Email verified'
-                        : 'Email is not verified',
-                  ),
-                  if (!account!.emailVerified) ...[
-                    const SizedBox(height: 8),
-                    OutlinedButton(
+                    Center(
+                      child: TextButton(
+                        onPressed: busy ? null : choosePhoto,
+                        child: const Text('Change photo'),
+                      ),
+                    ),
+                    if (avatar != null)
+                      Center(
+                        child: TextButton(
+                          onPressed: busy
+                              ? null
+                              : () => setState(() => avatar = null),
+                          child: const Text('Remove photo'),
+                        ),
+                      ),
+                    const SizedBox(height: 12),
+                    Text(
+                      account!.emailVerified
+                          ? 'Email verified'
+                          : 'Email is not verified',
+                    ),
+                    if (!account!.emailVerified) ...[
+                      const SizedBox(height: 8),
+                      OutlinedButton(
+                        onPressed: busy
+                            ? null
+                            : () => action(() async {
+                                await widget.identity.sendVerification();
+                                if (mounted) {
+                                  setState(
+                                    () => notice =
+                                        'Verification email requested.',
+                                  );
+                                }
+                              }),
+                        child: const Text('Resend verification email'),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
+                    TextFormField(
+                      controller: username,
+                      enabled: !busy,
+                      decoration: const InputDecoration(
+                        labelText: 'Display name',
+                      ),
+                      validator: usernameProblem,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: ValueKey(account!.email),
+                      initialValue: account!.email ?? '',
+                      enabled: false,
+                      decoration: const InputDecoration(labelText: 'Email'),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: phone,
+                      enabled: !busy,
+                      keyboardType: TextInputType.phone,
+                      decoration: const InputDecoration(
+                        labelText: 'Phone number (optional)',
+                        helperText:
+                            'Contact only; not a verified phone number.',
+                      ),
+                      validator: phoneProblem,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      isExpanded: true,
+                      key: ValueKey('gender-$gender'),
+                      initialValue: gender,
+                      decoration: const InputDecoration(labelText: 'Gender'),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'FEMALE',
+                          child: Text('Female'),
+                        ),
+                        DropdownMenuItem(value: 'MALE', child: Text('Male')),
+                        DropdownMenuItem(
+                          value: 'PREFER_NOT_TO_SAY',
+                          child: Text('Prefer not to say'),
+                        ),
+                      ],
+                      onChanged: busy
+                          ? null
+                          : (value) => setState(() => gender = value),
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton.icon(
+                      icon: const Icon(Icons.calendar_today_outlined),
+                      label: Text(
+                        birthDate == null
+                            ? 'Date of birth'
+                            : 'Date of birth: $birthDate',
+                      ),
                       onPressed: busy
                           ? null
-                          : () => action(() async {
-                              await widget.identity.sendVerification();
-                              if (mounted) {
+                          : () async {
+                              final date = await showDatePicker(
+                                context: context,
+                                initialDate:
+                                    DateTime.tryParse(birthDate ?? '') ??
+                                    DateTime(2000),
+                                firstDate: DateTime(1900),
+                                lastDate: DateTime.now(),
+                              );
+                              if (date != null && mounted) {
                                 setState(
-                                  () =>
-                                      notice = 'Verification email requested.',
+                                  () => birthDate = date
+                                      .toIso8601String()
+                                      .split('T')
+                                      .first,
                                 );
                               }
-                            }),
-                      child: const Text('Resend verification email'),
+                            },
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: busy || !account!.emailVerified ? null : save,
+                      child: const Text('Save profile'),
+                    ),
+                    const SizedBox(height: 8),
+                    OutlinedButton(
+                      onPressed: busy ? null : load,
+                      child: const Text('Reload profile'),
                     ),
                   ],
-                  const SizedBox(height: 20),
-                  TextFormField(
-                    controller: username,
-                    enabled: !busy,
-                    decoration: const InputDecoration(
-                      labelText: 'Display name',
-                    ),
-                    validator: usernameProblem,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: phone,
-                    enabled: !busy,
-                    keyboardType: TextInputType.phone,
-                    decoration: const InputDecoration(
-                      labelText: 'Phone number (optional)',
-                      helperText: 'Contact only; not a verified phone number.',
-                    ),
-                    validator: phoneProblem,
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: busy || !account!.emailVerified ? null : save,
-                    child: const Text('Save profile'),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton(
-                    onPressed: busy ? null : load,
-                    child: const Text('Reload profile'),
-                  ),
                 ],
-              ],
+              ),
             ),
           ),
         ),

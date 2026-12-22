@@ -1,8 +1,11 @@
 """No password, arbitrary UID, claims or role-update field crosses this API."""
 
+import base64
+import binascii
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -59,6 +62,30 @@ class OnboardingRequest(ProfileFields):
 
 class ProfileUpdate(ProfileFields):
     revision: int = Field(ge=0, le=2**53 - 1)
+    gender: Literal["FEMALE", "MALE", "PREFER_NOT_TO_SAY"] | None = None
+    birth_date: str | None = None
+    avatar: str | None = Field(default=None, max_length=400_000)
+
+    @field_validator("birth_date")
+    @classmethod
+    def valid_birth_date(cls, value: str | None) -> str | None:
+        if value is not None:
+            parsed = date.fromisoformat(value)
+            if parsed.isoformat() != value or parsed > date.today() or parsed.year < 1900:
+                raise ValueError("Use a valid birth date")
+        return value
+
+    @field_validator("avatar")
+    @classmethod
+    def valid_avatar(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                content = base64.b64decode(value, validate=True)
+            except (ValueError, binascii.Error) as error:
+                raise ValueError("Invalid profile photo") from error
+            if not content.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")):
+                raise ValueError("Choose a JPEG or PNG photo")
+        return value
 
 
 class AccountResponse(BaseModel):
@@ -69,6 +96,9 @@ class AccountResponse(BaseModel):
     reserved_role: Role | None = None
     username: str | None = None
     phone: str | None = None
+    gender: str | None = None
+    birth_date: str | None = None
+    avatar: str | None = None
     revision: int = 0
     onboarding_state: str
     onboarding_available: bool = False

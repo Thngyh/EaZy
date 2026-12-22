@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 enum ProductPage {
   overview('Home', Icons.space_dashboard_outlined),
   properties('Properties', Icons.apartment_outlined),
+  tenants('Tenants', Icons.people_outline, ownerOnly: true),
   monitoring('Usage', Icons.bolt_outlined),
   pricing('Pricing', Icons.sell_outlined),
   devices('Devices', Icons.router_outlined, ownerOnly: true),
   tenancies('My tenancies', Icons.key_outlined, tenantOnly: true),
   join('Join property', Icons.add_home_outlined, tenantOnly: true),
-  finance('Finance', Icons.account_balance_wallet_outlined),
+  finance('Wallet', Icons.account_balance_wallet_outlined),
   reports('Reports', Icons.bar_chart_outlined),
   insights('Energy insights', Icons.auto_awesome_outlined),
   supply('Supply status', Icons.power_settings_new_outlined),
@@ -34,7 +35,8 @@ enum ProductPage {
         ProductPage.account ||
         ProductPage.notifications ||
         ProductPage.help => true,
-        ProductPage.properties => role == 'OWNER',
+        ProductPage.properties || ProductPage.finance => true,
+        ProductPage.tenants => role == 'OWNER',
         ProductPage.monitoring ||
         ProductPage.join ||
         ProductPage.tenancies => role == 'TENANT',

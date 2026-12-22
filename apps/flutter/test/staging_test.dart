@@ -405,10 +405,7 @@ void main() {
         );
         await tester.pumpWidget(EaZyApp(identity: identity, api: api));
         await tester.pumpAndSettle();
-        expect(
-          find.text('Add Property'),
-          role == 'OWNER' ? findsOneWidget : findsNothing,
-        );
+        expect(find.text('Add Property'), findsOneWidget);
         expect(find.text('Wallets'), findsNothing);
         expect(find.text('Home Wallet'), findsNothing);
         expect(find.text('My Wallet'), findsNothing);

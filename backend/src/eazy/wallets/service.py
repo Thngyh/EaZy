@@ -163,7 +163,11 @@ class WalletService:
                             points.append(point)
             return {
                 "items": [
-                    self.ensure(tx, p, now, self.home_scope(tx, p, pt["id"])) for pt in points
+                    {
+                        **self.ensure(tx, p, now, self.home_scope(tx, p, pt["id"])),
+                        "property_name": self.management.property(tx, p, pt["property_id"])["name"],
+                    }
+                    for pt in points
                 ],
                 "next_cursor": next_cursor,
             }
@@ -171,7 +175,14 @@ class WalletService:
         return self.run(p, read)
 
     def detail(self, p: Principal, key: str) -> Record:
-        return self.run(p, lambda tx, now: self.historical_wallet(tx, p, key))
+        def read(tx: UnitOfWork, now: str) -> Record:
+            wallet = self.historical_wallet(tx, p, key)
+            if wallet["wallet_type"] == "home":
+                prop = self.management.required(tx, "properties", wallet["property_id"])
+                return {**wallet, "property_name": prop["name"]}
+            return wallet
+
+        return self.run(p, read)
 
     def operation(
         self, tx: UnitOfWork, p: Principal, kind: str, body: Record, now: str
@@ -271,6 +282,8 @@ class WalletService:
                 op.get("destination_type", counter),
             ),
         }
+        prop = tx.get("properties", ledger["property_id"]) if ledger["property_id"] else None
+        ledger["property_name"] = prop["name"] if prop else None
         tx.create("ledgerTransactions", transaction_id, ledger)
         for wallet, delta in changes:
             tx.put(
@@ -364,6 +377,7 @@ class WalletService:
             "settled_sen": ledger.get("settled_sen", 0),
             "source_type": ledger["source_type"],
             "destination_type": ledger["destination_type"],
+            "property_name": ledger.get("property_name"),
         }
 
     def transfer(self, p: Principal, body: Record) -> Record:
@@ -563,9 +577,16 @@ class WalletService:
                     )
                 ]
                 page["privacy_filtered"] = True
-            page["items"] = [
-                {k: v for k, v in row.items() if k != "initiator_uid"} for row in page["items"]
-            ]
+            rows = []
+            for row in page["items"]:
+                ledger = self.management.required(tx, "ledgerTransactions", row["transaction_id"])
+                rows.append(
+                    {
+                        **{k: v for k, v in row.items() if k != "initiator_uid"},
+                        "property_name": self.receipt_property_name(tx, ledger),
+                    }
+                )
+            page["items"] = rows
             return page
 
         return self.run(p, read)
@@ -594,6 +615,16 @@ class WalletService:
                 p.role == Role.TENANT and not self.tenant_history_visible(p, ledger)
             ):
                 fail("NOT_FOUND", "Receipt was not found.", 404)
-            return self.public_transaction(ledger)
+            return {
+                **self.public_transaction(ledger),
+                "property_name": self.receipt_property_name(tx, ledger),
+            }
 
         return self.run(p, read)
+
+    @staticmethod
+    def receipt_property_name(tx: UnitOfWork, ledger: Record) -> str | None:
+        if ledger.get("property_name"):
+            return str(ledger["property_name"])
+        prop = tx.get("properties", ledger["property_id"]) if ledger.get("property_id") else None
+        return str(prop["name"]) if prop else None

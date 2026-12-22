@@ -40,6 +40,8 @@ void main() {
       addTearDown(api.close);
       await tester.pumpWidget(EaZyApp(identity: identity, api: api));
       await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('desktop-menu')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('nav-account')));
       await tester.pumpAndSettle();
       expect(find.text('My Profile'), findsOneWidget);
@@ -110,17 +112,12 @@ void main() {
             });
           }
 
+          await tester.tap(find.byTooltip('Menu'));
+          await tester.pumpAndSettle();
           await tester.tap(find.byKey(const ValueKey('nav-account')));
           await tester.pumpAndSettle();
           visit(tester.getSemantics(find.byType(ProductShell)));
-          expect(
-            labels.any(
-              (label) => label
-                  .split('\n')
-                  .contains(role == 'OWNER' ? 'Properties' : 'Usage'),
-            ),
-            isTrue,
-          );
+          expect(find.byTooltip('Menu'), findsOneWidget);
           expect(
             labels.any((label) => label.split('\n').contains('Account')),
             isTrue,

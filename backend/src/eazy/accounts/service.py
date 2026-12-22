@@ -115,6 +115,9 @@ class AccountService:
             reserved_role=Role(reserved) if reserved is not None else None,
             username=profile.get("username", draft.get("username")),
             phone=profile.get("phone", draft.get("phone")),
+            gender=profile.get("gender"),
+            birth_date=profile.get("birth_date"),
+            avatar=profile.get("avatar"),
             revision=int(profile.get("revision", 0)),
             onboarding_state=state,
             onboarding_available=self.onboarding.available,
@@ -231,7 +234,11 @@ class AccountService:
             revision = int((existing or {}).get("revision", 0))
             if revision != body.revision:
                 raise AppError("PROFILE_CONFLICT", "Profile changed. Reload before saving.", 409)
-            value = {"username": body.username, "phone": body.phone, "revision": revision + 1}
+            value = {
+                **(existing or {}),
+                **body.model_dump(exclude_unset=True, exclude={"revision"}),
+                "revision": revision + 1,
+            }
             if existing is None:
                 unit.create("accountProfiles", key, value)
             else:

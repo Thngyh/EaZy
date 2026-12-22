@@ -137,9 +137,11 @@ class V2Page extends StatefulWidget {
     required this.load,
     required this.content,
     this.resolved,
+    this.dataTitle,
     super.key,
   });
   final String title;
+  final String Function(Data)? dataTitle;
   final Future<Data> Function() load;
   final Widget? Function(BuildContext, Data)? resolved;
   final List<Widget> Function(BuildContext, Data, VoidCallback) content;
@@ -179,7 +181,17 @@ class _V2PageState extends State<V2Page> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.title),
+      title: FutureBuilder<Data>(
+        future: pending,
+        builder: (context, snapshot) => Text(
+          snapshot.hasData && widget.dataTitle != null
+              ? widget.dataTitle!(snapshot.data!)
+              : widget.title,
+          style: widget.title == 'Home'
+              ? const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)
+              : null,
+        ),
+      ),
       actions: [
         IconButton(
           onPressed: refresh,
@@ -215,32 +227,9 @@ class V2Properties extends StatelessWidget {
   @override
   Widget build(BuildContext context) => V2Page(
     title: home ? 'Home' : 'Properties',
-    load: () async {
-      final items = await api.records('properties');
-      final summaries = <String, Data>{};
-      final requests = <Data>[];
-      for (final p in items.where((p) => p['schema_version'] == 2)) {
-        requests.addAll(
-          await api.records("properties/${p['id']}/join-requests"),
-        );
-        summaries[p['id'] as String] = await propertyOverview(
-          api,
-          p,
-          owner: true,
-        );
-      }
-      return {'items': items, 'summaries': summaries, 'requests': requests};
-    },
+    load: () async => {'items': await api.records('properties')},
     content: (context, data, refresh) {
       final items = (data['items'] as List).cast<Data>();
-      final summaries = data['summaries'] as Map<String, Data>;
-      final requests = (data['requests'] as List)
-          .where((r) => r['status'] == 'PENDING')
-          .length;
-      final attention = summaries.values
-          .expand((v) => v['attention'] as List)
-          .cast<String>()
-          .toList();
       Future<void> openProperty(Data p) async {
         await openV2<void>(
           context,
@@ -254,32 +243,6 @@ class V2Properties extends StatelessWidget {
       }
 
       return [
-        if (home) ...[
-          PageHeading(
-            'Your electricity, at a glance',
-            '${items.length} ${items.length == 1 ? 'property' : 'properties'} · Select a property to view its usage and bills.',
-          ),
-          if (requests > 0 || attention.isNotEmpty) ...[
-            SectionCard(
-              title: 'Needs attention',
-              icon: Icons.notifications_none,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (requests > 0)
-                    Text(
-                      '$requests join request${requests == 1 ? '' : 's'} awaiting review',
-                    ),
-                  for (var index = 0; index < attention.length; index++) ...[
-                    if (index > 0) const Divider(),
-                    Text(attention[index]),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-          ],
-        ],
         Align(
           alignment: Alignment.centerLeft,
           child: FilledButton.icon(
@@ -337,10 +300,7 @@ class V2Properties extends StatelessWidget {
                           ? modeLabel(p)
                           : 'Existing property · review required',
                     ),
-                    subtitle: Text(
-                      summaries[p['id']]?['description'] as String? ??
-                          'Existing records require review',
-                    ),
+                    subtitle: Text(p['address'] as String? ?? ''),
                     trailing: const Icon(Icons.chevron_right),
                   ),
                 ),
@@ -573,84 +533,62 @@ class TenantProperty extends StatelessWidget {
   final bool usage;
   @override
   Widget build(BuildContext context) => V2Page(
-    title: usage ? 'Usage' : 'Home',
+    title: usage ? 'Property' : 'Home',
     load: () async => {
       'items': await api.records('properties'),
       'requests': await api.records('join-requests'),
     },
-    resolved: (context, data) {
-      final items = (data['items'] as List).cast<Data>();
-      if (items.length != 1 || items.single['schema_version'] != 2) return null;
-      final p = items.single;
-      return usage
-          ? ReportsPage(
-              api: api,
-              pointId: p['monitoring_point_id'] as String,
-              consumer: true,
-            )
-          : V2PropertyDetail(
-              api: api,
-              propertyId: p['id'] as String,
-              owner: false,
-            );
-    },
     content: (context, data, refresh) {
       final items = (data['items'] as List).cast<Data>();
-      if (items.length > 1) {
-        return [
-          const Notice(
-            'Existing memberships need review before V2 Property access.',
-          ),
-        ];
-      }
-      if (items.isEmpty) {
-        return [
-          const PageHeading(
-            'Join your Property',
-            'Enter your Owner’s invitation code. Approval is required before access.',
-          ),
-          if ((data['requests'] as List).any((r) => r['status'] == 'PENDING'))
-            const Notice('Waiting for Approval'),
-          FilledButton(
-            onPressed: () async {
-              await openV2<void>(context, JoinPage(api: api, consumer: true));
-              refresh();
-            },
-            child: const Text('Join Property'),
-          ),
-        ];
-      }
-      final p = items.single;
-      if (p['schema_version'] != 2) {
-        return [
-          PageHeading(
-            p['name'] as String? ?? 'My Property',
-            'Existing history is retained.',
-          ),
-          const Notice(
-            'Your existing Property needs a scope review before V2 Usage access. No migration or additional access has been applied.',
-          ),
-        ];
-      }
       return [
-        PageHeading(p['name'] as String? ?? 'My Property', modeLabel(p)),
-        FilledButton(
-          onPressed: () => openV2<void>(
-            context,
-            usage
-                ? ReportsPage(
-                    api: api,
-                    pointId: p['monitoring_point_id'] as String,
-                    consumer: true,
-                  )
-                : V2PropertyDetail(
-                    api: api,
-                    propertyId: p['id'] as String,
-                    owner: false,
-                  ),
+        if (usage || items.isEmpty)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FilledButton.icon(
+              onPressed: () async {
+                await openV2<void>(context, JoinPage(api: api, consumer: true));
+                refresh();
+              },
+              icon: const Icon(Icons.add),
+              label: const Text('Add Property'),
+            ),
           ),
-          child: Text(usage ? 'Open Electricity Usage' : 'Open My Property'),
-        ),
+        if ((data['requests'] as List).any((r) => r['status'] == 'PENDING'))
+          const Notice('Waiting for Approval'),
+        if (items.isEmpty)
+          const SizedBox(
+            height: 220,
+            child: EmptyView(
+              title: 'No properties yet',
+              message: 'Enter a Join Code from your Owner to add a property.',
+            ),
+          ),
+        for (final p in items)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SectionCard(
+              title: p['name'] as String? ?? 'Property',
+              child: ListTile(
+                title: Text(
+                  p['schema_version'] == 2
+                      ? modeLabel(p)
+                      : 'Existing property · review required',
+                ),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () async {
+                  await openV2<void>(
+                    context,
+                    V2PropertyDetail(
+                      api: api,
+                      propertyId: p['id'] as String,
+                      owner: false,
+                    ),
+                  );
+                  refresh();
+                },
+              ),
+            ),
+          ),
       ];
     },
   );
@@ -679,7 +617,8 @@ class V2PropertyDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => V2Page(
-    title: 'Property',
+    title: '',
+    dataTitle: (data) => (data['property'] as Data)['name'] as String,
     load: load,
     content: (context, data, refresh) {
       final p = data['property'] as Data;
@@ -696,7 +635,7 @@ class V2PropertyDetail extends StatelessWidget {
           preview = data['preview'] as Data;
       final latest = live['latest'] as Map?;
       return [
-        PageHeading(p['name'] as String, modeLabel(p)),
+        Text(modeLabel(p)),
         ResponsiveGrid(
           children: [
             MetricTile(
@@ -738,31 +677,6 @@ class V2PropertyDetail extends StatelessWidget {
             'Unverified meter data · not accepted for Demo billing or physical control',
           ),
         Text(analysisStatus(data['analysis'] as Data?)),
-        if (!owner) ...[
-          if ((data['alerts'] as List).isNotEmpty)
-            const Notice(
-              'Recorded usage or meter alerts need review in Electricity Usage.',
-            ),
-
-          if (data['wallet'] is Data) ...[
-            MetricTile(
-              'Shared Home Wallet',
-              money((data['wallet'] as Data)['available_sen'] as int),
-              'Demo credit shared by this Property · not personal funds',
-              icon: Icons.account_balance_wallet_outlined,
-            ),
-            Text("Outstanding: ${money(data['outstanding_sen'] as int)}"),
-            FilledButton(
-              onPressed: () => openHomeTransfer(
-                context,
-                api,
-                data['wallet'] as Data,
-                refresh,
-              ),
-              child: const Text('Add Credit'),
-            ),
-          ],
-        ],
         ListTile(
           leading: const Icon(Icons.bolt_outlined),
           title: const Text('Electricity Usage'),
@@ -793,7 +707,7 @@ class V2PropertyDetail extends StatelessWidget {
         if (owner && p['usage'] == 'RENTAL')
           ListTile(
             leading: const Icon(Icons.people_outline),
-            title: const Text('Tenants'),
+            title: const Text('Join Code'),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => openV2<void>(
               context,
@@ -801,16 +715,6 @@ class V2PropertyDetail extends StatelessWidget {
             ),
           ),
         if (p['billing_mode'] == 'PREPAID' && !api.environment.isStaging) ...[
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text('Home Wallet'),
-            subtitle: const Text('Shared Demo credit'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => openV2<void>(
-              context,
-              V2Wallet(api: api, propertyId: propertyId, owner: owner),
-            ),
-          ),
           ListTile(
             leading: const Icon(Icons.power_settings_new_outlined),
             title: const Text('Electricity Supply'),
@@ -1040,7 +944,7 @@ class _V2TenantsState extends State<V2Tenants> {
   String? code;
   @override
   Widget build(BuildContext context) => V2Page(
-    title: 'Tenants',
+    title: 'Join Code',
     load: () async => {
       'tenants': await widget.api.records(
         'properties/${widget.propertyId}/tenant-summary',
@@ -1169,6 +1073,119 @@ class _V2TenantsState extends State<V2Tenants> {
   );
 }
 
+class V2WalletDirectory extends StatelessWidget {
+  const V2WalletDirectory({required this.api, required this.owner, super.key});
+  final ApiClient api;
+  final bool owner;
+  @override
+  Widget build(BuildContext context) => V2Page(
+    title: 'Wallet',
+    load: () async => {'items': await api.records('properties')},
+    content: (context, data, refresh) => [
+      if (api.environment.isStaging)
+        const Notice('Wallet is unavailable in Staging.')
+      else ...[
+        if (!owner)
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.account_balance_wallet_outlined),
+              title: const Text('Personal Wallet'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () =>
+                  openV2<void>(context, V2Wallet(api: api, owner: false)),
+            ),
+          ),
+        const SizedBox(height: 16),
+        for (final p in (data['items'] as List).cast<Data>())
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: SectionCard(
+              title: p['name'] as String,
+              child: ListTile(
+                leading: const Icon(Icons.home_outlined),
+                title: Text(
+                  p['billing_mode'] == 'PREPAID'
+                      ? 'Home Wallet'
+                      : 'Monitoring only',
+                ),
+                trailing: p['billing_mode'] == 'PREPAID'
+                    ? const Icon(Icons.chevron_right)
+                    : null,
+                onTap: p['billing_mode'] != 'PREPAID'
+                    ? null
+                    : () => openV2<void>(
+                        context,
+                        V2Wallet(
+                          api: api,
+                          owner: owner,
+                          propertyId: p['id'] as String,
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        if ((data['items'] as List).isEmpty && owner)
+          const SizedBox(
+            height: 220,
+            child: EmptyView(
+              title: 'No Home Wallets',
+              message: 'Create a prepaid Property to get started.',
+            ),
+          ),
+      ],
+    ],
+  );
+}
+
+class V2TenantDirectory extends StatelessWidget {
+  const V2TenantDirectory({required this.api, super.key});
+  final ApiClient api;
+  @override
+  Widget build(BuildContext context) => V2Page(
+    title: 'Tenants',
+    load: () async {
+      final tenants = <Data>[];
+      for (final p in await api.records('properties')) {
+        for (final t in await api.records(
+          "properties/${p['id']}/tenant-summary",
+        )) {
+          if (t['status'] == 'ACTIVE') {
+            tenants.add({...t, 'property_name': p['name']});
+          }
+        }
+      }
+      return {'items': tenants};
+    },
+    content: (context, data, refresh) => [
+      if ((data['items'] as List).isEmpty)
+        const SizedBox(
+          height: 220,
+          child: EmptyView(
+            title: 'No tenants',
+            message: 'Approved tenants will appear here.',
+          ),
+        ),
+      for (final tenant in (data['items'] as List).cast<Data>())
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Card(
+            child: ListTile(
+              leading: profileAvatar(
+                tenant['avatar'] as String?,
+                tenant['username'] as String?,
+              ),
+              title: Text(
+                tenant['username'] as String? ?? 'Tenant',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(tenant['property_name'] as String),
+            ),
+          ),
+        ),
+    ],
+  );
+}
+
 class V2Wallet extends StatelessWidget {
   const V2Wallet({
     required this.api,
@@ -1181,7 +1198,10 @@ class V2Wallet extends StatelessWidget {
   final String? propertyId;
   @override
   Widget build(BuildContext context) => V2Page(
-    title: propertyId == null ? 'My Wallet' : 'Home Wallet',
+    title: propertyId == null ? 'Personal Wallet' : 'Home Wallet',
+    dataTitle: (data) => propertyId == null
+        ? 'Personal Wallet'
+        : '${(data['wallet'] as Data)['property_name'] ?? 'Property'} · Home Wallet',
     load: () async {
       if (propertyId == null) {
         final wallet = await api.request('GET', 'wallets/personal');
@@ -1292,7 +1312,7 @@ class V2Wallet extends StatelessWidget {
               'Current-month billing has not been assessed yet. An effective rate and eligible readings are required.',
             ),
         ],
-        if (propertyId != null || homes.isNotEmpty)
+        if (propertyId != null)
           ListTile(
             leading: const Icon(Icons.receipt_long_outlined),
             title: const Text('Outstanding Payments'),
@@ -1303,14 +1323,33 @@ class V2Wallet extends StatelessWidget {
                 context,
                 V2OutstandingPayments(
                   api: api,
-                  propertyId:
-                      propertyId ?? homes.first['property_id'] as String,
+                  propertyId: propertyId!,
                   owner: owner,
                 ),
               );
               refresh();
             },
           ),
+        if (propertyId == null)
+          for (final home in homes)
+            ListTile(
+              leading: const Icon(Icons.receipt_long_outlined),
+              title: Text(
+                'Outstanding Payments · ${home['property_name'] ?? 'Home Wallet'}',
+              ),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () async {
+                await openV2<void>(
+                  context,
+                  V2OutstandingPayments(
+                    api: api,
+                    propertyId: home['property_id'] as String,
+                    owner: false,
+                  ),
+                );
+                refresh();
+              },
+            ),
         ListTile(
           title: const Text('Transaction History'),
           subtitle: Text(
@@ -2058,16 +2097,60 @@ class V2Inbox extends StatelessWidget {
         )
       : V2Page(
           title: 'Notifications',
-          load: () async => {'items': await api.records('notifications')},
+          load: () async {
+            final attention = <String>[];
+            if (owner) {
+              for (final p in await api.records('properties')) {
+                if (p['schema_version'] != 2) continue;
+                final overview = await propertyOverview(api, p, owner: true);
+                attention.addAll(
+                  (overview['attention'] as List).cast<String>(),
+                );
+              }
+            }
+            return {
+              'items': await api.records('notifications'),
+              'attention': attention,
+              'push': await api.request('GET', 'notifications/push-preference'),
+            };
+          },
           content: (context, data, refresh) {
             final rows = (data['items'] as List).cast<Data>()
               ..sort(
                 (a, b) => '${b['created_at']}'.compareTo('${a['created_at']}'),
               );
             return [
-              const Text(
-                'In-app Demo inbox. External push delivery is not enabled.',
+              SwitchListTile(
+                title: const Text('Push notifications'),
+                subtitle: const Text(
+                  'Save your preference. Background delivery requires Firebase setup.',
+                ),
+                value: (data['push'] as Data)['enabled'] == true,
+                onChanged: (enabled) async {
+                  await perform(
+                    context,
+                    () => api.request(
+                      'PATCH',
+                      'notifications/push-preference',
+                      body: {'enabled': enabled},
+                    ),
+                  );
+                  refresh();
+                },
               ),
+              if ((data['attention'] as List).isNotEmpty)
+                SectionCard(
+                  title: 'Needs attention',
+                  child: Column(
+                    children: [
+                      for (final item in data['attention'] as List)
+                        ListTile(
+                          leading: const Icon(Icons.info_outline),
+                          title: Text(item as String),
+                        ),
+                    ],
+                  ),
+                ),
               if (rows.isEmpty) const Text('No notifications available.'),
               for (final row in rows)
                 ListTile(
@@ -2140,7 +2223,7 @@ class V2Account extends StatelessWidget {
       Scaffold(
         appBar: AppBar(
           title: Text(
-            section == 'profile' ? 'My Profile' : 'Password & Security',
+            section == 'profile' ? 'My Profile' : 'Password and Security',
           ),
         ),
         body: ProductBody(
@@ -2163,35 +2246,25 @@ class V2Account extends StatelessWidget {
       children: [
         ListTile(
           leading: const Icon(Icons.person_outline),
-          title: const Text('My Profile'),
+          title: const Text(
+            'My Profile',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           trailing: const Icon(Icons.chevron_right),
           onTap: identity is AccountIdentityGateway
               ? () => settings(context, 'profile')
               : null,
         ),
-        if (profile.role == 'TENANT') ...[
-          ListTile(
-            leading: const Icon(Icons.home_outlined),
-            title: const Text('My Property'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => openV2<void>(context, TenantProperty(api: api)),
-          ),
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text('My Wallet'),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: api.environment.isStaging
-                ? null
-                : () => openV2<void>(context, V2Wallet(api: api, owner: false)),
-          ),
-        ],
         const Divider(),
         ExpansionTile(
           leading: const Icon(Icons.security_outlined),
-          title: const Text('Settings and Privacy'),
+          title: const Text(
+            'Settings and Privacy',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           children: [
             ListTile(
-              title: const Text('Password & Security'),
+              title: const Text('Password and Security'),
               trailing: const Icon(Icons.chevron_right),
               onTap: identity is AccountIdentityGateway
                   ? () => settings(context, 'security')
@@ -2201,12 +2274,20 @@ class V2Account extends StatelessWidget {
         ),
         ExpansionTile(
           leading: const Icon(Icons.help_outline),
-          title: const Text('Help and Support'),
+          title: const Text(
+            'Help and Support',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           children: [
             for (final topic in SupportTopic.values)
               ListTile(
                 leading: Icon(topic.icon),
-                title: Text(topic.title),
+                title: Text(
+                  topic.title,
+                  style: topic == SupportTopic.about
+                      ? null
+                      : const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => openV2<void>(
                   context,

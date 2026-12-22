@@ -114,3 +114,42 @@ describe a Flutter-rendered authenticated application.
   Verification: 94 focused backend tests, 17 V2 Flutter widget tests (including
   a retained balance and bill history at 390-pixel width), Flutter analysis,
   Ruff, mypy and the targeted Firebase funding/archiving race passed.
+
+## Consumer navigation and receipt update — 22 December 2026
+
+The user approved simultaneous rental memberships, including Properties owned
+by different Owners. The per-Property membership guard still prevents duplicate
+active tenancies. Ending one tenancy immediately revokes access for that
+Property; remaining memberships and the Personal Wallet stay accessible.
+
+The Owner Home contains property cards and Add Property. Wallet and Tenants
+are primary destinations. Tenant Property lists joined properties and supplies
+an Add Property / Join Code flow. The Tenant Wallet exposes independent Personal
+and named Home Wallet destinations. At desktop widths starting at 720 logical
+pixels, the header menu provides all role destinations without a persistent
+navigation rail. The Home title uses 28 logical pixels with weight 900.
+
+The receipt success page uses the posted ledger receipt, shows the selected
+Property, amount, date/time and transaction reference, and downloads a locally
+generated PDF. Transaction history displays date/time above the transaction purpose, signed amount on the right and wallet/charge type beneath. Tap the entire entry to open its receipt.
+The PDF uses a locally bundled Noto Sans SC regular instance from the OFL-licensed
+[Google Fonts source](https://github.com/google/fonts/tree/main/ofl/notosanssc)
+for Chinese and Latin Property names. The license accompanies the asset.
+Profile updates are revision-checked and self-only; gender, birth date and a
+bounded JPEG/PNG photo are optional. Owners see only the photo, display name
+and Property of active tenants in the directory.
+
+The notification inbox now hosts attention notices. Its per-account push consent
+endpoint and authorized payload preview cover all available notification
+categories; actual FCM registration and external sending remain pending the
+approved future Firebase setup. Local preview does not claim delivery.
+
+Validation: 1,014 non-emulator backend tests and 263 Flutter tests passed, with
+the additional final-width navigation, receipt and rendered Chinese-name PDF
+review. All checks use local synthetic data.
+
+The subsequent transaction-history reference was applied with a compact Malaysian
+date/time heading, a named transfer and right-aligned signed amount, and a wallet
+type subtitle. The 60-test focused UI/presentation/receipt suite passed.
+
+The targeted genuine Firebase emulator test passed for cross-Owner memberships, named Home Wallet transfer, receipt history, local push preference and independent tenancy revocation. The updated local app was restarted after exporting and restoring the existing emulator data.

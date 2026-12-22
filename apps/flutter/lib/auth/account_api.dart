@@ -14,6 +14,9 @@ class AccountState {
     this.reservedRole,
     this.username,
     this.phone,
+    this.gender,
+    this.birthDate,
+    this.avatar,
     this.revision = 0,
     this.legacyApproved = false,
     this.intentConfirmed = false,
@@ -47,6 +50,9 @@ class AccountState {
       reservedRole: reserved as String?,
       username: value['username'] as String?,
       phone: value['phone'] as String?,
+      gender: value['gender'] as String?,
+      birthDate: value['birth_date'] as String?,
+      avatar: value['avatar'] as String?,
       revision: value['revision'] as int,
       state: value['onboarding_state'] as String,
       available: value['onboarding_available'] as bool,
@@ -61,6 +67,7 @@ class AccountState {
   final String? reservedRole;
   final String? username;
   final String? phone;
+  final String? gender, birthDate, avatar;
   final int revision;
   final String state;
   final bool available;
@@ -113,11 +120,21 @@ class AccountApi {
     required String username,
     required int revision,
     String? phone,
+    String? gender,
+    String? birthDate,
+    String? avatar,
   }) async => AccountState.fromJson(
     await api.request(
       'PATCH',
       'account/profile',
-      body: {'username': username, 'phone': phone, 'revision': revision},
+      body: {
+        'username': username,
+        'phone': phone,
+        'revision': revision,
+        'gender': gender,
+        'birth_date': birthDate,
+        'avatar': avatar,
+      },
     ),
   );
 }

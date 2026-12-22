@@ -108,7 +108,7 @@ void main() {
       );
       expect(dropdown.onChanged, isNull);
       expect(find.text('OWNER'), findsOneWidget);
-      expect(find.text('Your electricity, at a glance'), findsNothing);
+      expect(find.text('Add Property'), findsNothing);
     },
   );
   testWidgets('keyboard focus and enlarged mobile text remain accessible', (
@@ -177,7 +177,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Check your account'), findsOneWidget);
-    expect(find.text('Your electricity, at a glance'), findsNothing);
+    expect(find.text('Add Property'), findsNothing);
   });
 
   for (final width in [1440.0, 1024.0, 768.0, 390.0, 320.0]) {
@@ -356,11 +356,7 @@ void main() {
         );
         await tester.pumpAndSettle();
         expect(
-          find.text(
-            role == 'OWNER'
-                ? 'Your electricity, at a glance'
-                : 'Join your Property',
-          ),
+          find.text(role == 'OWNER' ? 'Add Property' : 'No properties yet'),
           findsWidgets,
         );
         expect(identity.registrationDraft, isNull);
@@ -368,11 +364,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sign in to EaZy'), findsOneWidget);
         expect(
-          find.text(
-            role == 'OWNER'
-                ? 'Your electricity, at a glance'
-                : 'Join your Property',
-          ),
+          find.text(role == 'OWNER' ? 'Add Property' : 'No properties yet'),
           findsNothing,
         );
         expect(
@@ -444,7 +436,7 @@ void main() {
         'legal_version',
       });
       expect(identity.reloads, 1);
-      expect(find.text('Join your Property'), findsWidgets);
+      expect(find.text('No properties yet'), findsWidgets);
       expect(
         tester.widget<ProductSession>(find.byType(ProductSession)).profile.role,
         'TENANT',
@@ -514,6 +506,9 @@ void main() {
       'username',
       'phone',
       'revision',
+      'gender',
+      'birth_date',
+      'avatar',
     });
     expect(find.text('Profile saved.'), findsOneWidget);
     await input(tester, 'Current password', 'old-test-password');

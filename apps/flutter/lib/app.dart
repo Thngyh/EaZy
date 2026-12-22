@@ -29,6 +29,47 @@ class _EaZyAppState extends State<EaZyApp> {
   final navigation = AppNavigationController();
   IdentityGateway get identity => widget.identity;
   ApiClient get api => widget.api;
+
+  Future<void> openDesktopMenu(
+    BuildContext anchor,
+    List<ProductPage> pages,
+  ) async {
+    final overlay = rootNavigator.currentState?.overlay;
+    if (overlay == null) return;
+    final box = anchor.findRenderObject() as RenderBox;
+    final surface = overlay.context.findRenderObject() as RenderBox;
+    final position = surface.globalToLocal(box.localToGlobal(Offset.zero));
+    final selected = await showMenu<ProductPage>(
+      context: overlay.context,
+      position: RelativeRect.fromLTRB(
+        position.dx,
+        0,
+        surface.size.width - position.dx - box.size.width,
+        surface.size.height,
+      ),
+      items: [
+        for (final page in pages)
+          PopupMenuItem(
+            key: ValueKey('nav-${page.name}'),
+            value: page,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(page.icon),
+                const SizedBox(width: 12),
+                Text(
+                  page == ProductPage.properties && !navigation.owner
+                      ? 'Property'
+                      : page.label,
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+    if (selected != null && mounted) navigation.navigate?.call(selected);
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'EaZy',
@@ -83,16 +124,32 @@ class _EaZyAppState extends State<EaZyApp> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          api.environment.isStaging
-                              ? 'EaZy · STAGING · Finance disabled'
-                              : 'EaZy · Development emulators',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall,
+                      if (MediaQuery.sizeOf(context).width >= 720)
+                        ValueListenableBuilder<List<ProductPage>>(
+                          valueListenable: navigation.destinations,
+                          builder: (context, pages, _) => pages.isEmpty
+                              ? const SizedBox.shrink()
+                              : IconButton(
+                                  key: const ValueKey('desktop-menu'),
+                                  icon: const Icon(
+                                    Icons.menu,
+                                    semanticLabel: 'Menu',
+                                  ),
+                                  onPressed: () =>
+                                      openDesktopMenu(context, pages),
+                                ),
                         ),
-                      ),
+                      if (api.environment.isStaging)
+                        const Expanded(
+                          child: Text(
+                            'EaZy · STAGING · Finance disabled',
+                            style: TextStyle(fontSize: 12),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        )
+                      else
+                        const Spacer(),
                       IconButton(
                         onPressed: () {
                           if (navigation.notifications != null) {

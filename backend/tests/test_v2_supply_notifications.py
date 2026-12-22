@@ -12,7 +12,7 @@ from test_v2_properties import OWNER, TENANT
 from eazy.demonstrations.supply import SupplyPolicy
 from eazy.domain import AppError, Principal, Role
 from eazy.main import create_app
-from eazy.notifications.events import materialize
+from eazy.notifications.events import emit, materialize
 from eazy.notifications.service import Notifications
 
 
@@ -57,6 +57,35 @@ def test_owner_stop_survives_funding_and_no_physical_confirmation(rig):
     restored = r.supply.acknowledge_simulated(OWNER, r.property["id"])
     assert not restored["owner_stop"] and restored["simulated_confirmed_supply"] == "ON"
     assert restored["physically_confirmed_supply"] == "UNKNOWN"
+
+
+def test_push_preview_opt_in_covers_categories_and_revokes_property_access(rig):
+    r = rig
+    code = r.management.create_invite(OWNER, r.property["id"], 24)["code"]
+    request = r.management.submit_join(TENANT, code)
+    lease = r.management.decide_join(OWNER, request["id"], True, [], [])
+    r.repo.run(
+        lambda tx: emit(
+            tx,
+            "test-push-usage",
+            "USAGE",
+            "Usage notice",
+            r.at.isoformat(),
+            property_id=r.property["id"],
+        )
+    )
+    notifications = Notifications(r.repo, clock=r.clock)
+    assert notifications.push_preview(TENANT, 50, None)["items"] == []
+    assert notifications.push_preference(TENANT, True)["enabled"]
+    preview = notifications.push_preview(TENANT, 50, None)
+    assert any(item["category"] == "USAGE" for item in preview["items"])
+    assert preview["external_delivery"] is False
+    assert notifications.push_preview(OWNER, 50, None)["items"] == []
+    r.management.end_tenancy(OWNER, lease["id"], 1, "Requested end")
+    assert not any(
+        item["category"] == "USAGE"
+        for item in notifications.push_preview(TENANT, 50, None)["items"]
+    )
 
 
 def test_zero_stops_without_any_auto_transfer_and_small_positive_can_restore(rig):

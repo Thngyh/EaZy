@@ -287,6 +287,9 @@ def tenant_summary(
                 "username": (tx.get("accountProfiles", digest(row["tenant_uid"])) or {}).get(
                     "username"
                 ),
+                "avatar": (tx.get("accountProfiles", digest(row["tenant_uid"])) or {}).get("avatar")
+                if row.get("status") == "ACTIVE"
+                else None,
             }
             for row in page["items"]
         ]

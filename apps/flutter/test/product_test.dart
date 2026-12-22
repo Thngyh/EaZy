@@ -120,9 +120,15 @@ void main() {
           await tester.pumpAndSettle();
           for (final destination in [
             ProductPage.overview,
-            role == 'OWNER' ? ProductPage.properties : ProductPage.monitoring,
+            ProductPage.properties,
+            ProductPage.finance,
+            if (role == 'OWNER') ProductPage.tenants,
             ProductPage.account,
           ]) {
+            if (width >= 720) {
+              await tester.tap(find.byTooltip('Menu'));
+              await tester.pumpAndSettle();
+            }
             final target = find.byKey(ValueKey('nav-${destination.name}'));
             await tester.tap(target);
             await tester.pumpAndSettle();
@@ -171,11 +177,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final target = find.byKey(const ValueKey('nav-account'));
-    await tester.ensureVisible(target);
-    await tester.tap(target);
+    await tester.tap(find.byTooltip('Menu'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('My Wallet'));
+    await tester.tap(find.byKey(const ValueKey('nav-finance')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Personal Wallet'));
     await tester.pumpAndSettle();
     expect(find.text('Demo Balance'), findsOneWidget);
     expect(calls.where((path) => path.contains('/wallets/')), [
@@ -396,7 +402,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      expect(find.text('Your electricity, at a glance'), findsOneWidget);
+      expect(find.text('Add Property'), findsOneWidget);
       expect(find.byType(V2PropertyDetail), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());

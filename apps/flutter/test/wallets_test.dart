@@ -447,8 +447,11 @@ void main() {
     expect(calls, 2);
     await tester.tap(find.textContaining('RM1.00'));
     await tester.pumpAndSettle();
-    expect(find.text('FYP test credit · Simulated receipt'), findsOneWidget);
-    expect(find.text('Status: posted'), findsOneWidget);
+    expect(
+      find.text('EaZy local test receipt · Simulated funds'),
+      findsOneWidget,
+    );
+    expect(find.text('Successful'), findsOneWidget);
     client.close();
   });
   for (final status in [401, 403, 404]) {

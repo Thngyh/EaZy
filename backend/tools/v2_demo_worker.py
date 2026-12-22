@@ -34,6 +34,29 @@ def meter_events(repository, actor, property_id, clock):
         point = management.effective_point(tx, actor, property_id)
         bid = point.get("active_binding_id")
         if not bid:
+            prior = tx.get("meterNotificationStates", property_id)
+            if not prior or prior["status"] != "UNASSIGNED":
+                version = (prior["version"] if prior else 0) + 1
+                emit(
+                    tx,
+                    f"meter:{property_id}:{version}",
+                    "METER_UNASSIGNED",
+                    "No meter connected",
+                    clock().isoformat(),
+                    property_id=property_id,
+                    target="usage",
+                    owner_only=True,
+                )
+                tx.put(
+                    "meterNotificationStates",
+                    property_id,
+                    {
+                        "id": property_id,
+                        "binding_id": None,
+                        "status": "UNASSIGNED",
+                        "version": version,
+                    },
+                )
             return "UNASSIGNED"
         binding = tx.get("deviceBindings", bid)
         epoch = (

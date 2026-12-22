@@ -45,14 +45,11 @@ void main() {
             expect(tester.getSize(logo).height, greaterThanOrEqualTo(48));
             await tester.tap(logo);
             await tester.pumpAndSettle();
-            expect(
-              find.text(
-                role == 'OWNER'
-                    ? 'Your electricity, at a glance'
-                    : 'Scoped test home',
-              ),
-              findsOneWidget,
-            );
+            expect(find.text('Scoped test home'), findsOneWidget);
+            if (width >= 720) {
+              await tester.tap(find.byKey(const ValueKey('desktop-menu')));
+              await tester.pumpAndSettle();
+            }
             final account = find.byKey(const ValueKey('nav-account'));
             await tester.ensureVisible(account);
             await tester.pumpAndSettle();
@@ -71,14 +68,7 @@ void main() {
             expect(find.byType(Brand), findsOneWidget);
             await tester.tap(logo);
             await tester.pumpAndSettle();
-            expect(
-              find.text(
-                role == 'OWNER'
-                    ? 'Your electricity, at a glance'
-                    : 'Scoped test home',
-              ),
-              findsOneWidget,
-            );
+            expect(find.text('Scoped test home'), findsOneWidget);
             expect(tester.takeException(), isNull);
             await tester.pumpWidget(const SizedBox());
             api.close();
@@ -103,13 +93,13 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'EaZy'));
     await tester.pumpAndSettle();
     expect(find.text('Staging sign-in'), findsOneWidget);
-    expect(find.text('Your electricity, at a glance'), findsNothing);
+    expect(find.text('Scoped test home'), findsNothing);
     await tester.pumpWidget(const SizedBox());
     api.close();
   });
   for (final width in [390.0, 768.0]) {
     testWidgets(
-      'three primary destinations remain fixed through scroll mouse and focus at $width',
+      'primary navigation remains fixed through scroll mouse and focus at $width',
       (tester) async {
         tester.view.physicalSize = Size(width, 650);
         tester.view.devicePixelRatio = 1;
@@ -123,10 +113,16 @@ void main() {
         );
         await tester.pumpWidget(EaZyApp(identity: identity, api: api));
         await tester.pumpAndSettle();
-        final account = find.byKey(const ValueKey('nav-account'));
+        final account = width >= 720
+            ? find.byKey(const ValueKey('desktop-menu'))
+            : find.byKey(const ValueKey('nav-account'));
         final before = tester.getRect(account);
         await tester.tap(account);
         await tester.pumpAndSettle();
+        if (width >= 720) {
+          await tester.tap(find.byKey(const ValueKey('nav-account')));
+          await tester.pumpAndSettle();
+        }
         final list = find.byType(Scrollable).last;
         await tester.drag(list, const Offset(0, -400));
         await tester.pumpAndSettle();
@@ -138,8 +134,14 @@ void main() {
         await tester.pump();
         expect(FocusManager.instance.primaryFocus, isNotNull);
         expect(tester.getRect(account), before);
-        expect(find.byKey(const ValueKey('nav-overview')), findsOneWidget);
-        expect(find.byKey(const ValueKey('nav-properties')), findsOneWidget);
+        expect(
+          find.byKey(const ValueKey('nav-overview')),
+          width >= 720 ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('nav-properties')),
+          width >= 720 ? findsNothing : findsOneWidget,
+        );
         expect(find.byTooltip('Open navigation'), findsNothing);
         expect(find.byType(StretchingOverscrollIndicator), findsNothing);
         expect(tester.takeException(), isNull);

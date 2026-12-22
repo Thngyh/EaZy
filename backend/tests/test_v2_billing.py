@@ -129,6 +129,48 @@ class BillingRig:
         return rows
 
 
+def test_multi_owner_tenant_transfer_targets_only_selected_property():
+    r = BillingRig()
+    other = Principal("owner-b", Role.OWNER)
+    second = r.management.create_property(
+        other, {**registration("second_property_1001"), "name": "Apple House"}
+    )
+    leases = []
+    for actor, prop in ((OWNER, r.property), (other, second)):
+        invite = r.management.create_invite(actor, prop["id"], 24)
+        request = r.management.submit_join(TENANT, invite["code"])
+        leases.append(r.management.decide_join(actor, request["id"], True, [], []))
+    personal = r.wallets.personal(TENANT)
+    r.fund("10.00", TENANT, personal)
+    homes = r.wallets.homes(TENANT, 20, None)["items"]
+    assert {w["property_id"] for w in homes} == {r.property["id"], second["id"]}
+    target = next(w for w in homes if w["property_id"] == second["id"])
+    assert target["property_name"] == "Apple House"
+    posted = r.wallets.transfer(
+        TENANT,
+        {
+            "destination_wallet_id": target["id"],
+            "amount": "5.00",
+            "idempotency_key": "selected_home_000001",
+        },
+    )
+    assert r.wallets.detail(TENANT, personal["id"])["available_sen"] == 500
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == 0
+    assert r.wallets.detail(other, target["id"])["available_sen"] == 500
+    assert r.wallets.receipt(TENANT, posted["receipt_id"])["property_name"] == "Apple House"
+    r.management.end_tenancy(other, leases[1]["id"], 1, "Tenant left")
+    with pytest.raises(AppError):
+        r.wallets.transfer(
+            TENANT,
+            {
+                "destination_wallet_id": target["id"],
+                "amount": "1.00",
+                "idempotency_key": "selected_home_000002",
+            },
+        )
+    assert r.wallets.detail(TENANT, r.home["id"])["available_sen"] == 0
+
+
 @pytest.fixture
 def billing_rig():
     return BillingRig()

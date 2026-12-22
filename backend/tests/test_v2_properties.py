@@ -75,7 +75,7 @@ def test_modes_and_internal_scope(v2, usage, mode, valid):
         repo.run(lambda tx: service.effective_point(tx, OTHER, prop["id"]))
 
 
-def test_concurrent_cross_property_approvals_one_active_property(v2):
+def test_concurrent_cross_owner_approvals_preserve_independent_memberships(v2):
     repo, service = v2
     props = [
         service.create_property(actor, registration("property_request_" + str(i) * 16))
@@ -96,21 +96,19 @@ def test_concurrent_cross_property_approvals_one_active_property(v2):
     with ThreadPoolExecutor(max_workers=2) as pool:
         results = list(pool.map(approve, zip([OWNER, OTHER], requests, strict=True)))
     leases = [x for x in results if isinstance(x, dict)]
-    assert len(leases) == 1 and sum(c == "tenancies" for c, _ in repo.records) == 1
-    assert sum(isinstance(x, AppError) and x.code == "ACTIVE_TENANCY_EXISTS" for x in results) == 1
-    winner = next(i for i, x in enumerate(results) if isinstance(x, dict))
-    actor = [OWNER, OTHER][winner]
-    assert service.decide_join(actor, requests[winner]["id"], True, [], []) == leases[0]
-    service.end_tenancy(actor, leases[0]["id"], 1, "Requested removal")
+    assert len(leases) == 2 and sum(c == "tenancies" for c, _ in repo.records) == 2
+    assert service.decide_join(OWNER, requests[0]["id"], True, [], []) == results[0]
+    assert {p["id"] for p in service.list_properties(TENANT, 20, None)["items"]} == {
+        p["id"] for p in props
+    }
+    service.end_tenancy(OWNER, results[0]["id"], 1, "Requested removal")
     with pytest.raises(AppError):
-        repo.run(lambda tx: service.effective_point(tx, TENANT, props[winner]["id"]))
-    other = 1 - winner
+        repo.run(lambda tx: service.effective_point(tx, TENANT, props[0]["id"]))
     assert (
-        service.decide_join([OWNER, OTHER][other], requests[other]["id"], True, [], [])[
-            "property_id"
-        ]
-        == props[other]["id"]
+        repo.run(lambda tx: service.effective_point(tx, TENANT, props[1]["id"]))["property_id"]
+        == props[1]["id"]
     )
+    assert service.list_properties(TENANT, 20, None)["items"][0]["id"] == props[1]["id"]
 
 
 def test_multiple_tenants_share_one_property_without_scope_picker(v2):

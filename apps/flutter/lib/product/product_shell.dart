@@ -146,7 +146,9 @@ class _ProductShellState extends State<ProductShell> {
   bool get owner => widget.profile.role == 'OWNER';
   List<ProductPage> get primary => [
     ProductPage.overview,
-    owner ? ProductPage.properties : ProductPage.monitoring,
+    ProductPage.properties,
+    ProductPage.finance,
+    if (owner) ProductPage.tenants,
     ProductPage.account,
   ];
   @override
@@ -161,6 +163,11 @@ class _ProductShellState extends State<ProductShell> {
     controller = AppNavigationScope.maybeOf(context);
     controller?.home = home;
     controller?.notifications = notifications;
+    controller?.navigate = navigate;
+    controller?.owner = owner;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) controller?.destinations.value = primary;
+    });
   }
 
   void home() => navigate(ProductPage.overview);
@@ -184,6 +191,13 @@ class _ProductShellState extends State<ProductShell> {
     if (controller?.notifications == notifications) {
       controller?.notifications = null;
     }
+    if (controller?.navigate == navigate) {
+      controller?.navigate = null;
+      final destinations = controller?.destinations;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (controller?.navigate == null) destinations?.value = [];
+      });
+    }
     super.dispose();
   }
 
@@ -192,11 +206,16 @@ class _ProductShellState extends State<ProductShell> {
       owner
           ? V2Properties(api: widget.api, home: true)
           : TenantProperty(api: widget.api),
-    ProductPage.properties when owner => V2Properties(api: widget.api),
+    ProductPage.properties =>
+      owner
+          ? V2Properties(api: widget.api)
+          : TenantProperty(api: widget.api, usage: true),
     ProductPage.monitoring when !owner => TenantProperty(
       api: widget.api,
       usage: true,
     ),
+    ProductPage.finance => V2WalletDirectory(api: widget.api, owner: owner),
+    ProductPage.tenants when owner => V2TenantDirectory(api: widget.api),
     ProductPage.account => V2Account(
       api: widget.api,
       identity: widget.identity,
@@ -227,21 +246,29 @@ class _ProductShellState extends State<ProductShell> {
     builder: (context, box) {
       final wide = box.maxWidth >= 720;
       return Scaffold(
+        appBar: wide && controller == null
+            ? AppBar(
+                leading: PopupMenuButton<ProductPage>(
+                  tooltip: 'Menu',
+                  icon: const Icon(Icons.menu),
+                  onSelected: navigate,
+                  itemBuilder: (_) => [
+                    for (final page in primary)
+                      PopupMenuItem(
+                        key: ValueKey('nav-${page.name}'),
+                        value: page,
+                        child: Text(
+                          page == ProductPage.properties && !owner
+                              ? 'Property'
+                              : page.label,
+                        ),
+                      ),
+                  ],
+                ),
+              )
+            : null,
         body: Row(
           children: [
-            if (wide)
-              NavigationRail(
-                extended: box.maxWidth >= 1100,
-                selectedIndex: primary.indexOf(selected),
-                onDestinationSelected: (i) => navigate(primary[i]),
-                destinations: [
-                  for (final page in primary)
-                    NavigationRailDestination(
-                      icon: Icon(page.icon, key: ValueKey('nav-${page.name}')),
-                      label: Text(page.label),
-                    ),
-                ],
-              ),
             Expanded(
               child: Semantics(
                 container: true,
@@ -271,7 +298,9 @@ class _ProductShellState extends State<ProductShell> {
                     NavigationDestination(
                       key: ValueKey('nav-${page.name}'),
                       icon: Icon(page.icon),
-                      label: page.label,
+                      label: page == ProductPage.properties && !owner
+                          ? 'Property'
+                          : page.label,
                     ),
                 ],
               ),

@@ -21,6 +21,10 @@ class RefreshNotifications(Input):
     cursor: EntityId | None = None
 
 
+class PushPreference(Input):
+    enabled: bool
+
+
 def service(request: Request) -> Notifications:
     if not enabled(request):
         raise AppError("NOTIFICATIONS_DISABLED", "Local notification inbox unavailable.", 409)
@@ -93,3 +97,23 @@ def all_notifications(
 @router.post("/notifications/{identifier}/read")
 def read_notification(identifier: EntityId, body: Input, actor: Actor, s: GlobalService) -> Record:
     return s.global_read(actor, identifier)
+
+
+@router.get("/notifications/push-preference")
+def push_preference(actor: Actor, s: GlobalService) -> Record:
+    return s.push_preference(actor)
+
+
+@router.patch("/notifications/push-preference")
+def update_push_preference(body: PushPreference, actor: Actor, s: GlobalService) -> Record:
+    return s.push_preference(actor, body.enabled)
+
+
+@router.get("/notifications/push-preview")
+def push_preview(
+    actor: Actor,
+    s: GlobalService,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: EntityId | None = None,
+) -> Record:
+    return s.push_preview(actor, limit, cursor)

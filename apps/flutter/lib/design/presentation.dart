@@ -48,6 +48,27 @@ String formatMyt(Object? value) {
   return at == null ? 'Unknown' : '${_time(at)} ${_date(at)}';
 }
 
+/// Compact transaction-list timestamp; the receipt retains the full date.
+String formatTransactionTime(Object? value) {
+  final at = _malaysianInstant(value);
+  if (at == null) return 'Date unavailable';
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${at.day} ${months[at.month - 1]} ${at.year}, ${_time(at)}';
+}
+
 String formatDate(Object? value) {
   final at = _calendar(value?.toString() ?? '') ?? _malaysianInstant(value);
   return at == null ? 'Unknown' : _date(at);

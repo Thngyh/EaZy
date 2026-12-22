@@ -761,14 +761,7 @@ class ManagementService:
             if guard["pending_request_id"] != request_id or guard["active_tenancy_id"]:
                 fail("MEMBERSHIP_CONFLICT", "Membership changed. Refresh before deciding.")
             if approve:
-                prop = self.property(tx, p, request["property_id"])
-                global_id = digest("tenant-membership:" + request["tenant_uid"])
-                membership = tx.get("tenantMemberships", global_id)
-                existing = tx.find(
-                    "tenancies", {"tenant_uid": request["tenant_uid"], "status": "ACTIVE"}, limit=2
-                )
-                if (membership and membership.get("active_tenancy_id")) or existing:
-                    fail("ACTIVE_TENANCY_EXISTS", "Tenant already has an active Property.")
+                self.property(tx, p, request["property_id"])
                 for unit in selected_units:
                     self.relation(tx, "units", unit, request["property_id"])
                 for point in selected_points:
@@ -789,16 +782,6 @@ class ManagementService:
                     },
                 )
                 tx.put("tenancies", key, lease)
-                tx.put(
-                    "tenantMemberships",
-                    global_id,
-                    {
-                        "id": global_id,
-                        "tenant_uid": request["tenant_uid"],
-                        "active_tenancy_id": key,
-                        "property_id": prop["id"],
-                    },
-                )
                 guard = {**guard, "active_tenancy_id": key}
             request = {
                 **request,

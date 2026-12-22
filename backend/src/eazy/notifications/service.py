@@ -408,3 +408,43 @@ class Notifications:
             return self.public(value)
 
         return self.repository.run(write)
+
+    def push_preference(self, actor: Principal, enabled: bool | None = None) -> Record:
+        key = digest("push-preference:" + actor.uid)
+
+        def access(tx: UnitOfWork) -> Record:
+            row = tx.get("notificationPushPreferences", key)
+            if enabled is not None:
+                row = {
+                    "id": key,
+                    "recipient_uid": actor.uid,
+                    "enabled": enabled,
+                    "updated_at": self.clock().isoformat(),
+                }
+                tx.put("notificationPushPreferences", key, row)
+            return {"enabled": bool(row and row["enabled"]), "external_delivery": False}
+
+        return self.repository.run(access)
+
+    def push_preview(self, actor: Principal, limit: int, cursor: str | None) -> Record:
+        """Provider-ready payloads for every permitted notification category.
+
+        Local preview never contacts a push provider or claims delivery.
+        """
+        if not self.push_preference(actor)["enabled"]:
+            return {"items": [], "next_cursor": None, "external_delivery": False}
+        page = self.global_inbox(actor, limit, cursor)
+        return {
+            **page,
+            "items": [
+                {
+                    "id": row["id"],
+                    "title": row["title"],
+                    "category": row["category"],
+                    "data": {"notification_id": row["id"], "route": "notifications"},
+                }
+                for row in page["items"]
+                if row.get("read_at") is None
+            ],
+            "external_delivery": False,
+        }

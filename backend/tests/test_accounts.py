@@ -288,9 +288,18 @@ def test_profile_is_self_only_versioned_and_not_firebase_user_update(state):
     initial = service.status("new-a")
     assert initial.role is None and not initial.onboarding_available
     saved = service.update_profile(
-        "new-a", ProfileUpdate(username="profile_name", phone="+60123456789", revision=0)
+        "new-a",
+        ProfileUpdate(
+            username="profile_name",
+            phone="+60123456789",
+            revision=0,
+            gender="PREFER_NOT_TO_SAY",
+            birth_date="2000-01-02",
+        ),
     )
     assert saved.revision == 1 and not saved.phone_verified
+    assert saved.gender == "PREFER_NOT_TO_SAY" and saved.birth_date == "2000-01-02"
+    assert service.status("new-b").birth_date is None
     expect_error(
         "PROFILE_CONFLICT",
         lambda: service.update_profile("new-a", ProfileUpdate(username="another_name", revision=0)),

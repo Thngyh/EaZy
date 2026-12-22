@@ -6,6 +6,7 @@ import 'package:eazy/core/api_client.dart';
 import 'package:eazy/core/environment.dart';
 import 'package:eazy/product/property_pages.dart';
 import 'package:eazy/product/support_page.dart';
+import 'package:eazy/wallets/wallets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -40,6 +41,120 @@ final prop = {
 };
 
 void main() {
+  testWidgets(
+    'Consumer transaction history shows timestamp, named transfer, signed amount and receipt',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final row = <String, Object?>{
+        'id': 'a' * 64,
+        'receipt_id': 'r' * 64,
+        'transaction_id': 't' * 64,
+        'transaction_type': 'transfer',
+        'property_name': 'Apple House',
+        'source_type': 'personal',
+        'destination_type': 'home',
+        'posted_at': '2026-12-19T04:57:00Z',
+        'delta_sen': -1380,
+        'amount_sen': 1380,
+        'status': 'posted',
+      };
+      final api = ApiClient(
+        LocalEnvironment(),
+        TestIdentity(),
+        client: MockClient(
+          (request) async => request.url.path.endsWith('/transactions')
+              ? reply(page([row]))
+              : reply(row),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WalletHistoryPage(api: api, walletId: 'w' * 64, consumer: true),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('19 Dec 2026, 12:57'), findsOneWidget);
+      expect(find.text('Transfer to Apple House'), findsOneWidget);
+      expect(find.text('-RM13.80'), findsOneWidget);
+      expect(find.text('Personal Wallet to Home Wallet'), findsOneWidget);
+      await tester.tap(find.text('Transfer to Apple House'));
+      await tester.pumpAndSettle();
+      expect(find.text('Transfer successful'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+
+  testWidgets(
+    'Transfer selects a named Property and directly renders the downloadable receipt',
+    (tester) async {
+      final posted = <Map<String, dynamic>>[];
+      final record = <String, Object?>{
+        'transaction_id': 'a' * 64,
+        'receipt_id': 'a' * 64,
+        'transaction_type': 'transfer',
+        'property_name': 'Apple House',
+        'source_type': 'personal',
+        'destination_type': 'home',
+        'amount_sen': 500,
+        'posted_at': '2026-12-22T00:00:00Z',
+        'status': 'posted',
+      };
+      final api = ApiClient(
+        LocalEnvironment(),
+        TestIdentity(),
+        client: MockClient((request) async {
+          if (request.method == 'POST') {
+            posted.add(jsonDecode(request.body) as Map<String, dynamic>);
+            return reply({
+              'id': 'a' * 64,
+              'receipt_id': 'a' * 64,
+              'status': 'posted',
+            });
+          }
+          return reply(record);
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: WalletOperationPage(
+            api: api,
+            walletId: 'p' * 64,
+            kind: 'transfer',
+            consumer: true,
+            availableSen: 1200,
+            homes: [
+              {'id': 'a' * 64, 'property_name': 'Property 1'},
+              {'id': 'b' * 64, 'property_name': 'Apple House'},
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Apple House').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField).first, '5');
+      await tester.tap(find.text('Confirm simulated operation'));
+      await tester.pumpAndSettle();
+      expect(posted.single['destination_wallet_id'], 'b' * 64);
+      expect(find.text('Transfer successful'), findsOneWidget);
+      expect(find.textContaining('Apple House'), findsWidgets);
+      expect(find.text('Download receipt PDF'), findsOneWidget);
+      expect(find.text('View receipt'), findsNothing);
+      final pdf = await receiptPdf(record);
+      expect(String.fromCharCodes(pdf.take(4)), '%PDF');
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      api.close();
+    },
+  );
+
   testWidgets(
     'Archived properties expose retained balance and read-only bills',
     (tester) async {
@@ -231,7 +346,7 @@ void main() {
         MaterialApp(home: TenantProperty(api: api, usage: true)),
       );
       await tester.pumpAndSettle();
-      expect(find.textContaining('needs a scope review'), findsOneWidget);
+      expect(find.textContaining('review required'), findsOneWidget);
       expect(find.text('Open Electricity Usage'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
@@ -293,7 +408,7 @@ void main() {
   for (final role in ['OWNER', 'TENANT']) {
     for (final width in [320.0, 390.0, 768.0, 1024.0, 1440.0]) {
       testWidgets(
-        '$role has exactly three primary destinations at $width and no legacy management',
+        '$role has the approved primary destinations at $width and no legacy management',
         (tester) async {
           tester.view.physicalSize = Size(width, 1000);
           tester.view.devicePixelRatio = 1;
@@ -316,34 +431,39 @@ void main() {
             final bar = tester.widget<NavigationBar>(
               find.byType(NavigationBar),
             );
-            expect(bar.destinations.length, 3);
+            expect(bar.destinations.length, role == 'OWNER' ? 5 : 4);
             expect(
               bar.destinations
                   .cast<NavigationDestination>()
                   .map((d) => d.label)
                   .toList(),
               role == 'OWNER'
-                  ? ['Home', 'Properties', 'Account']
-                  : ['Home', 'Usage', 'Account'],
+                  ? ['Home', 'Properties', 'Wallet', 'Tenants', 'Account']
+                  : ['Home', 'Property', 'Wallet', 'Account'],
             );
           } else {
-            final rail = tester.widget<NavigationRail>(
-              find.byType(NavigationRail),
+            expect(find.byType(NavigationRail), findsNothing);
+            expect(find.byKey(const ValueKey('desktop-menu')), findsOneWidget);
+            await tester.tap(find.byKey(const ValueKey('desktop-menu')));
+            await tester.pumpAndSettle();
+            expect(find.text('Wallet'), findsOneWidget);
+            expect(
+              find.text('Tenants'),
+              role == 'OWNER' ? findsOneWidget : findsNothing,
             );
-            expect(rail.destinations.length, 3);
+            await tester.tap(find.byKey(const ValueKey('nav-account')));
+            await tester.pumpAndSettle();
           }
           expect(find.text('Rooms'), findsNothing);
           expect(find.text('Monitoring points'), findsNothing);
           expect(find.text('Finance'), findsNothing);
           expect(find.text('Auto Transfer'), findsNothing);
-          final account = find.byIcon(Icons.person_outline).last;
-          await tester.tap(account);
-          await tester.pumpAndSettle();
+          if (width < 720) {
+            await tester.tap(find.byKey(const ValueKey('nav-account')));
+            await tester.pumpAndSettle();
+          }
           expect(find.text('My Profile'), findsOneWidget);
-          expect(
-            find.text('My Wallet'),
-            role == 'TENANT' ? findsOneWidget : findsNothing,
-          );
+          expect(find.text('My Wallet'), findsNothing);
           expect(find.text('Preferences'), findsNothing);
           expect(find.text('Log Out'), findsOneWidget);
           await tester.tap(find.widgetWithText(TextButton, 'EaZy'));

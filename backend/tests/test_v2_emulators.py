@@ -27,6 +27,93 @@ from eazy.telemetry.service import TelemetryService
 pytestmark = [pytest.mark.emulator, pytest.mark.data_emulator]
 
 
+def test_real_multi_owner_membership_named_transfer_and_push_preference(live):  # noqa: F811
+    original, repo, actors = live
+    auth = original.app.state.authentication
+    settings = original.app.state.settings.model_copy(
+        update={"financial_simulation": True, "test_verifier_uids": actors["other"][0]}
+    )
+    with TestClient(
+        create_app(
+            settings, verifier=auth.verifier, identities=auth.identities, management_repository=repo
+        )
+    ) as client:
+        oh, other, tenant = (actors[name][1] for name in ("owner", "other", "tenant"))
+
+        def post(path, headers, body):
+            result = client.post("/api/v1/" + path, headers=headers, json=body)
+            assert result.status_code in (200, 201), result.text
+            return result.json()
+
+        properties, leases = [], []
+        for headers, name in ((oh, "Property 1"), (other, "Apple House")):
+            prop = post(
+                "properties",
+                headers,
+                {
+                    "name": name,
+                    "usage": "RENTAL",
+                    "billing_mode": "PREPAID",
+                    "idempotency_key": uuid4().hex,
+                },
+            )
+            code = post(f"properties/{prop['id']}/join-codes", headers, {})["code"]
+            request = post("join-requests", tenant, {"code": code})
+            leases.append(post(f"join-requests/{request['id']}/approve", headers, {}))
+            properties.append(prop)
+        homes = client.get("/api/v1/wallets/home", headers=tenant).json()["items"]
+        assert {wallet["property_name"] for wallet in homes} == {"Property 1", "Apple House"}
+        selected = next(wallet for wallet in homes if wallet["property_name"] == "Apple House")
+        personal = client.get("/api/v1/wallets/personal", headers=tenant).json()
+        funding = post(
+            "wallets/topup-requests",
+            tenant,
+            {
+                "destination_wallet_id": personal["id"],
+                "amount": "10.00",
+                "idempotency_key": uuid4().hex,
+            },
+        )
+        post(f"wallets/topup-requests/{funding['id']}/confirm-demo", tenant, {})
+        post(
+            f"admin/topup-requests/{funding['id']}/approve", other, {"idempotency_key": uuid4().hex}
+        )
+        transfer = post(
+            "wallets/transfers",
+            tenant,
+            {
+                "destination_wallet_id": selected["id"],
+                "amount": "5.00",
+                "idempotency_key": uuid4().hex,
+            },
+        )
+        receipt = client.get(
+            f"/api/v1/financial/receipts/{transfer['receipt_id']}", headers=tenant
+        ).json()
+        assert receipt["property_name"] == "Apple House" and receipt["amount_sen"] == 500
+        assert (
+            client.get(f"/api/v1/wallets/{selected['id']}", headers=other).json()["available_sen"]
+            == 500
+        )
+        assert client.patch(
+            "/api/v1/notifications/push-preference", headers=tenant, json={"enabled": True}
+        ).json()["enabled"]
+        assert (
+            client.get("/api/v1/notifications/push-preview", headers=tenant).json()[
+                "external_delivery"
+            ]
+            is False
+        )
+        post(
+            f"tenancies/{leases[1]['id']}/end",
+            other,
+            {"expected_version": 1, "reason": "Synthetic test end"},
+        )
+        assert [
+            p["id"] for p in client.get("/api/v1/properties", headers=tenant).json()["items"]
+        ] == [properties[0]["id"]]
+
+
 def test_real_tnb_current_month_personal_home_and_deduction(live):  # noqa: F811
     original, repo, actors = live
     auth = original.app.state.authentication
