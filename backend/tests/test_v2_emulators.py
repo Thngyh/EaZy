@@ -511,7 +511,7 @@ def test_real_v2_auth_wallet_and_assessment_concurrency(live, trial):  # noqa: F
 
 
 @pytest.mark.parametrize("trial", range(5))
-def test_real_global_tenant_approval_guard(live, trial):  # noqa: F811
+def test_real_independent_tenant_property_approval_guards(live, trial):  # noqa: F811
     client, repo, actors = live
     owner_header = actors["owner"][1]
     tenant_header = actors["tenant"][1]
@@ -562,11 +562,43 @@ def test_real_global_tenant_approval_guard(live, trial):  # noqa: F811
             "tenancies", {"tenant_uid": actors["tenant"][0], "status": "ACTIVE"}, limit=3
         )
     )
-    assert sorted(r.status_code for r in results) == [200, 409]
-    assert len(active) == 1
-    assert active[0]["monitoring_point_ids"] == [
-        next(p["monitoring_point_id"] for p in properties if p["id"] == active[0]["property_id"])
-    ]
+    assert sorted(r.status_code for r in results) == [200, 200]
+    assert len(active) == 2
+    leases_by_property = {lease["property_id"]: lease for lease in active}
+    assert set(leases_by_property) == {prop["id"] for prop in properties}
+    for prop in properties:
+        lease = leases_by_property[prop["id"]]
+        assert lease["monitoring_point_ids"] == [prop["monitoring_point_id"]]
+        point = client.get(f"/api/v1/properties/{prop['id']}/point", headers=tenant_header)
+        assert point.status_code == 200 and point.json()["id"] == prop["monitoring_point_id"]
+    # Replaying the same approval cannot create another active tenancy.
+    replay = approve(requests[0])
+    assert replay.status_code == 200
+    assert replay.json()["id"] == leases_by_property[properties[0]["id"]]["id"]
+    code = client.post(
+        f"/api/v1/properties/{properties[0]['id']}/join-codes", headers=owner_header, json={}
+    ).json()["code"]
+    duplicate = client.post("/api/v1/join-requests", headers=tenant_header, json={"code": code})
+    assert duplicate.status_code == 409
+    assert duplicate.json()["error"]["code"] == "ACTIVE_TENANCY_EXISTS"
+    ended = client.post(
+        f"/api/v1/tenancies/{replay.json()['id']}/end",
+        headers=owner_header,
+        json={"expected_version": 1, "reason": "Synthetic independent leave"},
+    )
+    assert ended.status_code == 200
+    assert (
+        client.get(
+            f"/api/v1/properties/{properties[0]['id']}/point", headers=tenant_header
+        ).status_code
+        == 404
+    )
+    assert (
+        client.get(
+            f"/api/v1/properties/{properties[1]['id']}/point", headers=tenant_header
+        ).status_code
+        == 200
+    )
     destination = Path(os.environ["V2_EMULATOR_EVIDENCE_DIR"])
     destination.mkdir(parents=True, exist_ok=True, mode=0o700)
     with (destination / f"membership-{trial:02}.json").open("x") as evidence_file:
@@ -578,6 +610,8 @@ def test_real_global_tenant_approval_guard(live, trial):  # noqa: F811
                     "active_tenancy_count": len(active),
                     "captured_before_cleanup": True,
                     "effective_point_matches": True,
+                    "duplicate_membership_blocked": True,
+                    "independent_revocation_verified": True,
                 },
                 indent=2,
             )

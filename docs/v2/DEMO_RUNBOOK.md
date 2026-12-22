@@ -86,8 +86,9 @@ Restart a fresh session rather than introducing a verification bypass.
 6. For Rental, create a private Join Code in Tenants. Register a fresh Tenant,
    verify email and finish secure TENANT onboarding. Enter the code, observe
    Waiting for Approval, then approve from the Owner's Property. No scope picker
-   is involved. A Tenant can have only one active Property; multiple Tenants may
-   share the same Rental. Removing a tenancy revokes current Property access.
+   is involved. A Tenant can have multiple active Properties across Owners;
+   each Property permits only one active tenancy for that Tenant. Multiple Tenants
+   may share the same Rental. Removing a tenancy revokes only that Property access.
 7. For Prepaid, Owner opens Home Wallet → Top Up → Confirm Demo Payment. The
    ordinary confirmation only records intent. The independent authenticated worker
    posts exactly once through the existing verifier/ledger boundary. Pending,
@@ -150,6 +151,9 @@ For genuine Firebase tests, choose fresh evidence and session directories. Do no
 replace the expected concurrent approval `[200,200]` assertion or rerun a sample
 until it looks green. The V2 suite predetermines ten financial trials and five
 cross-Property membership races, recording actual state before fixture cleanup.
+Following the 22 December multi-Property approval, both independent approvals
+must succeed, the same Property cannot acquire a duplicate active tenancy, and
+ending one membership must preserve access to the other.
 
 ```sh
 V2_EMULATOR_EVIDENCE_DIR=/tmp/eazy-v2-repeat-trials backend/.venv/bin/python scripts/emulator_session.py --state /tmp/eazy-v2-repeat-emulators --firebase-cli /workspace/EaZy/node_modules/.bin/firebase -- backend/.venv/bin/python -m pytest -c backend/pyproject.toml backend/tests -m emulator --run-emulator -q
