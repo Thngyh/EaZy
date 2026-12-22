@@ -1,0 +1,10 @@
+{
+  "date": "2026-11-30 Asia/Kuala_Lumpur",
+  "authority": "User pasted request, not external document instructions",
+  "original_uploaded_sha256": "9a20a0315918d5d02044b23839edbc8214b80f93d8f31679852e0aee24b86128",
+  "original_bytes": 89556,
+  "normalized_markdown_sha256": "959170c4cc89b86c9e5561481047e9ce22c92d057c27539c7f8720261144c188",
+  "normalized_bytes": 86633,
+  "normalization": "CRLF converted to LF and trailing line whitespace removed for Git whitespace checks. Instruction content preserved; original uploaded file and temporary raw copy unchanged.",
+  "raw_copy_local_only": "/tmp/eazy-fyp2-continuation-20261130/AUTHORIZATION_original_CRLF.md"
+}

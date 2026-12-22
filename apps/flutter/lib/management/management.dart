@@ -8,6 +8,8 @@ import '../monitoring/monitoring.dart';
 import '../pricing/pricing.dart';
 import '../wallets/wallets.dart';
 import '../design/states.dart';
+import '../design/components.dart';
+import 'property_deletion.dart';
 
 typedef Data = Map<String, Object?>;
 String value(Data row, String key) => row[key]?.toString() ?? '';
@@ -28,6 +30,8 @@ class ManagementHome extends StatefulWidget {
 class _ManagementHomeState extends State<ManagementHome> {
   late Future<List<Data>> properties;
   bool get owner => widget.profile.role == 'OWNER';
+  String search = '';
+  bool descending = false;
   @override
   void initState() {
     super.initState();
@@ -74,15 +78,18 @@ class _ManagementHomeState extends State<ManagementHome> {
               onPressed: refresh,
               child: const Text('Refresh properties'),
             ),
-            OutlinedButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      WalletHome(api: widget.api, profile: widget.profile),
+            if (widget.api.environment.isStaging)
+              const Text('Finance unavailable in Staging')
+            else
+              OutlinedButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        WalletHome(api: widget.api, profile: widget.profile),
+                  ),
                 ),
+                child: const Text('Wallets'),
               ),
-              child: const Text('Wallets'),
-            ),
             if (owner)
               FilledButton(
                 onPressed: create,
@@ -109,6 +116,31 @@ class _ManagementHomeState extends State<ManagementHome> {
           ],
         ),
       ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+        child: Row(
+          children: [
+            Expanded(
+              child: TextField(
+                onChanged: (text) =>
+                    setState(() => search = text.trim().toLowerCase()),
+                decoration: const InputDecoration(
+                  labelText: 'Search fetched properties',
+                  prefixIcon: Icon(Icons.search),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton(
+              onPressed: () => setState(() => descending = !descending),
+              tooltip: descending
+                  ? 'Sort name ascending'
+                  : 'Sort name descending',
+              icon: Icon(descending ? Icons.south : Icons.north),
+            ),
+          ],
+        ),
+      ),
       Expanded(
         child: FutureBuilder<List<Data>>(
           future: properties,
@@ -122,7 +154,19 @@ class _ManagementHomeState extends State<ManagementHome> {
                 onRetry: refresh,
               );
             }
-            final rows = snapshot.data!;
+            final rows =
+                snapshot.data!
+                    .where(
+                      (row) => '${value(row, 'name')} ${value(row, 'address')}'
+                          .toLowerCase()
+                          .contains(search),
+                    )
+                    .toList()
+                  ..sort(
+                    (a, b) =>
+                        (descending ? -1 : 1) *
+                        value(a, 'name').compareTo(value(b, 'name')),
+                  );
             if (rows.isEmpty) {
               return EmptyView(
                 title: 'No properties',
@@ -133,25 +177,30 @@ class _ManagementHomeState extends State<ManagementHome> {
               itemCount: rows.length,
               itemBuilder: (context, index) {
                 final row = rows[index];
-                return Card(
-                  child: ListTile(
-                    title: Text(value(row, 'name')),
-                    subtitle: Text(value(row, 'address')),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () async {
-                      await Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => PropertyWorkspace(
-                            api: widget.api,
-                            propertyId: id(row),
-                            owner: owner,
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+                  child: Card(
+                    child: ListTile(
+                      contentPadding: const EdgeInsets.all(16),
+                      leading: const Icon(Icons.apartment_outlined),
+                      title: Text(value(row, 'name')),
+                      subtitle: Text(value(row, 'address')),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () async {
+                        await Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => PropertyWorkspace(
+                              api: widget.api,
+                              propertyId: id(row),
+                              owner: owner,
+                            ),
                           ),
-                        ),
-                      );
-                      if (mounted) {
-                        refresh();
-                      }
-                    },
+                        );
+                        if (mounted) {
+                          refresh();
+                        }
+                      },
+                    ),
                   ),
                 );
               },
@@ -240,6 +289,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
       kind: kind,
       row: row,
       units: units,
+      api: widget.api,
     );
     if (fields == null || !mounted) {
       return;
@@ -262,6 +312,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
     List<Data> points,
   ) async {
     final scopes = await showDialog<Data>(
+      useRootNavigator: false,
       context: context,
       builder: (_) => ScopeDialog(units: units, points: points),
     );
@@ -295,6 +346,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
     }
     refresh();
     await showDialog<void>(
+      useRootNavigator: false,
       context: context,
       builder: (dialog) => AlertDialog(
         title: const Text('Invitation · shown once'),
@@ -314,8 +366,18 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
         ),
         actions: [
           TextButton(
-            onPressed: () =>
-                Clipboard.setData(ClipboardData(text: value(row, 'code'))),
+            onPressed: () async {
+              if (await confirm(
+                        dialog,
+                        'Copy private invitation?',
+                        'This places a private one-time code on your clipboard. Share only with the intended Tenant.',
+                      ) ==
+                      null ||
+                  !mounted) {
+                return;
+              }
+              await Clipboard.setData(ClipboardData(text: value(row, 'code')));
+            },
             child: const Text('Copy code'),
           ),
           TextButton(
@@ -355,28 +417,32 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
         ),
       ],
     ),
-    body: FutureBuilder<Map<String, Object>>(
-      future: workspace,
-      builder: (context, snapshot) {
-        // Do not display stale snapshot.data during refresh, denial or revocation.
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const LoadingView();
-        }
-        if (snapshot.hasError) {
-          return ErrorView(message: failure(snapshot.error), onRetry: refresh);
-        }
-        final data = snapshot.data!;
-        final property = data['property']! as Data;
-        final units = data['units']! as List<Data>;
-        final points = data['points']! as List<Data>;
-        final tabs = [
-          'Units',
-          'Monitoring points',
-          if (widget.owner) ...['Requests', 'Tenancies', 'Invitations'],
-        ];
-        return DefaultTabController(
-          length: tabs.length,
-          child: Column(
+    // Keep navigation state outside asynchronous loading/error replacements.
+    body: DefaultTabController(
+      length: widget.owner ? 5 : 2,
+      child: FutureBuilder<Map<String, Object>>(
+        future: workspace,
+        builder: (context, snapshot) {
+          // Do not display stale snapshot.data during refresh, denial or revocation.
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const LoadingView();
+          }
+          if (snapshot.hasError) {
+            return ErrorView(
+              message: failure(snapshot.error),
+              onRetry: refresh,
+            );
+          }
+          final data = snapshot.data!;
+          final property = data['property']! as Data;
+          final units = data['units']! as List<Data>;
+          final points = data['points']! as List<Data>;
+          final tabs = [
+            'Units',
+            'Monitoring points',
+            if (widget.owner) ...['Requests', 'Tenancies', 'Invitations'],
+          ];
+          return Column(
             children: [
               Padding(
                 padding: const EdgeInsets.all(12),
@@ -389,7 +455,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                       value(property, 'name'),
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
-                    Text('${value(property, 'address')} · Asia/Kuala_Lumpur'),
+                    Text(value(property, 'address')),
                     if (widget.owner)
                       TextButton(
                         onPressed: () =>
@@ -545,7 +611,7 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                         addLabel: 'Create invitation',
                         tile: (row) => recordCard(
                           'Invitation ${id(row).substring(0, 8)}',
-                          '${value(row, 'status')} · expires ${value(row, 'expires_at')}',
+                          '${value(row, 'status')} · expires ${formatMyt(row['expires_at'])}',
                           [
                             if (row['status'] == 'ACTIVE')
                               TextButton(
@@ -563,9 +629,9 @@ class _PropertyWorkspaceState extends State<PropertyWorkspace> {
                 ),
               ),
             ],
-          ),
-        );
-      },
+          );
+        },
+      ),
     ),
   );
 }
@@ -614,7 +680,10 @@ Widget recordList(
       ),
     if (rows.isEmpty)
       Padding(padding: const EdgeInsets.all(20), child: Text(empty)),
-    ...rows.map(tile),
+    ...rows.map(
+      (row) =>
+          Padding(padding: const EdgeInsets.only(top: 12), child: tile(row)),
+    ),
   ],
 );
 
@@ -641,6 +710,7 @@ Future<String?> confirm(
 }) async {
   String text = '';
   return showDialog<String>(
+    useRootNavigator: false,
     context: context,
     builder: (dialog) => AlertDialog(
       title: Text(title),
@@ -681,9 +751,12 @@ Future<Data?> editFields(
   required String kind,
   Data? row,
   List<Data> units = const [],
+  ApiClient? api,
 }) => showDialog<Data>(
+  useRootNavigator: false,
   context: context,
-  builder: (_) => EditDialog(title: title, kind: kind, row: row, units: units),
+  builder: (_) =>
+      EditDialog(title: title, kind: kind, row: row, units: units, api: api),
 );
 
 class EditDialog extends StatefulWidget {
@@ -692,9 +765,11 @@ class EditDialog extends StatefulWidget {
     required this.kind,
     this.row,
     required this.units,
+    this.api,
     super.key,
   });
   final String title, kind;
+  final ApiClient? api;
   final Data? row;
   final List<Data> units;
   @override
@@ -783,7 +858,7 @@ class _EditDialogState extends State<EditDialog> {
                   title: const Text('Prepaid enabled (configuration only)'),
                 ),
                 const Text(
-                  'Wallets use simulated credit. Deductions and power control are unavailable. Physical coverage remains unverified.',
+                  'Changing prepaid may be rejected while credit exists. Wallets are unavailable in Staging; Local wallets use simulated credit. Deductions and power control are unavailable. Physical coverage remains unverified.',
                 ),
               ],
             ],
@@ -792,6 +867,30 @@ class _EditDialogState extends State<EditDialog> {
       ),
     ),
     actions: [
+      if (widget.kind == 'property' && widget.row != null && widget.api != null)
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.error,
+          ),
+          icon: const Icon(Icons.delete_outline),
+          label: const Text('Delete property'),
+          onPressed: () async {
+            final confirmed = await confirm(
+              context,
+              'Delete property?',
+              'Check deletion restrictions for "${value(widget.row!, 'name')}"? Nothing will be removed.',
+            );
+            if (confirmed == null || !context.mounted) return;
+            await showDialog<void>(
+              context: context,
+              useRootNavigator: false,
+              builder: (_) => PropertyDeletionReview(
+                api: widget.api!,
+                property: widget.row!,
+              ),
+            );
+          },
+        ),
       TextButton(
         onPressed: () => Navigator.pop(context),
         child: const Text('Cancel'),
@@ -883,8 +982,9 @@ class _ScopeDialogState extends State<ScopeDialog> {
 }
 
 class JoinPage extends StatefulWidget {
-  const JoinPage({required this.api, super.key});
+  const JoinPage({required this.api, this.consumer = false, super.key});
   final ApiClient api;
+  final bool consumer;
   @override
   State<JoinPage> createState() => _JoinPageState();
 }
@@ -938,7 +1038,9 @@ class _JoinPageState extends State<JoinPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Join property / requests'),
+      title: Text(
+        widget.consumer ? 'Join Property' : 'Join property / requests',
+      ),
       actions: [
         IconButton(
           onPressed: refresh,
@@ -963,8 +1065,10 @@ class _JoinPageState extends State<JoinPage> {
                   labelText: 'Private invitation code',
                 ),
               ),
-              const Text(
-                'Submitting does not grant access. The Owner selects your scope when approving.',
+              Text(
+                widget.consumer
+                    ? 'Submitting does not grant access. Your Owner must approve your Property request.'
+                    : 'Submitting does not grant access. The Owner selects your scope when approving.',
               ),
               FilledButton(
                 onPressed: busy ? null : submit,
@@ -990,8 +1094,12 @@ class _JoinPageState extends State<JoinPage> {
                 snapshot.data!,
                 'No join requests.',
                 tile: (row) => recordCard(
-                  'Request ${id(row).substring(0, 8)}',
-                  '${value(row, 'status')}\nProperty reference: ${value(row, 'property_id')}\nApproval evidence does not guarantee a tenancy is still active. Refresh authorized properties.',
+                  widget.consumer
+                      ? 'Property request'
+                      : 'Request ${id(row).substring(0, 8)}',
+                  widget.consumer
+                      ? '${statusLabel(row['status'])}. Current Property access is checked separately.'
+                      : '${value(row, 'status')}\nProperty reference: ${value(row, 'property_id')}\nApproval evidence does not guarantee a tenancy is still active. Refresh authorized properties.',
                   [],
                 ),
               );
@@ -1119,6 +1227,7 @@ Future<void> assignDevice(
       .where((row) => row['active_binding_id'] == null)
       .toList();
   final selected = await showDialog<String>(
+    useRootNavigator: false,
     context: context,
     builder: (dialog) => SimpleDialog(
       title: const Text('Assign / replace logical device'),
@@ -1302,7 +1411,7 @@ class _ResourceDetailState extends State<ResourceDetail> {
                   .map(
                     (binding) => recordCard(
                       value(binding, 'status'),
-                      '${value(binding, 'device_id')}\nFrom ${value(binding, 'valid_from')}\nTo ${value(binding, 'valid_to')}',
+                      '${value(binding, 'device_id')}\nFrom ${formatMyt(binding['valid_from'])}\nTo ${binding['valid_to'] == null ? 'Active' : formatMyt(binding['valid_to'])}',
                       [],
                     ),
                   ),

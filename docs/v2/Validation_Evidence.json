@@ -1,0 +1,1360 @@
+{
+  "date_myt": "13/12/2026",
+  "determination": "PARTIAL",
+  "scope": "Local synthetic FYP software; no public/cloud/native/physical acceptance",
+  "base_commit": "ef62585bfbb4d84764c513372b72e8bbcdf121ad",
+  "runtime_source_commit": "c85103938eff1a145d4af1b1f34fab37935594cd",
+  "branch": "feat/eazy-v2-implementation",
+  "results": {
+    "backend": {
+      "status": "PASS",
+      "tests": 997,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "855c5d7086412c08ce46e65f615a918304de5fd57513b3263e96258ef6dac05d",
+      "private_path": "/tmp/eazy-v2-20261213/v2-final-backend-modes.xml"
+    },
+    "firebase_emulators": {
+      "status": "PASS",
+      "tests": 61,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "sha256": "d262bb5916db9b6b23689b8821235d71f96e447c254b38f687cc97ad25f64cae",
+      "private_path": "/tmp/eazy-v2-20261213/delivery-emulators.xml"
+    },
+    "flutter_tests": {
+      "status": "PASS",
+      "executed": 237,
+      "log_sha256": "f16d367e7d747ad140f63184f3aa85f405875f276d9549541ed37fe9513da1d3"
+    },
+    "flutter_analysis": {
+      "status": "PASS"
+    },
+    "Ruff": {
+      "status": "PASS"
+    },
+    "mypy": {
+      "status": "PASS",
+      "source_files": 83
+    },
+    "release_Web_build": {
+      "status": "PASS",
+      "entrypoint": "lib/main.dart",
+      "main_dart_js_sha256": "17d131db326610379a232490ca13b4a9525b813b29cf7ce5393d3370690c22c1",
+      "Dart_source_manifest_sha256": "e1c5a186be77f41628d4c5a9410e733607323a994507faedbe6cc5dcec140a7b"
+    },
+    "genuine_Web_acceptance": {
+      "status": "PASS",
+      "cases": [
+        {
+          "role": "OWNER",
+          "status": "PASS",
+          "steps": [
+            {
+              "step": "fresh_registration_unverified_no_role",
+              "status": "PASS",
+              "sdk_uid_matches_backend": true
+            },
+            {
+              "step": "fresh_registration_unverified_no_role",
+              "status": "PASS",
+              "sdk_uid_matches_backend": true
+            },
+            {
+              "step": "email_action_via_real_emulator_browser_and_app_refresh",
+              "status": "PASS"
+            },
+            {
+              "step": "secure_onboarding_and_authoritative_dashboard",
+              "status": "PASS",
+              "role": "OWNER"
+            },
+            {
+              "step": "logout_actual_SDK_session_cleared_and_same_uid_login",
+              "status": "PASS"
+            },
+            {
+              "step": "fresh_account_and_immutable_role_with_independent_claims_worker",
+              "status": "PASS"
+            },
+            {
+              "step": "actual_UI_Property_creates_single_internal_point_without_wallet_charge",
+              "status": "PASS"
+            },
+            {
+              "step": "genuine_Firestore_and_RTDB_virtual_meter_consumed_by_actual_UI",
+              "status": "PASS"
+            },
+            {
+              "step": "UI_created_and_copied_private_invitation_without_granting_access",
+              "status": "PASS"
+            },
+            {
+              "step": "Owner_Home_topup_independent_authenticated_worker_exactly_once",
+              "status": "PASS"
+            },
+            {
+              "step": "actual_Owner_Stop_Restore_UI_same_Home_balance_physical_Unknown",
+              "status": "PASS"
+            },
+            {
+              "step": "Usage_AI_gates_and_unified_inbox_actual_UI",
+              "status": "PASS"
+            },
+            {
+              "step": "profile_management_preserves_role",
+              "status": "PASS"
+            },
+            {
+              "step": "actual_SDK_password_reset_old_password_denied_new_login_same_role",
+              "status": "PASS"
+            },
+            {
+              "step": "actual_responsive_brand_and_Account_preserve_identity",
+              "status": "PASS",
+              "widths": [
+                320,
+                390,
+                768,
+                1024,
+                1440
+              ]
+            }
+          ],
+          "unexpected_page_errors": 0,
+          "unexpected_external_hosts": [],
+          "result_sha256": "1a0628ace3ed94148a84404a9fad8a67f1c90edebf4b4e0cf277815888edb331"
+        },
+        {
+          "role": "TENANT",
+          "status": "PASS",
+          "steps": [
+            {
+              "step": "fresh_registration_unverified_no_role",
+              "status": "PASS",
+              "sdk_uid_matches_backend": true
+            },
+            {
+              "step": "fresh_registration_unverified_no_role",
+              "status": "PASS",
+              "sdk_uid_matches_backend": true
+            },
+            {
+              "step": "email_action_via_real_emulator_browser_and_app_refresh",
+              "status": "PASS"
+            },
+            {
+              "step": "secure_onboarding_and_authoritative_dashboard",
+              "status": "PASS",
+              "role": "TENANT"
+            },
+            {
+              "step": "logout_actual_SDK_session_cleared_and_same_uid_login",
+              "status": "PASS"
+            },
+            {
+              "step": "fresh_account_and_immutable_role_with_independent_claims_worker",
+              "status": "PASS"
+            },
+            {
+              "step": "join_code_requires_Owner_approval_and_recovers_current_Property",
+              "status": "PASS"
+            },
+            {
+              "step": "Tenant_Personal_manual_transfer_without_automatic_debit",
+              "status": "PASS"
+            },
+            {
+              "step": "Tenant_supply_view_has_no_Owner_actions",
+              "status": "PASS"
+            },
+            {
+              "step": "Usage_AI_gates_and_unified_inbox_actual_UI",
+              "status": "PASS"
+            },
+            {
+              "step": "profile_management_preserves_role",
+              "status": "PASS"
+            },
+            {
+              "step": "actual_SDK_password_reset_old_password_denied_new_login_same_role",
+              "status": "PASS"
+            },
+            {
+              "step": "actual_responsive_brand_and_Account_preserve_identity",
+              "status": "PASS",
+              "widths": [
+                320,
+                390,
+                768,
+                1024,
+                1440
+              ]
+            }
+          ],
+          "unexpected_page_errors": 0,
+          "unexpected_external_hosts": [],
+          "result_sha256": "53c1afcb2e140185224b8a3c7adaadd7cd5a58f956c34404836793c099db7432"
+        }
+      ],
+      "responsive_cases": 10,
+      "viewports": [
+        320,
+        390,
+        768,
+        1024,
+        1440
+      ],
+      "browser": "actual Chromium",
+      "Firebase_SDK": "genuine Web SDK12.12.0; normal verified HTTPS",
+      "project": "demo-eazy-local",
+      "precleanup_database": {
+        "captured_before_cleanup": true,
+        "browser_exit": 0,
+        "worker_exit_before_cleanup": null,
+        "collection_counts": {
+          "properties": 1,
+          "monitoringPoints": 1,
+          "tenancies": 1,
+          "wallets": 2,
+          "walletOperations": 3,
+          "ledgerTransactions": 3,
+          "billingPeriods": 0,
+          "notificationIntents": 14,
+          "accountClaimLocks": 3
+        },
+        "ledger_balanced": true,
+        "unique_transaction_ids": true,
+        "wallets_reconciled": true,
+        "exact_expected_demo_postings": true,
+        "wallets": [
+          {
+            "type": "personal",
+            "balance_sen": 800
+          },
+          {
+            "type": "home",
+            "balance_sen": 2200
+          }
+        ],
+        "independent_posting_actor": true,
+        "all_claim_locks_released": true
+      },
+      "screenshots": 30,
+      "private_evidence_dir": "/tmp/eazy-v2-20261213/final-source-web-acceptance"
+    },
+    "firmware_host": {
+      "status": "PASS",
+      "tests": 49,
+      "actual_backend_DeviceBatch_contract_events": 60,
+      "ESP32_compilation_implied": false
+    },
+    "ESP32_compile": {
+      "status": "BLOCKED",
+      "cause": "Canonical platformio/espressif32@8.0.0 acquisition HTTPClientError; no workaround"
+    },
+    "Android_native": {
+      "status": "BLOCKED",
+      "cause": "No SDK/adb/emulator/device/KVM"
+    },
+    "Windows_native": {
+      "status": "BLOCKED",
+      "cause": "Selected machine is Linux"
+    },
+    "GitHub_CI": {
+      "status": "NOT RUN",
+      "cause": "No publication or remote CI mutation authorized"
+    }
+  },
+  "financial_concurrency": {
+    "predetermined_trials": 10,
+    "all_recorded": true,
+    "trials": [
+      {
+        "trial": 0,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "5b560a831232811f351e8a3caa412d03db458ba0df0b6bb1a9f84317db76dbb8",
+        "evidence_sha256": "577416ed77876944646cf02e8cfac8254b7459a4fb5a9e6e5ecf1113dd7201d6"
+      },
+      {
+        "trial": 1,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "6296582ea7158bb0f95a95fe8d763ee31972b4288f051892c1eed3cd50537416",
+        "evidence_sha256": "c3d0cb5a2ca6c114043e446f4311d337ac755ef9fe5dc70337414e8d695a5317"
+      },
+      {
+        "trial": 2,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "d986b6ecdddc20b2d33a62dc9919fff1c80e96b1705b773e35c099285773bb90",
+        "evidence_sha256": "652d723ba85a902824a76804ca7f3a63e9d9b48c03e4736332a4ebcdb6ebc142"
+      },
+      {
+        "trial": 3,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "4888bf4c061485b0dbf8bc053547fe9543fb7500796e94ddef5d5415fa2d5a95",
+        "evidence_sha256": "b19e6d867e25298b807b90d0d57d621c909dd8679a1b16008180f5f8fc1cab1b"
+      },
+      {
+        "trial": 4,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "c9e457a3333c105e35880b3f10d75fa654e099f512797aebace5e9fa2e4ea68e",
+        "evidence_sha256": "2b1ffac0250c4e293c6508591ea2973ea88f8b0906f3bd46e1236634711f2685"
+      },
+      {
+        "trial": 5,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "1e8647575154e2fccc0370c7b28816214b60ad29c7b8c9c9a6e7a01fdf123de3",
+        "evidence_sha256": "7fb97957a7fbcf4d2badd7fb0cd291d17a38f7237ad9c94777efcf0d8fc61ea6"
+      },
+      {
+        "trial": 6,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "3b2dafbc24539481ff09b8d409eb16ec3f0f6c7007713e6c07da4b0555379036",
+        "evidence_sha256": "c2c7dc9a958e7f04da256eaf0bf853ebe957c5e28d4f21f43c52f404b4648718"
+      },
+      {
+        "trial": 7,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "3ce5de5664e9ead4dc3c78d914f6929e1c2859a541aaab307a045b52d1ae028d",
+        "evidence_sha256": "ecf39ea62f9d20127c557e98afa59011d286a53f43aae267e21757832eb5a275"
+      },
+      {
+        "trial": 8,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "17995fb51cba8387d7c70e0ec9675d7c4af333f3bdbc3aff9b8618c27afbc181",
+        "evidence_sha256": "208b33a2422e08b18535cbb360dbce46e4587d36b0558a41f932a41a109d3175"
+      },
+      {
+        "trial": 9,
+        "confirmation_statuses": [
+          200,
+          200
+        ],
+        "approval_statuses": [
+          200,
+          200
+        ],
+        "client_confirmation_cannot_mint": true,
+        "ledger_count": 2,
+        "available_sen": 400,
+        "entry_sums": [
+          0,
+          0
+        ],
+        "database_ledger_sha256": "c538f6d4b35ffa06f095d972c32af16c6c678f3e80b03297af58e658e9bd0e51",
+        "evidence_sha256": "59b3172038bce56898209aaecaad06fb131f45d25c31e40031e5846b86f26201"
+      }
+    ],
+    "permanent_defect_closure_claimed": false
+  },
+  "membership_concurrency": [
+    {
+      "trial": 0,
+      "statuses": [
+        200,
+        409
+      ],
+      "active_tenancy_count": 1,
+      "captured_before_cleanup": true,
+      "effective_point_matches": true
+    },
+    {
+      "trial": 1,
+      "statuses": [
+        200,
+        409
+      ],
+      "active_tenancy_count": 1,
+      "captured_before_cleanup": true,
+      "effective_point_matches": true
+    },
+    {
+      "trial": 2,
+      "statuses": [
+        200,
+        409
+      ],
+      "active_tenancy_count": 1,
+      "captured_before_cleanup": true,
+      "effective_point_matches": true
+    },
+    {
+      "trial": 3,
+      "statuses": [
+        200,
+        409
+      ],
+      "active_tenancy_count": 1,
+      "captured_before_cleanup": true,
+      "effective_point_matches": true
+    },
+    {
+      "trial": 4,
+      "statuses": [
+        200,
+        409
+      ],
+      "active_tenancy_count": 1,
+      "captured_before_cleanup": true,
+      "effective_point_matches": true
+    }
+  ],
+  "funding_removal_race": {
+    "property_lifecycle": "ACTIVE",
+    "available_sen": 500,
+    "ledger_count": 1,
+    "statuses": [
+      200,
+      409
+    ],
+    "captured_before_cleanup": true
+  },
+  "preservation": {
+    "original_worktrees": 13,
+    "original_file_hashes_verified": 3001,
+    "original_worktree_state_and_bytes": "PASS",
+    "original_CORS_diff_sha256": "87d7fa2074af8751140cbad364ed2b67f966cbe6e9387e9fc2ad1963ebd6144a",
+    "original_remote_refs_unchanged": 22,
+    "existing_prs_13_to_20_observed_Draft": true,
+    "critical_evidence_sha256": "0f15751ed4356c5e3a8f91e76ef9e7f2598cf115d2294e3118ecbe94fbc33c90",
+    "five_attempt_runner_AST_unchanged": true,
+    "original_39_Wallet_retry_tests_unchanged": true
+  },
+  "official_tariff_probe": {
+    "date_myt": "13/12/2026",
+    "observed_utc": "2026-12-13T11:00:47.552124+00:00",
+    "normal_TLS": true,
+    "probes": [
+      {
+        "url": "https://www.mytnb.com.my/tariff",
+        "error_type": "URLError",
+        "message": "<urlopen error Tunnel connection failed: 403 Forbidden>",
+        "numerical_rules_verified": false
+      },
+      {
+        "url": "https://www.st.gov.my/",
+        "error_type": "URLError",
+        "message": "<urlopen error Tunnel connection failed: 403 Forbidden>",
+        "numerical_rules_verified": false
+      }
+    ]
+  },
+  "remaining_blockers": [
+    "Immediate current-month pricing remains unavailable under future-month restriction",
+    "Official TNB components/applicability/rounding unverified",
+    "Complex multi-bill/cross-period/refund/adjustment policy cases blocked",
+    "Incompatible legacy records require explicit migration review",
+    "Native Android/Windows acceptance unavailable",
+    "Actual PZEM/actuator/wiring/clock/storage/load acceptance unverified",
+    "Historical Device Binding concurrency OPEN; bounded Wallet/account results are not permanent closure",
+    "Cloud project/IAM/public invocation/distributed abuse/cost/legal/UAT approval still required"
+  ],
+  "warnings": [
+    "Existing Starlette TestClient/httpx deprecation",
+    "SDK positional filter warning in original emulator fixtures",
+    "Release JS build succeeded; Wasm dry-run interop and optional Cupertino font warnings retained; dependencies unchanged"
+  ],
+  "command_receipts": [
+    {
+      "name": "v2-final-backend-modes",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "not emulator",
+        "-q",
+        "--junitxml=/tmp/eazy-v2-20261213/v2-final-backend-modes.xml"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:38:44.521248+00:00",
+      "finished_utc": "2026-12-13T11:39:17.654843+00:00",
+      "elapsed_seconds": 33.134,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/v2-final-backend-modes.log",
+      "log_sha256": "b34a8efd5e46e02dec5e79ffd44779b8730b7e9d0962d49a64606c55ff6c6113"
+    },
+    {
+      "name": "delivery-genuine-emulators",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/delivery-emulator-session",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "emulator",
+        "--run-emulator",
+        "-q",
+        "--junitxml=/tmp/eazy-v2-20261213/delivery-emulators.xml"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:39:26.748979+00:00",
+      "finished_utc": "2026-12-13T11:42:51.696008+00:00",
+      "elapsed_seconds": 204.947,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/delivery-genuine-emulators.log",
+      "log_sha256": "821f66374036f59f4b43490e3d1ae74c281a672934cefc1031d90891229b0bd1"
+    },
+    {
+      "name": "final-legacy-safe-flutter-suite",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T12:00:12.278150+00:00",
+      "finished_utc": "2026-12-13T12:00:49.355794+00:00",
+      "elapsed_seconds": 37.078,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/final-legacy-safe-flutter-suite.log",
+      "log_sha256": "f16d367e7d747ad140f63184f3aa85f405875f276d9549541ed37fe9513da1d3"
+    },
+    {
+      "name": "final-source-flutter-analysis",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T12:00:48.993510+00:00",
+      "finished_utc": "2026-12-13T12:00:52.139327+00:00",
+      "elapsed_seconds": 3.146,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/final-source-flutter-analysis.log",
+      "log_sha256": "15f4329e7eb4de6206a8ef32da9db35e94922ad629d0cc07ec8efe12a8cee8ba"
+    },
+    {
+      "name": "final-source-web-build",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "build",
+        "web",
+        "--release",
+        "--no-pub",
+        "--target=lib/main.dart",
+        "--no-web-resources-cdn",
+        "--dart-define=EAZY_ANALYSIS_ENABLED=true",
+        "--dart-define=EAZY_CONTROL_DEMO_ENABLED=true",
+        "--dart-define=EAZY_API_BASE_URL=http://localhost:18000/api/v1",
+        "--output=build/v2-local"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T12:00:47.487171+00:00",
+      "finished_utc": "2026-12-13T12:01:26.000178+00:00",
+      "elapsed_seconds": 38.513,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/final-source-web-build.log",
+      "log_sha256": "4686dfbacf8ee98039b95b2b1d43f9b0159d705103650d876b3f6d19c48248a6"
+    },
+    {
+      "name": "final-source-web-acceptance",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/final-source-web-session",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/final-source-web-acceptance",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T12:03:28.521097+00:00",
+      "finished_utc": "2026-12-13T12:05:50.126484+00:00",
+      "elapsed_seconds": 141.605,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/final-source-web-acceptance.log",
+      "log_sha256": "a217171e3da6ee1d9ea2333dfab3fa3f4d1a67e8d0ca284da535b143b53721b6"
+    },
+    {
+      "name": "firmware-cpp-host",
+      "command": [
+        "backend/.venv/bin/python",
+        "firmware/tools/run_host_tests.py",
+        "--sanitize"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:54:28.704388+00:00",
+      "finished_utc": "2026-12-13T10:54:37.301456+00:00",
+      "elapsed_seconds": 8.597,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/firmware-cpp-host.log",
+      "log_sha256": "93bae2ffffd338ebdca4eb9f308de4f4ee5abf3a2ec649d030dc279420d2b1f4"
+    },
+    {
+      "name": "esp32-development-build",
+      "command": [
+        "/tmp/eazy-fyp2-firmware-toolchain/bin/pio",
+        "run",
+        "--project-dir",
+        "firmware"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:06:12.344242+00:00",
+      "finished_utc": "2026-12-13T11:07:13.366438+00:00",
+      "elapsed_seconds": 61.022,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/esp32-development-build.log",
+      "log_sha256": "9b2fbcfa00841a70121e66a668c15f93c0ac8284ef5e5aa4a3724adff0576c62"
+    },
+    {
+      "name": "final-ruff-check",
+      "command": [
+        "backend/.venv/bin/ruff",
+        "check",
+        "backend",
+        "simulator",
+        "scripts/check_repository.py"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:31:19.283079+00:00",
+      "finished_utc": "2026-12-13T11:31:19.296721+00:00",
+      "elapsed_seconds": 0.014,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/final-ruff-check.log",
+      "log_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    {
+      "name": "final-mypy-check",
+      "command": [
+        "backend/.venv/bin/mypy",
+        "--config-file",
+        "backend/pyproject.toml",
+        "backend/src",
+        "simulator"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:31:19.339174+00:00",
+      "finished_utc": "2026-12-13T11:31:19.674044+00:00",
+      "elapsed_seconds": 0.335,
+      "exit": 0,
+      "log": "/tmp/eazy-v2-20261213/final-mypy-check.log",
+      "log_sha256": "a766815ce9137d28823902e2a13996ac5e7021d76946b008d607ddbe5fe9163c"
+    }
+  ],
+  "failed_saved_command_receipts": [
+    {
+      "name": "backend-v2-core",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "not emulator",
+        "-q",
+        "--junitxml=/tmp/eazy-v2-20261213/backend-core.xml"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:18:47.321734+00:00",
+      "finished_utc": "2026-12-13T10:19:18.820478+00:00",
+      "elapsed_seconds": 31.499,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/backend-v2-core.log",
+      "log_sha256": "a66355ce3cabaf9103ef9da37c89498be41c87f37ebd4ccc368177579c4b45be"
+    },
+    {
+      "name": "genuine-emulator-v2",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/emulator-state",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "emulator",
+        "--run-emulator",
+        "-q",
+        "--junitxml=/tmp/eazy-v2-20261213/emulators.xml"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:27:42.450629+00:00",
+      "finished_utc": "2026-12-13T10:30:02.648164+00:00",
+      "elapsed_seconds": 140.198,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/genuine-emulator-v2.log",
+      "log_sha256": "b95f48a9262ccd2fcd363608d497a3d9cf1bd259d57158c610274275d69dc8fc"
+    },
+    {
+      "name": "flutter-navigation-fixes",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "test/account_completion_test.dart",
+        "test/product_test.dart",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T10:43:40.453112+00:00",
+      "finished_utc": "2026-12-13T10:43:50.401074+00:00",
+      "elapsed_seconds": 9.948,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/flutter-navigation-fixes.log",
+      "log_sha256": "7b2c243ea8720c640736f28a880ea04d5afc480e42e93635c7035223443ab9d6"
+    },
+    {
+      "name": "v2-payment-and-rounding",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests/test_v2_payment_boundary.py",
+        "backend/tests/test_v2_billing.py",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:44:37.093960+00:00",
+      "finished_utc": "2026-12-13T10:44:39.141885+00:00",
+      "elapsed_seconds": 2.048,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-payment-and-rounding.log",
+      "log_sha256": "a0d08f8762a93dd83c9b89a4e31f8c361faaf582196b33ec0cd627e1785dd15e"
+    },
+    {
+      "name": "flutter-full-v2",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "test",
+        "--reporter",
+        "expanded"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T10:45:52.698422+00:00",
+      "finished_utc": "2026-12-13T10:46:29.668551+00:00",
+      "elapsed_seconds": 36.97,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/flutter-full-v2.log",
+      "log_sha256": "9db6d90e90166af3a1335bd781d629b32745b5e93f6b2bb2fececb4b4ae31ce6"
+    },
+    {
+      "name": "flutter-analyze-home-summary",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T10:48:51.911407+00:00",
+      "finished_utc": "2026-12-13T10:48:54.541138+00:00",
+      "elapsed_seconds": 2.63,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/flutter-analyze-home-summary.log",
+      "log_sha256": "e3a53d68f576adab2404fcadbddca99cbf8b3995e6b0b18705ef32278466aa97"
+    },
+    {
+      "name": "firmware-host",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "firmware/tests",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:54:09.989807+00:00",
+      "finished_utc": "2026-12-13T10:54:10.416954+00:00",
+      "elapsed_seconds": 0.427,
+      "exit": 5,
+      "log": "/tmp/eazy-v2-20261213/firmware-host.log",
+      "log_sha256": "a6fc53a5cef0fe8278c459c532a5e372bbe2dd65e4c365a7d7757a210299799f"
+    },
+    {
+      "name": "backend-final-local",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "not emulator",
+        "-q",
+        "--junitxml=/tmp/eazy-v2-20261213/backend-final.xml"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:53:55.036042+00:00",
+      "finished_utc": "2026-12-13T10:54:49.121038+00:00",
+      "elapsed_seconds": 54.085,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/backend-final-local.log",
+      "log_sha256": "66bf6717d9cd1d0670ba7b4d33dec9341dcc22c1da786855d3a44f350b07de3d"
+    },
+    {
+      "name": "v2-command-safety",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests/test_v2_supply_notifications.py",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:55:04.890072+00:00",
+      "finished_utc": "2026-12-13T10:55:06.188900+00:00",
+      "elapsed_seconds": 1.299,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-command-safety.log",
+      "log_sha256": "f77830409bcbedde8f50571b0ba00e65ffa067a228b86a35fb2c66435eabbc59"
+    },
+    {
+      "name": "v2-real-web-first",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-first",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-first",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:55:38.054642+00:00",
+      "finished_utc": "2026-12-13T10:56:33.343717+00:00",
+      "elapsed_seconds": 55.289,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-real-web-first.log",
+      "log_sha256": "977f9d6aba4f5977164b88357e015b8768fac7f55268a04e1201b76e913dadc8"
+    },
+    {
+      "name": "v2-real-web-owner-scope",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-scope",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-scope",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:58:21.010228+00:00",
+      "finished_utc": "2026-12-13T10:58:56.194339+00:00",
+      "elapsed_seconds": 35.184,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-real-web-owner-scope.log",
+      "log_sha256": "b57904f3e86a70d89f098e6c56b787768662cac7587a0db00f9b6ca8606b5b22"
+    },
+    {
+      "name": "v2-real-web-accessible-navigation",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-navigation",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-navigation",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T10:59:22.086544+00:00",
+      "finished_utc": "2026-12-13T11:00:26.290747+00:00",
+      "elapsed_seconds": 64.204,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-real-web-accessible-navigation.log",
+      "log_sha256": "1676f0a97b10fc3a6300d7e37b96b5cf33895414ffb7d9ec6745ef8777fcc64d"
+    },
+    {
+      "name": "flutter-final-analysis",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T11:02:35.593170+00:00",
+      "finished_utc": "2026-12-13T11:02:38.512623+00:00",
+      "elapsed_seconds": 2.919,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/flutter-final-analysis.log",
+      "log_sha256": "8d9d2e808c650e29a88ed5e2a6732fed58dc7da489fcc00f2afc0978fe1a0b38"
+    },
+    {
+      "name": "v2-real-web-full",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-full",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-full",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:02:34.137514+00:00",
+      "finished_utc": "2026-12-13T11:03:39.298964+00:00",
+      "elapsed_seconds": 65.161,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-real-web-full.log",
+      "log_sha256": "02c790f62815ddf44aad7b4496b1f96d272a6647a229962f5846cea8a1e34c6f"
+    },
+    {
+      "name": "v2-real-web-contextual",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-contextual",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-contextual",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:04:28.917876+00:00",
+      "finished_utc": "2026-12-13T11:05:48.725084+00:00",
+      "elapsed_seconds": 79.807,
+      "exit": 241,
+      "log": "/tmp/eazy-v2-20261213/v2-real-web-contextual.log",
+      "log_sha256": "d7dfec6a23738372ffd1ecfead7a56a797124e13edf1011df980a925321efb7e"
+    },
+    {
+      "name": "v2-web-semantic-controls",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-controls",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-controls",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:06:10.577142+00:00",
+      "finished_utc": "2026-12-13T11:07:13.262976+00:00",
+      "elapsed_seconds": 62.686,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-web-semantic-controls.log",
+      "log_sha256": "9398b915e800d9fe68092746b8b4d7f61eea02d1d34de9415776d57d938ebced"
+    },
+    {
+      "name": "esp32-development-build",
+      "command": [
+        "/tmp/eazy-fyp2-firmware-toolchain/bin/pio",
+        "run",
+        "--project-dir",
+        "firmware"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:06:12.344242+00:00",
+      "finished_utc": "2026-12-13T11:07:13.366438+00:00",
+      "elapsed_seconds": 61.022,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/esp32-development-build.log",
+      "log_sha256": "9b2fbcfa00841a70121e66a668c15f93c0ac8284ef5e5aa4a3724adff0576c62"
+    },
+    {
+      "name": "web-property-real-action",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-real-action",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-real-action",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:18:45.670840+00:00",
+      "finished_utc": "2026-12-13T11:20:04.297163+00:00",
+      "elapsed_seconds": 78.626,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/web-property-real-action.log",
+      "log_sha256": "d1f17c7842706320a244e2c1389ff5e1c4fee91dc84fd074fdb071290bc5779a"
+    },
+    {
+      "name": "v2-web-onboarding-writer-complete",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-onboarding-writer",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-onboarding-writer",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:22:15.057023+00:00",
+      "finished_utc": "2026-12-13T11:23:28.985276+00:00",
+      "elapsed_seconds": 73.928,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-web-onboarding-writer-complete.log",
+      "log_sha256": "ff797f992e7d92274119febc7212dc9dd0f57c2b86f69898ae7607cafee38851"
+    },
+    {
+      "name": "web-v2-clipboard-and-recovery",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-clipboard",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-clipboard",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:24:18.359229+00:00",
+      "finished_utc": "2026-12-13T11:25:35.685576+00:00",
+      "elapsed_seconds": 77.326,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/web-v2-clipboard-and-recovery.log",
+      "log_sha256": "7bb50610929dd554b5d42f0c01e5895dbee9e65d0a34c38d09e620a055e1c077"
+    },
+    {
+      "name": "v2-web-current-geometry",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/web-session-geometry",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/web-geometry",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:26:37.309872+00:00",
+      "finished_utc": "2026-12-13T11:27:20.706716+00:00",
+      "elapsed_seconds": 43.397,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/v2-web-current-geometry.log",
+      "log_sha256": "8eef4daa532e2bb3f458bc722a2b4da2188408e5580584c1f758bca5778eb883"
+    },
+    {
+      "name": "final-genuine-emulator-suite",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/final-emulator-session",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests",
+        "-m",
+        "emulator",
+        "--run-emulator",
+        "-q",
+        "--junitxml=/tmp/eazy-v2-20261213/final-emulators.xml"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:30:59.349218+00:00",
+      "finished_utc": "2026-12-13T11:34:06.877309+00:00",
+      "elapsed_seconds": 187.528,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/final-genuine-emulator-suite.log",
+      "log_sha256": "278f5b291c79fa78268eab9bdc564c28b7343d6f45dc83ed14df21bfd772a80c"
+    },
+    {
+      "name": "mode-dependency-negative-before-fix",
+      "command": [
+        "backend/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-c",
+        "backend/pyproject.toml",
+        "backend/tests/test_v2_properties.py",
+        "-k",
+        "mode_conversion",
+        "-q"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:37:51.213016+00:00",
+      "finished_utc": "2026-12-13T11:37:52.661959+00:00",
+      "elapsed_seconds": 1.449,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/mode-dependency-negative-before-fix.log",
+      "log_sha256": "58ef134781343590a42d3ed5a1f7bc9aec44c6c93ea8c0db04af8b7c102b9d25"
+    },
+    {
+      "name": "delivery-flutter-analyze",
+      "command": [
+        "/tmp/eazy-flutter-3478-toolchain/flutter/bin/flutter",
+        "analyze"
+      ],
+      "cwd": "/workspace/EaZy-v2/apps/flutter",
+      "start_utc": "2026-12-13T11:44:20.614588+00:00",
+      "finished_utc": "2026-12-13T11:44:23.827069+00:00",
+      "elapsed_seconds": 3.212,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/delivery-flutter-analyze.log",
+      "log_sha256": "fcb00ae46f254f6fdbce0a3e4145255f0ebf106683976f1a428030718a96ae26"
+    },
+    {
+      "name": "delivery-control-web-acceptance",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/delivery-control-web-session",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/delivery-control-web",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:47:58.940533+00:00",
+      "finished_utc": "2026-12-13T11:50:10.433613+00:00",
+      "elapsed_seconds": 131.493,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/delivery-control-web-acceptance.log",
+      "log_sha256": "0abcb9c605a06635bc80ec23f4c57494715b0be742e724749ed0cd19cad00055"
+    },
+    {
+      "name": "final-owner-tenant-control-web",
+      "command": [
+        "backend/.venv/bin/python",
+        "scripts/emulator_session.py",
+        "--state",
+        "/tmp/eazy-v2-20261213/final-owner-tenant-web-session",
+        "--firebase-cli",
+        "/workspace/EaZy/node_modules/.bin/firebase",
+        "--",
+        "backend/.venv/bin/python",
+        "backend/tools/v2_browser_services.py",
+        "--evidence-dir",
+        "/tmp/eazy-v2-20261213/final-owner-tenant-web",
+        "--browser-python",
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python"
+      ],
+      "cwd": "/workspace/EaZy-v2",
+      "start_utc": "2026-12-13T11:55:20.562547+00:00",
+      "finished_utc": "2026-12-13T11:56:15.845648+00:00",
+      "elapsed_seconds": 55.283,
+      "exit": 1,
+      "log": "/tmp/eazy-v2-20261213/final-owner-tenant-control-web.log",
+      "log_sha256": "eb8787368bfac5cf64ec4ecd34b9a581daa83221594495edb4c523e1acaa9f1e"
+    }
+  ],
+  "evidence_caveat": "Earlier failed fixtures/harness runs and pre-correction verifier evidence remain private and are not final acceptance. See IMPLEMENTATION_REVIEW.md. Raw identities, tokens, logs, screenshots and build outputs are not committed.",
+  "no_remote_publication": true,
+  "no_cloud_or_hardware_operations": true
+}

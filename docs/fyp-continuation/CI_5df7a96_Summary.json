@@ -1,0 +1,121 @@
+{
+  "date": "2026-12-01 Asia/Kuala_Lumpur",
+  "head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+  "run": 46373355067,
+  "url": "https://github.com/Thngyh/EaZy/actions/runs/46373355067",
+  "conclusion": "success",
+  "jobs": {
+    "windows-timezone": "success",
+    "foundation": "success",
+    "firmware-software": "success"
+  },
+  "annotations": {
+    "windows-timezone": {
+      "WINDOWS_BACKEND": {
+        "bytes": 112851,
+        "checkout_head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "c534d28b48c21efa2fbbc11ad7080c27a28e51588c86c50edbf4e3330066992a",
+        "skipped": 0,
+        "tests": 806
+      }
+    },
+    "foundation": {
+      "ANDROID_APK_BUILT": {
+        "bytes": 157318141,
+        "checkout_head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "sha256": "c6ebc723fc95c30a850ba9804015dd492013839f91ee036003e0f68576b60f39"
+      },
+      "FIREBASE_EMULATORS": {
+        "bytes": 6020,
+        "checkout_head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "c0a17e796051d08c09456db3c639e1a4e58261c22c78e287eed23b8bf4e24a36",
+        "skipped": 0,
+        "tests": 41
+      },
+      "LINUX_BACKEND": {
+        "bytes": 112851,
+        "checkout_head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "af258d0ed0f1a99b3a46ec6de665e894bdf4ded2b79d29efb74bee30d5c92a88",
+        "skipped": 0,
+        "tests": 806
+      }
+    },
+    "firmware-software": {
+      "ESP32_RESOLVED_TOOLCHAIN": [
+        {
+          "manifest_sha256": "96106e22457288dca730d155f8734a3c2bb99b1162fb8be93d04d71321b13916",
+          "name": "espressif32",
+          "version": "8.0.0"
+        },
+        {
+          "manifest_sha256": "30b448955ea7220b52051a179ca2732e00ecfcb4af4fcae0e354c24a40424332",
+          "name": "framework-arduinoespressif32",
+          "version": "4.30312.261116"
+        },
+        {
+          "manifest_sha256": "b0fdb265afc73baf2f04ab153c8cf0ba66e48e10d34623737c4a6a209d1ba329",
+          "name": "framework-arduinoespressif32-esp32-libs",
+          "version": "3.3.12"
+        },
+        {
+          "manifest_sha256": "697477df21e2f1afc3a7e956df09077bafa016067e8c1450047e558b91a4a902",
+          "name": "tool-esptool",
+          "version": "2.50400.0"
+        },
+        {
+          "manifest_sha256": "ade6528581bc1ecbd8a3a9e4a9636ab703d817c419404505654b610cdc07f629",
+          "name": "tool-riscv32-esp-elf-gdb",
+          "version": "12.1.0+20221002"
+        },
+        {
+          "manifest_sha256": "e4c25069254659e84a0d150348e7b08b215577fad7a9d8843c58f64ad22ddbbf",
+          "name": "tool-scons",
+          "version": "4.41101.0"
+        },
+        {
+          "manifest_sha256": "fb1d4ebc82aef9d01b85a556f73866b39335020c36b37bab74dbd5f58036a760",
+          "name": "tool-xtensa-esp-elf-gdb",
+          "version": "12.1.0+20221002"
+        },
+        {
+          "manifest_sha256": "f237a4f96933daa607a9fa8aa0d85277445308b696547f5a80dfd25d41a8b0a6",
+          "name": "toolchain-riscv32-esp",
+          "version": "14.2.0+20260121"
+        },
+        {
+          "manifest_sha256": "64d0b291bf04c09e8556992f21d9f00901450911a62b3087425fa3e55d2682bc",
+          "name": "toolchain-xtensa-esp-elf",
+          "version": "14.2.0+20260121"
+        },
+        {
+          "manifest_sha256": "45c8072598d097cf03031ee4f3230031105329903e022a2abd15b1c56157c770",
+          "name": "ArduinoJson",
+          "version": "7.4.3"
+        }
+      ],
+      "ESP32_ADAPTERS_LINKED": {
+        "bytes": 694432,
+        "checkout_head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "sha256": "793509492e9690d64b97b37e670b4e8782f5729ada3eb4db7c7bf4ea3ace0174"
+      },
+      "ESP32_FIRMWARE_COMPILED": {
+        "bytes": 396272,
+        "checkout_head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "sha256": "2199a0ae16190ffbea445ba2afef185ea8634f37d36c344d1ab2f281ab971a75"
+      },
+      "FIRMWARE_HOST_TESTS": {
+        "head": "5df7a963f1b015b3a63d3678909dbadaaecea61a",
+        "passed": 49,
+        "contract_events": 60,
+        "physical_validation": false,
+        "sanitizers": true
+      }
+    }
+  }
+}

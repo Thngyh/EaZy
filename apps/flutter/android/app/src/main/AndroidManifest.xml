@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Auth and the HTTPS Staging API also require network access outside debug. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="EaZy"
         android:name="${applicationName}"

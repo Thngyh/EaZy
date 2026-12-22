@@ -8,6 +8,7 @@ from uuid import uuid4
 
 import httpx
 import pytest
+from backend.tests.management_support import seed_legacy_scope
 from fastapi.testclient import TestClient
 from firebase_admin import auth
 
@@ -37,7 +38,13 @@ def live():
     try:
         for label, role in (("owner", "OWNER"), ("other", "OWNER"), ("tenant", "TENANT")):
             uid, password = uuid4().hex, uuid4().hex
-            auth.create_user(uid=uid, email=uid + "@eazy.test", password=password, app=identity.app)
+            auth.create_user(
+                uid=uid,
+                email=uid + "@eazy.test",
+                password=password,
+                email_verified=True,
+                app=identity.app,
+            )
             auth.set_custom_user_claims(uid, {"eazy_role": role}, app=identity.app)
             result = httpx.post(
                 f"http://{config.auth_host}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword",
@@ -64,6 +71,10 @@ def test_persistent_workflow_and_immediate_revocation(live):
     owner, other, tenant = (actors[key][1] for key in ("owner", "other", "tenant"))
 
     def post(path, data, headers=owner):
+        uid = next(uid for uid, h in actors.values() if h == headers)
+        legacy = seed_legacy_scope(repository, Principal(uid, Role.OWNER), path, data)
+        if legacy is not None:
+            return legacy
         response = client.post("/api/v1/" + path, json=data, headers=headers)
         assert response.status_code in {200, 201}, response.text
         return response.json()

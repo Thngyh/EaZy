@@ -17,28 +17,20 @@ class EmulatorCredential(credentials.Base):  # type: ignore[misc]  # Firebase SD
         return AnonymousCredentials()  # type: ignore[no-untyped-call]  # Vendor constructor.
 
 
-class FirebaseIdentityAdapter:
-    def __init__(self, settings: Settings) -> None:
-        # Firebase Auth reads this standard SDK variable; validate before installing it.
-        os.environ["FIREBASE_AUTH_EMULATOR_HOST"] = settings.auth_host
-        self.auth_host = settings.auth_host
-        self.app = firebase_admin.initialize_app(
-            credential=EmulatorCredential(),
-            options={"projectId": settings.project_id, "httpTimeout": 5},
-            name="eazy-local-" + uuid4().hex,
-        )
+class FirebaseIdentity:
+    """Token/current-role semantics shared by explicit Local and cloud adapters."""
+
+    app: Any
+    unavailable_message = "Local identity service is unavailable."
 
     def close(self) -> None:
         firebase_admin.delete_app(self.app)
 
-    def _assert_emulator(self) -> None:
-        if os.environ.get("FIREBASE_AUTH_EMULATOR_HOST") != self.auth_host:
-            raise AppError(
-                "EMULATOR_CONFIGURATION_CHANGED", "Local identity configuration changed.", 503
-            )
+    def _assert_configuration(self) -> None:
+        raise NotImplementedError
 
     def verify(self, token: str) -> VerifiedIdentity:
-        self._assert_emulator()
+        self._assert_configuration()
         try:
             claims: dict[str, Any] = auth.verify_id_token(token, app=self.app, check_revoked=True)
             uid = claims.get("uid")
@@ -59,12 +51,10 @@ class FirebaseIdentityAdapter:
             ) from None
         except Exception:
             # SDK/network exceptions may contain tokens/URLs; never surface their text.
-            raise AppError(
-                "IDENTITY_UNAVAILABLE", "Local identity service is unavailable.", 503, True
-            ) from None
+            raise AppError("IDENTITY_UNAVAILABLE", self.unavailable_message, 503, True) from None
 
     def current_role(self, uid: str) -> Role | None:
-        self._assert_emulator()
+        self._assert_configuration()
         try:
             user = auth.get_user(uid, app=self.app)
             if user.disabled:
@@ -76,6 +66,23 @@ class FirebaseIdentityAdapter:
         except AppError:
             raise
         except Exception:
+            raise AppError("IDENTITY_UNAVAILABLE", self.unavailable_message, 503, True) from None
+
+
+class FirebaseIdentityAdapter(FirebaseIdentity):
+    """Local only; never discovers cloud credentials."""
+
+    def __init__(self, settings: Settings) -> None:
+        self.auth_host = settings.local_hosts[0]
+        os.environ["FIREBASE_AUTH_EMULATOR_HOST"] = self.auth_host
+        self.app = firebase_admin.initialize_app(
+            credential=EmulatorCredential(),
+            options={"projectId": settings.project_id, "httpTimeout": 5},
+            name="eazy-local-" + uuid4().hex,
+        )
+
+    def _assert_configuration(self) -> None:
+        if os.environ.get("FIREBASE_AUTH_EMULATOR_HOST") != self.auth_host:
             raise AppError(
-                "IDENTITY_UNAVAILABLE", "Local identity service is unavailable.", 503, True
-            ) from None
+                "EMULATOR_CONFIGURATION_CHANGED", "Local identity configuration changed.", 503
+            )

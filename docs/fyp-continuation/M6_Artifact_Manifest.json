@@ -1,0 +1,216 @@
+{
+  "application_wheel": {
+    "bytes": 115659,
+    "dependency_wheels": 46,
+    "filename": "eazy_backend-0.1.0-py3-none-any.whl",
+    "lock_unchanged": true,
+    "production_modules": 73,
+    "sha256": "9b9cde45f6e028303a8865e07566e1d51578b372b5ba4edc7fd06c82cf47c040"
+  },
+  "determination": "PARTIAL \u2014 LOCAL DEMONSTRATION; DRAFT REVIEW ONLY",
+  "evidence_files": {
+    "/tmp/eazy-fyp2-m5-20261201/synthetic-evaluation-seasonal-guard.json": {
+      "bytes": 20793,
+      "sha256": "19c2588b1fc90acf0b0f0e82e8293737af99986ca240f8219732c2aa4783bb37"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/account-presentation-browser/prepaid-account-browser-summary.json": {
+      "bytes": 353,
+      "sha256": "ceac873a2a240b6be81a30f046ee55f6ceb8d1b2d2820080d24465259d7a0f25"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/account-presentation-browser/prepaid-fixture-provenance.json": {
+      "bytes": 371,
+      "sha256": "0e587d94e4e72480213d71daf1c9274f77415ca7f6f9134d9ae0ae6770baae23"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/full-backend-grounded.xml": {
+      "bytes": 131625,
+      "sha256": "5bc7a252fc2894a701c39452d925634f5c1f8e06fc97d9f502c16f56b81fe320"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/full-emulators-grounded.xml": {
+      "bytes": 6354,
+      "sha256": "b1392682caeaf5a5b10aebcaa6af3a750ff1598e53d72761a29327d031a3d566"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/grounded-analysis-browser/analysis-browser-summary.json": {
+      "bytes": 106,
+      "sha256": "54e31d3ea63b3ec5c56f3617cfbe4a30a4b43fe74cfc8d0edf330bd7d96cafd7"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/local-telemetry-observations-final.json": {
+      "bytes": 3939,
+      "sha256": "33a13162c669723572d0a4d289a23d16986de715c7ac3a0bcc70766b850005da"
+    },
+    "/tmp/eazy-fyp2-m6-20261201/serve-smoke/serve-ready.json": {
+      "bytes": 280,
+      "sha256": "a809db3d066a5fcb83fec5dcb2e6e640fb4ca692b101815cce4b8acbe7ff3351"
+    },
+    "/tmp/eazy-fyp2-m6-grounded-20261201/artifact-provenance.json": {
+      "bytes": 62403,
+      "sha256": "c394b5487b460d399a9f3e11779d150e08cce2964dca271c1902f07c52d5c767"
+    },
+    "/tmp/eazy-fyp2-m6-grounded-20261201/current-source-hashes.json": {
+      "bytes": 7160,
+      "sha256": "70b0c1f159670d0cfc9af9f9687424ee9d7970e42a6dab181965527b9b2505cb"
+    },
+    "/tmp/eazy-fyp2-m6-grounded-20261201/fixture-permission-correction.json": {
+      "bytes": 210,
+      "sha256": "389d867a7150d79a077a7e18269fdd284d992574d6f078225c0e7f9962f37ec2"
+    },
+    "/tmp/eazy-fyp2-m6-grounded-20261201/source-commit-association.json": {
+      "bytes": 122,
+      "sha256": "e5d60813d1f7747771eb7abb08aead5c7e40a2a236740ce3cf38e0ab0b84aa17"
+    },
+    "/tmp/eazy-fyp2-m6-grounded-20261201/verified-runtime-results.json": {
+      "bytes": 7398,
+      "sha256": "cffa5e82bbb89acb3d4fd002e0930917d43bd7a652ab8c9cddb1bb8acacaa93b"
+    }
+  },
+  "executed_local_junit": {
+    "backend": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 937
+    },
+    "emulators": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 43
+    }
+  },
+  "flutter": {
+    "analysis": "PASS",
+    "app_source_unchanged_since_validated_build": true,
+    "real_release_javascript_web_build": "PASS",
+    "tests_passed": 175
+  },
+  "genuine_web": {
+    "SDK": "genuine Firebase Web12.12.0",
+    "account_and_templates": [
+      {
+        "case": "prepaid-template-owner",
+        "role": "OWNER",
+        "status": "PASS"
+      },
+      {
+        "case": "prepaid-template-tenant",
+        "role": "TENANT",
+        "status": "PASS"
+      },
+      {
+        "case": "fresh-final-owner",
+        "role": "OWNER",
+        "status": "PASS"
+      },
+      {
+        "case": "fresh-final-tenant",
+        "role": "TENANT",
+        "status": "PASS"
+      }
+    ],
+    "fresh_owner_original_steps": 20,
+    "fresh_tenant_original_steps": 22,
+    "grounded_analysis": [
+      {
+        "role": "OWNER",
+        "status": "PASS"
+      },
+      {
+        "role": "TENANT",
+        "status": "PASS"
+      }
+    ],
+    "projects": "local demo emulators only",
+    "real_email_delivery": false
+  },
+  "interactive_smoke": "bounded3-second serve hold, actual health200 and owned cleanup PASS",
+  "local_image": {
+    "app_uid_gid": "65532:65532",
+    "bytes": 184763184,
+    "id": "sha256:d284ba190ebb3a9a02b8458a982839db81e116e45474f06b6001872f903acd6d",
+    "identity_dependency": "EXPLICIT SYNTHETIC FIREBASE/ADC DOUBLES; NOT CLOUD ACCEPTANCE",
+    "network": "none",
+    "published_ports": [],
+    "registry_publication": false,
+    "root_filesystem": "read-only",
+    "runtime_cases": [
+      {
+        "case": "read-only root-owned path inspection",
+        "status": "PASS"
+      },
+      {
+        "case": "installed wheel / imports / non-root / exact packages / filesystem",
+        "status": "PASS"
+      },
+      {
+        "case": "OS CA store identical to canonical Python base",
+        "status": "PASS"
+      },
+      {
+        "case": "missing-staging-config",
+        "status": "PASS"
+      },
+      {
+        "case": "local-profile",
+        "status": "PASS"
+      },
+      {
+        "case": "invalid-port",
+        "status": "PASS"
+      },
+      {
+        "case": "finance-enabled",
+        "status": "PASS"
+      },
+      {
+        "case": "analysis-enabled",
+        "status": "PASS"
+      },
+      {
+        "case": "control-demo-enabled",
+        "status": "PASS"
+      },
+      {
+        "case": "credential-file-override",
+        "status": "PASS"
+      },
+      {
+        "case": "cors-ascii-control",
+        "status": "PASS"
+      },
+      {
+        "case": "cors-unicode-whitespace",
+        "status": "PASS"
+      },
+      {
+        "case": "actual container HTTP / default",
+        "status": "PASS"
+      },
+      {
+        "case": "actual container HTTP / injected",
+        "status": "PASS"
+      }
+    ],
+    "tag": "eazy-fyp2:offline-9b9cde45f6e0"
+  },
+  "network_observation": {
+    "earlier_unknown_observations_preserved": true,
+    "network_policy_state": "enforced",
+    "observations_current": true,
+    "revision": "21"
+  },
+  "prepared_session": "2026-12-01 Asia/Kuala_Lumpur",
+  "production_source_commit": "168dfce9e65e4b5a4a33fa949b45019c23d5c7a7",
+  "release_gates": [
+    "Wallet and historical Device Binding concurrency OPEN",
+    "P01\u2013P11 financial policies unapproved",
+    "Hardware/M3 and physical safety not accepted",
+    "Real-data model accuracy, FCM, human UAT and native device/runtime acceptance missing",
+    "Cloud IAM/cost/public-abuse/staging approvals not executed",
+    "No merge, deployment, cloud/user writes or physical upload authorized"
+  ],
+  "retained_failures": [
+    "Earlier milestone failed tests/trials and browser observers remain in dated reports.",
+    "Both first container audits encountered private umask fixture-mount permissions; only explicit nonsensitive fixture modes corrected.",
+    "Pre-grounded source wheel/image retained; not substituted for current source.",
+    "Raw GitHub Actions logs and emulator XML storage transfer403; available executed-check annotations reported separately."
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-30 Asia/Kuala_Lumpur",
+  "head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+  "run": 46368806107,
+  "url": "https://github.com/Thngyh/EaZy/actions/runs/46368806107",
+  "conclusion": "success",
+  "jobs": {
+    "windows-timezone": "success",
+    "firmware-software": "success",
+    "foundation": "success"
+  },
+  "executed_annotations": {
+    "windows-timezone": {
+      "WINDOWS_BACKEND": {
+        "bytes": 108786,
+        "checkout_head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "1fd61e78b574b667bb3ccffa9d7658e12758a44d4a6a88fbec5db25b07c2df4d",
+        "skipped": 0,
+        "tests": 778
+      }
+    },
+    "firmware-software": {
+      "ESP32_FIRMWARE_COMPILED": {
+        "bytes": 396272,
+        "checkout_head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+        "sha256": "6713a7e19db7e6bf3cfde530d77c128ae4d487f6690270a9a0d1154071a07b30"
+      },
+      "FIRMWARE_HOST_TESTS": {
+        "head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+        "passed": 48,
+        "contract_events": 60,
+        "physical_validation": false,
+        "sanitizers": true
+      }
+    },
+    "foundation": {
+      "ANDROID_APK_BUILT": {
+        "bytes": 157318141,
+        "checkout_head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+        "sha256": "5aef3e78ee3cd1905eb645b0361795dc3227b9a2f22aa8c730ce7fd9b5a73d11"
+      },
+      "FIREBASE_EMULATORS": {
+        "bytes": 5873,
+        "checkout_head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "ddfee420a373cf490a6cc0a58ab3275e12a9e943468c3fd7c5b78986788355ab",
+        "skipped": 0,
+        "tests": 40
+      },
+      "LINUX_BACKEND": {
+        "bytes": 108786,
+        "checkout_head": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+        "errors": 0,
+        "failures": 0,
+        "sha256": "6df9f7a5d711c9958516caf7ec67dab4cd4b4b668263ad41e9a926c5e294ad4a",
+        "skipped": 0,
+        "tests": 778
+      }
+    }
+  },
+  "full_logs_and_junit_download": "BLOCKED_HTTP403_ENFORCED_STORAGE_POLICY",
+  "android_device_execution": "NOT_EXECUTED",
+  "physical_firmware_validation": "NOT_EXECUTED",
+  "does_not_close_historical_concurrency_risks": true
+}

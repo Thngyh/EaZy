@@ -123,3 +123,158 @@ provider/device re-authentication validation; production IAM, retention, backup,
 indexes, rate limiting and load sizing; future manual settlement/reversal policy.
 Outstanding settlement, reference thresholds, automatic transfer and hardware
 control remain deferred and are not enabled by wallet funding.
+
+
+## Account registration candidate — 24 November 2026
+
+OI-19 remains **PARTIAL / not cloud-accepted**. The local candidate adds Firebase
+Email/Password registration/recovery and a separately privileged, coordinated
+once-only role writer; see [account authentication](accounts/ACCOUNT_AUTHENTICATION.md).
+Legal/provider policy, legacy eligibility migration, actual worker IAM/header
+validation, delivery/Android UAT and the existing A1 exposure/cost gates remain
+open. An isolated onboarding concurrency sample returned `[503,503]`; later
+instrumented samples passed, which does not resolve that unclassified anomaly.
+The historical Device Binding concurrency regression also remains OPEN and was
+observed in the unchanged emulator test. No Wallet/Device logic or assertion was
+changed to address either result. All implementation is local/unpublished.
+
+24 November 2026 account follow-up: the user approved durable, self-only initial
+registration intent before email verification (no role/eligibility grant), and
+English Display names with common name punctuation. Missing unrecoverable signup
+intent now blocks an implicit permanent-role default. Generic legacy approval is
+preserved; the two disposable Staging users are for manual deletion, not migration.
+A fixed ten-trial diagnostic retained Auth/Firestore/lock state before cleanup but
+did not reproduce the historical onboarding double503; its original cause remains
+OPEN. An explicitly injected post-claims finish failure reproduces double503 with
+an uncertain intent and held lock, demonstrating one known path and safe recovery,
+not proving the historical cause. Full local RTDB acceptance is possible using the
+original jar and unchanged deny-all rules, with proxy/TLS settings preserved.
+Device Binding concurrency remains OPEN despite a later passing integration run.
+No Staging/Production acceptance or publication is asserted.
+
+The follow-up ten-trial sample subsequently reproduced same-role double503 in
+trials4 and5 with retained pre-cleanup state and transaction events: ten total
+Aborted commits (five per caller), then DATABASE_UNAVAILABLE; zero claims writes,
+no onboarding/lock record, original server signup intent retained. This classifies
+a real pre-claims reservation retry-exhaustion path. Account-only replay backoff
+now preserves the existing five-attempt budget; no Wallet/Device/shared-repository
+change is included. The original uncaptured incident cannot be assigned this exact
+cause retrospectively. All failing and passing validation rounds remain evidence;
+public release still requires the revised report's complete acceptance gates.
+
+25 November 2026 Web completion: signed-in release reload requires early, public
+Firebase Web SDK emulator initialization before FlutterFire waits for restored
+Auth. Responsive identity stream stability, initial protected deep-link routing,
+navigation semantics and bounded email-send UX are covered in the focused
+candidate; see [Web/session/environment contracts](accounts/WEB_SESSION_AND_ENVIRONMENTS.md).
+The dated local completion report must distinguish executed Web checks from
+Android/Windows, live hosted mail/action, actual cloud IAM, legal and public
+abuse/cost prerequisites. Browser session restoration settings are not a universal
+logout guarantee. No Staging/Production readiness or Device Binding closure is
+implied by local passing runs; all original concurrency evidence remains retained.
+
+25 November strict registration remediation: the user approved mandatory F-01
+server-side durable intent and F-08 pre-verification timing. The local candidate
+uses a pending/confirmed proof around an authoritative post-commit Auth read,
+retains the first role on uncertain ordering and denies unsupported timing with
+409. The worker independently verifies fresh-user proof; API legacy/cutover
+configuration cannot override it. Initial verification email now follows backend
+confirmation. Final exact-source tests and publication artifacts must be reviewed;
+this entry is not cloud acceptance or Git-publication authorization. Older pending
+or unattested roleless drafts need controlled review; do not automatically grant
+roles or discard historical claims locks. Android/Windows execution, cloud IAM,
+provider delivery/legal and distributed abuse/cost gates remain open. Device
+Binding concurrency remains OPEN.
+
+
+## 30 November 2026 — continuation and user-confirmed external action
+
+The user supplied [autonomous software authorization v2.0](fyp-continuation/AUTHORIZATION_2026-11-30.md).
+The new canonical candidate starts from PR #17 and remains **UNVERIFIED DEVELOPMENT
+BASELINE — NOT MERGE READY**. Existing Wallet/Device Binding risks are not closed
+by inherited CI conclusions. See [current execution checkpoint](fyp-continuation/CURRENT_STATE.md).
+
+**USER-CONFIRMED COMPLETE — STAGING AUTH TEST USER CLEANUP**: the user reports
+manually deleting the two disposable Staging Authentication accounts. This is not
+independently verified, not a migration, and not authorization for another deletion,
+real Auth/database inspection or cloud changes. Other accounts, Firestore/RTDB
+records and deployment status remain unverified. Earlier dated entries above are
+retained as historical evidence. Stage 5B P01–P11 and physical/cloud/human acceptance
+remain separately gated; continue independent authorized software work.
+
+## 30 November 2026 — bounded concurrency correction and Local telemetry integration
+
+Wallet and Device Binding remain **OPEN, locally mitigated**. The new isolated
+canonical branch preserves original PRs/worktrees and the approved Wallet P1
+repository implementation. A fixed400-trial matrix reproduced natural read aborts
+and commit-budget exhaustion; the separate correction sample retains one blocked
+observer trial and99 complete passing trials. See the dated
+[concurrency review](fyp-continuation/CONCURRENCY_REVIEW.md) and its evidence limits.
+No successful rerun or CI result closes either historical risk.
+
+PR11 telemetry is reconciled as Local opt-in only, with a dedicated verified-TLS
+listener, immutable synthetic origin, scoped user reads and pilot financial
+isolation. Genuine emulator/backend and Flutter desktop/mobile browser checks are
+recorded in the continuation checkpoint. Staging ingress, real posting, external
+notifications, AI execution and physical control remain disabled. Actual cloud,
+ESP32 hardware, native runtime and human acceptance are independent gates.
+
+
+## 30 November 2026 — additional transaction contention remains OPEN
+
+Original join-approval, pricing-CAS, property-edit and alert-evaluation concurrency
+checks exposed visible503 outcomes. Narrow opt-in pre-read pacing preserves the
+five-attempt budget and all original scope/CAS/event/financial semantics. Final
+bounded checks pass, but the failures remain historical evidence and are not
+closed by green samples/CI. See the [extended review](fyp-continuation/EXTENDED_CONCURRENCY_REVIEW.md)
+and its explicit pre-cleanup evidence gaps. Wallet and Device Binding remain OPEN.
+No unsafe financial state was observed; Staging/Production readiness is not claimed.
+
+## 2 December2026 — software-only stabilization evidence and limits
+
+Hardware integration is deferred by the user, not an obstacle to independent
+software stabilization. See the [current software checkpoint](software-stabilization/CURRENT_STATE.md).
+Fifty new genuine Wallet and fifty Binding trials all met existing assertions with
+complete pre-cleanup capture and unchanged five-attempt budget. Natural read/commit
+aborts were observed; no new unsafe invariant occurred. Both historical risks
+remain **OPEN / locally mitigated**, not permanently resolved. Additional synthetic
+ambiguous-commit regressions retain visible503 and safe explicit replay/CAS behavior.
+
+Original Android NDK archive error remains recorded; exactly one controlled
+same-head recheck built an actual APK without toolchain changes. Raw original logs
+remain inaccessible, so the precise corrupt-archive cause is not established.
+Native Android execution is still resource-BLOCKED here, distinct from CI build.
+
+Actual browser testing reproduced a workspace-tab reset and missing pending-startup
+feedback. Narrow Flutter fixes and permanent tests are on the isolated new branch;
+all intermediate failures, including a subsequently found initial-deep-link
+regression in the new loading shell, remain preserved. The final software report
+must use actual current-source results and continue to separate native/human/cloud/
+financial-policy and hardware acceptance. No merge or deployment is authorized.
+
+## 7 December 2026 — UI correction follow-up
+
+- Property deletion/archive remains blocked in all current states pending the
+  approved lifecycle/retention policy (OI-18). The new Owner-scoped review is
+  read-only and never establishes absence of historical finance from absence of
+  a current Wallet. [Exact boundary](uiux-consistency/PROPERTY_DELETION_POLICY_GAP.md).
+- Android native visual verification requires actual Windows/device execution;
+  Web touch and platform widget tests do not establish it.
+- Larger UI density/navigation recommendations await approval and are not part of
+  the seven fixes: [proposal](uiux-consistency/CLUTTER_ASSESSMENT_PROPOSAL.md).
+- Historical Wallet and Device Binding concurrency risks remain OPEN; this patch
+  does not alter retry/ledger/binding semantics or close them from green CI.
+
+## V2 billing and wallet update — 21 December 2026
+
+[Billing and wallet continuation](v2/BILLING_WALLET_CONTINUATION.md) records
+verified Domestic General RP4 calculation evidence and the approved manual
+outstanding-payment workflow. The following V2 validation items remain open.
+
+- Verify and record each future applicable monthly AFA notice before finalizing
+  that month's affected bills, and validate any new tariff or protection rules.
+- Complete full Firebase emulator contention, native application and eventual
+  deployment validation before release.
+
+Property archiving with remaining Home Wallet credit is approved and implemented.
+The Owner retains access to balance and history and independently arranges any refund.

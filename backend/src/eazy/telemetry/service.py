@@ -3,15 +3,25 @@
 import json
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
-from decimal import Decimal, localcontext
 
 from eazy.domain import AppError, Principal
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest
-from eazy.telemetry.aggregation import aggregate_key, apply_checkpoint, bounds
+from eazy.telemetry.aggregation import aggregate_key, bounds
+from eazy.telemetry.evidence import accept_reading, record_issue
 from eazy.telemetry.models import Interval, Observation
 from eazy.telemetry.ports import LatestProjection
-from eazy.telemetry.validation import FRESH_SECONDS, validate_continuity
+from eazy.telemetry.sources import (
+    LOCAL_SIMULATOR,
+    PZEM_PILOT,
+    Source,
+    aggregate_collection,
+    binding_origin,
+    binding_source,
+    epoch_collection,
+)
+from eazy.telemetry.validation import FRESH_SECONDS, binding_matches, validate_continuity
 
 
 class TelemetryService:
@@ -26,7 +36,7 @@ class TelemetryService:
         self.management = ManagementService(repository)
 
     def ingest_local(self, operator_owner: Principal, observation: Observation) -> Record:
-        """ONLY the emulator operator CLI calls this; no application/device POST route."""
+        """Accept simulator evidence from the local operator CLI."""
         self.management.owner(operator_owner)
         # Revalidate even when a caller supplies a constructed Pydantic model.
         reading = Observation.model_validate(observation.model_dump(mode="json"))
@@ -46,53 +56,24 @@ class TelemetryService:
             receipt = tx.get("energyCheckpoints", key)
 
             def reject(reason: str, quarantine: bool = False) -> Record:
-                event_id = digest(key + ":" + payload_digest + ":" + reason)
-                evidence = {
-                    "id": event_id,
-                    "reading_id": key,
-                    "payload_digest": payload_digest,
-                    "monitoring_point_id": reading.monitoring_point_id,
-                    "device_id": reading.device_id,
-                    "binding_id": reading.binding_id,
-                    "energy_epoch": reading.energy_epoch,
-                    "sequence": reading.sequence,
-                    "measured_at": reading.measured_at.isoformat(),
-                    "received_at": now.isoformat(),
-                    "quality": "QUARANTINED" if quarantine else "REJECTED",
-                    "reason": reason,
-                    "provenance": "LOCAL_SIMULATOR",
-                }
-                # Stable event ID makes repeated failures bounded/idempotent.
-                if not tx.get("telemetryIssues", event_id):
-                    tx.put("telemetryIssues", event_id, evidence)
-                if reason == "COUNTER_DECREASE" and epoch:
-                    tx.put(
-                        "energyEpochs",
-                        reading.energy_epoch,
-                        {
-                            **epoch,
-                            "blocked": True,
-                            "blocked_reason": reason,
-                            "blocked_at": now.isoformat(),
-                        },
-                    )
-                return {"quality": evidence["quality"], "reason": reason, "reading_id": key}
+                return record_issue(
+                    tx,
+                    {**payload, "measured_at": reading.measured_at.isoformat()},
+                    key,
+                    payload_digest,
+                    now,
+                    LOCAL_SIMULATOR,
+                    epoch,
+                    reason,
+                    quarantine,
+                )
 
             if (
-                not device
-                or not binding
-                or (
-                    device["owner_uid"] != point["owner_uid"]
-                    or device["provisioning_status"] != "LOCAL_TEST_ONLY"
-                    or device["active_binding_id"] != binding["id"]
-                    or point["active_binding_id"] != binding["id"]
-                    or binding["status"] != "ACTIVE"
-                    or binding["owner_uid"] != point["owner_uid"]
-                    or binding["property_id"] != point["property_id"]
-                    or binding["device_id"] != reading.device_id
-                    or binding["monitoring_point_id"] != point["id"]
-                    or binding["energy_epoch"] != reading.energy_epoch
+                not binding
+                or not binding_matches(
+                    device, binding, point, reading.device_id, reading.energy_epoch
                 )
+                or binding_source(binding) != LOCAL_SIMULATOR
             ):
                 return reject("INVALID_ACTIVE_BINDING")
             if receipt:
@@ -106,77 +87,20 @@ class TelemetryService:
             )
             if reason:
                 return reject(reason, reason in {"COUNTER_DECREASE", "EPOCH_QUARANTINED"})
-            accepted = {
-                **payload,
-                "id": key,
-                "received_at": now.isoformat(),
-                "quality": "ACCEPTED",
-                "flags": flags,
-                "provenance": "LOCAL_SIMULATOR",
-                "measured_at": reading.measured_at.isoformat(),
-                "payload_digest": payload_digest,
-                "detail_retention_eligible_at": (now + timedelta(days=90)).isoformat(),
-            }
-            with localcontext() as context:
-                context.prec = 50
-                delta = (
-                    reading.cumulative_kwh - Decimal(previous["cumulative_kwh"])
-                    if previous
-                    else None
-                )
-                checkpoint = {
-                    field: accepted[field]
-                    for field in (
-                        "id",
-                        "monitoring_point_id",
-                        "device_id",
-                        "binding_id",
-                        "energy_epoch",
-                        "sequence",
-                        "measured_at",
-                        "received_at",
-                        "cumulative_kwh",
-                        "payload_digest",
-                        "quality",
-                        "flags",
-                        "provenance",
-                    )
-                }
-                checkpoint.update(
-                    {
-                        "previous_checkpoint_id": previous["id"] if previous else None,
-                        "delta_kwh": str(delta) if delta is not None else None,
-                        "allocations": apply_checkpoint(
-                            tx, {**checkpoint, "delta_kwh": str(delta)}, previous
-                        ),
-                    }
-                )
-            tx.put("acceptedReadings", key, accepted)
-            tx.put("energyCheckpoints", key, checkpoint)
-            tx.put(
-                "energyEpochs",
-                reading.energy_epoch,
-                {
-                    "id": reading.energy_epoch,
-                    "monitoring_point_id": point["id"],
-                    "last_checkpoint_id": key,
-                    "baseline_checkpoint_id": (epoch["baseline_checkpoint_id"] if epoch else key),
-                    "blocked": False,
-                },
+            return accept_reading(
+                tx,
+                reading,
+                key,
+                payload_digest,
+                now,
+                LOCAL_SIMULATOR,
+                epoch,
+                previous,
+                flags,
+                {"data_origin": "SIMULATED"},
             )
-            tx.put(
-                "telemetryProjections",
-                reading.binding_id,
-                {
-                    "id": reading.binding_id,
-                    "monitoring_point_id": point["id"],
-                    "reading": accepted,
-                    "status": "PENDING",
-                },
-            )
-            return {"quality": "ACCEPTED", "reading_id": key, "delta_kwh": checkpoint["delta_kwh"]}
 
-        result = self.repository.run(accept)
+        result = run_contended(self.repository, accept)
         if result["quality"] in {"ACCEPTED", "DUPLICATE"}:
             result["projection_status"] = self.project(reading.binding_id)
         return result
@@ -248,9 +172,19 @@ class TelemetryService:
             bid = point["active_binding_id"]
             binding = tx.get("deviceBindings", bid) if bid else None
             device = tx.get("devices", binding["device_id"]) if binding else None
-            epoch = tx.get("energyEpochs", bid) if bid else None
+            source = binding_source(binding)
+            epoch = tx.get(epoch_collection(source), binding["energy_epoch"]) if binding else None
             state = tx.get("telemetryProjections", bid) if bid else None
-            return {"point": point, "device": device, "epoch": epoch, "state": state}
+            stream = tx.get("deviceTelemetryStreams", bid) if bid and source == PZEM_PILOT else None
+            return {
+                "point": point,
+                "device": device,
+                "epoch": epoch,
+                "state": state,
+                "source": source,
+                "data_origin": binding_origin(binding),
+                "stream": stream,
+            }
 
         data = self.repository.run(read)
         point, state = data["point"], data["state"]
@@ -275,6 +209,10 @@ class TelemetryService:
             "device_label": data["device"]["name"] if data["device"] else None,
             "active_binding_id": point["active_binding_id"],
             "latest": reading,
+            "latest_event": data["stream"]["latest_event"] if data["stream"] else None,
+            "provenance": data["source"],
+            "data_origin": data["data_origin"],
+            "simulation": data["source"] == LOCAL_SIMULATOR,
             "freshness": "UNKNOWN" if age is None else "FRESH" if age <= FRESH_SECONDS else "STALE",
             "age_seconds": age,
             "quality": "QUARANTINED"
@@ -295,6 +233,7 @@ class TelemetryService:
         end: datetime | None,
         limit: int,
         cursor: datetime | None,
+        source: Source | None = None,
     ) -> Record:
         now = self.clock().astimezone(UTC)
         if any(
@@ -317,23 +256,42 @@ class TelemetryService:
             )
 
         def read(tx: UnitOfWork) -> Record:
-            self.management.authorized(tx, actor, "monitoring_point", point_id)
+            point = self.management.authorized(tx, actor, "monitoring_point", point_id)
+            bid = point["active_binding_id"]
+            active_source = source or binding_source(tx.get("deviceBindings", bid) if bid else None)
             at = current
             items = []
             # Each page reads at most limit bins, including absent UNKNOWN bins.
             for _ in range(limit):
                 if at >= until:
                     break
-                item = tx.get("usageAggregates", aggregate_key(point_id, interval, at))
+                item = tx.get(
+                    aggregate_collection(active_source), aggregate_key(point_id, interval, at)
+                )
                 if item:
                     items.append(item)
                 at = bounds(at, interval)[1]
             quarantined = tx.find(
-                "energyEpochs", {"monitoring_point_id": point_id, "blocked": True}, limit=1
+                epoch_collection(active_source),
+                {"monitoring_point_id": point_id, "blocked": True},
+                limit=1,
+            )
+            origins = {row.get("data_origin", "UNVERIFIED_DEVICE") for row in items}
+            origin = (
+                "SIMULATED"
+                if active_source == LOCAL_SIMULATOR
+                else next(iter(origins))
+                if len(origins) == 1
+                else "MIXED_UNVERIFIED"
+                if origins
+                else "UNVERIFIED_DEVICE"
             )
             return {
                 "monitoring_point_id": point_id,
                 "interval": interval,
+                "provenance": active_source,
+                "data_origin": origin,
+                "simulation": active_source == LOCAL_SIMULATOR,
                 "has_quarantined_epochs": bool(quarantined),
                 "items": items,
                 "next_cursor": at.isoformat() if at < until else None,

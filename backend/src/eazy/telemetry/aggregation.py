@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 
 from eazy.management.ports import Record, UnitOfWork
 from eazy.telemetry.models import Interval
+from eazy.telemetry.sources import PZEM_PILOT, aggregate_collection
 
 ZONE = ZoneInfo("Asia/Kuala_Lumpur")
 POLICY = "observed-contained-v1"
@@ -38,6 +39,8 @@ def apply_checkpoint(tx: UnitOfWork, checkpoint: Record, previous: Record | None
     """Called exactly once with checkpoint creation, inside the same transaction."""
     at = datetime.fromisoformat(checkpoint["measured_at"])
     prior_at = datetime.fromisoformat(previous["measured_at"]) if previous else None
+    source = checkpoint["provenance"]
+    collection = aggregate_collection(source)
     allocations: Record = {}
     for interval in ("hour", "day", "month"):
         start, end, label = bounds(prior_at or at, interval)
@@ -56,7 +59,7 @@ def apply_checkpoint(tx: UnitOfWork, checkpoint: Record, previous: Record | None
         }
         for bin_start, bin_end, bin_label in keys:
             key = aggregate_key(checkpoint["monitoring_point_id"], interval, bin_start)
-            old = tx.get("usageAggregates", key)
+            old = tx.get(collection, key)
             value = old or {
                 "id": key,
                 "monitoring_point_id": checkpoint["monitoring_point_id"],
@@ -74,6 +77,20 @@ def apply_checkpoint(tx: UnitOfWork, checkpoint: Record, previous: Record | None
                 "revision": 0,
                 "policy_version": POLICY,
             }
+            unknown_history = value.get("billing_history_unknown", False) or (
+                "billable_kwh" not in value and value["has_gaps"]
+            )
+            prior_billable: str = (
+                value["billable_kwh"]
+                if "billable_kwh" in value
+                else ("0" if unknown_history else value["observed_kwh"])
+            )
+            prior_eligible_count: int = (
+                value["eligible_delta_count"]
+                if "eligible_delta_count" in value
+                else (0 if unknown_history else value["delta_count"])
+            )
+            eligible = contained and "GAP" not in checkpoint["flags"]
             value = {
                 **value,
                 "observed_kwh": str(
@@ -83,11 +100,28 @@ def apply_checkpoint(tx: UnitOfWork, checkpoint: Record, previous: Record | None
                 "has_unallocated": value["has_unallocated"]
                 or (previous is not None and not contained),
                 "has_gaps": value["has_gaps"] or "GAP" in checkpoint["flags"],
+                "billable_kwh": str(
+                    Decimal(prior_billable)
+                    + (Decimal(checkpoint["delta_kwh"]) if eligible else Decimal(0))
+                ),
+                "eligible_delta_count": prior_eligible_count + int(eligible),
+                "billing_history_unknown": unknown_history,
+                "gap_count": value.get("gap_count", 0) + int("GAP" in checkpoint["flags"]),
+                "unallocated_count": value.get("unallocated_count", 0)
+                + int(previous is not None and not contained),
                 "baseline_count": value["baseline_count"] + int(previous is None),
                 "delta_count": value["delta_count"] + int(contained),
                 "revision": value["revision"] + 1,
                 "last_checkpoint_id": checkpoint["id"],
                 "updated_at": checkpoint["received_at"],
             }
-            tx.put("usageAggregates", key, value)
+            if source == PZEM_PILOT:
+                value.update({"provenance": source, "billing_eligible": False})
+                origin = checkpoint.get("data_origin", "UNVERIFIED_DEVICE")
+                value["data_origin"] = (
+                    "MIXED_UNVERIFIED"
+                    if old and old.get("data_origin", "UNVERIFIED_DEVICE") != origin
+                    else origin
+                )
+            tx.put(collection, key, value)
     return allocations

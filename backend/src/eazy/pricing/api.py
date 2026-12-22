@@ -6,9 +6,17 @@ from fastapi import APIRouter, Depends, Query, Request
 
 from eazy.api import current_principal
 from eazy.domain import Principal
-from eazy.management.models import EntityId
+from eazy.management.models import EntityId, Input
 from eazy.management.ports import Record
-from eazy.pricing.models import Month, PreviewView, PricingChange, PricingView, RateEvidence
+from eazy.pricing.billing import DemoBilling
+from eazy.pricing.models import (
+    BillPaymentRequest,
+    Month,
+    PreviewView,
+    PricingChange,
+    PricingView,
+    RateEvidence,
+)
 from eazy.pricing.service import PricingService
 
 router = APIRouter()
@@ -40,3 +48,41 @@ def billing_preview(
     period: Annotated[Month | None, Query()] = None,
 ) -> Record:
     return s.preview(actor, key, period)
+
+
+def billing(request: Request) -> DemoBilling:
+    return DemoBilling(request.app.state.management_repository, request.app.state.settings)
+
+
+Billing = Annotated[DemoBilling, Depends(billing)]
+
+
+@router.get("/properties/{key}/bills")
+def bills(
+    key: EntityId,
+    actor: Actor,
+    s: Billing,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
+    cursor: EntityId | None = None,
+) -> Record:
+    return s.bills(actor, key, limit, cursor)
+
+
+@router.get("/properties/{key}/bills/{identifier}")
+def bill_detail(key: EntityId, identifier: EntityId, actor: Actor, s: Billing) -> Record:
+    return s.bill(actor, key, identifier)
+
+
+@router.post("/properties/{key}/bills/pay")
+def pay_bills(key: EntityId, body: BillPaymentRequest, actor: Actor, s: Billing) -> Record:
+    return s.pay(actor, key, body.model_dump())
+
+
+@router.post("/properties/{key}/billing/evaluate")
+def evaluate_bill(key: EntityId, body: Input, actor: Actor, s: Billing) -> Record:
+    return s.evaluate(actor, key)
+
+
+@router.post("/properties/{key}/billing/{period}/close")
+def close_bill(key: EntityId, period: Month, body: Input, actor: Actor, s: Billing) -> Record:
+    return s.evaluate(actor, key, period, close=True)

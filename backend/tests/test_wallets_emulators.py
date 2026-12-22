@@ -5,10 +5,11 @@ from uuid import uuid4
 
 import httpx
 import pytest
+from backend.tests.management_support import seed_legacy_scope
 from backend.tests.test_management_emulators import live  # noqa: F401
 
 from eazy.config import Settings
-from eazy.domain import AppError
+from eazy.domain import AppError, Principal, VerifiedIdentity
 from eazy.management.firestore import FirestoreUnitOfWork
 
 pytestmark = [pytest.mark.emulator, pytest.mark.data_emulator]
@@ -27,6 +28,20 @@ def wallets(live):  # noqa: F811
 
 
 def post(client, path, headers, body):
+    # Import historical multi-scope fixtures through the trusted domain setup.
+    # Public V2 creation/retired-endpoint enforcement has separate real-Auth coverage.
+    token = headers["Authorization"].removeprefix("Bearer ")
+    auth = client.app.state.authentication
+    verified = auth.verifier.verify(token)
+    uid = verified.uid if isinstance(verified, VerifiedIdentity) else verified
+    legacy = seed_legacy_scope(
+        client.app.state.management_repository,
+        Principal(uid, auth.identities.current_role(uid)),
+        path,
+        body,
+    )
+    if legacy is not None:
+        return legacy
     response = client.post("/api/v1/" + path, headers=headers, json=body)
     assert response.status_code in {200, 201}, response.text
     return response.json()
@@ -154,7 +169,10 @@ def test_real_auth_concurrent_transfers_approvals_and_reconciliation(wallets):
         "financialDecisions",
         "walletTransactions",
     ]:
-        url = f"http://127.0.0.1:8081/v1/projects/demo-eazy-local/databases/(default)/documents/{collection}/denied"
+        url = (
+            f"http://{repository.host}/v1/projects/{client.app.state.settings.project_id}"
+            f"/databases/(default)/documents/{collection}/denied"
+        )
         assert httpx.get(url, headers=tenant, timeout=10).status_code == 403
         assert httpx.patch(url, headers=tenant, json={"fields": {}}, timeout=10).status_code == 403
 

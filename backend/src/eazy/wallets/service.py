@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from eazy.config import Settings
 from eazy.domain import AppError, Principal, Role
+from eazy.management.contention import run_contended
 from eazy.management.ports import ManagementRepository, R, Record, UnitOfWork
 from eazy.management.service import ManagementService, digest, fail
 from eazy.wallets.models import parse_sen
@@ -69,7 +70,7 @@ class WalletService:
         self.guard()
         now, event = self.clock().isoformat(), uuid4().hex
         try:
-            return self.repository.run(lambda tx: callback(tx, now))
+            return run_contended(self.repository, lambda tx: callback(tx, now))
         except AppError as error:
             # A rejected posting rolls back; record sanitized denial separately.
             if error.status in {403, 404, 409, 422}:
@@ -123,6 +124,9 @@ class WalletService:
             fail("INACTIVE_WALLET", "Wallet is not active.")
 
     def personal(self, p: Principal) -> Record:
+        self.guard()
+        if p.role != Role.TENANT:
+            fail("TENANT_REQUIRED", "Only Tenants have a Personal Wallet.", 403)
         return self.run(p, lambda tx, now: self.ensure(tx, p, now))
 
     def homes(self, p: Principal, limit: int, cursor: str | None) -> Record:
@@ -136,7 +140,11 @@ class WalletService:
                     after=cursor,
                 )
                 next_cursor = points[page_limit - 1]["id"] if len(points) > page_limit else None
-                points = points[:page_limit]
+                points = [
+                    point
+                    for point in points[:page_limit]
+                    if point.get("lifecycle", "ACTIVE") == "ACTIVE"
+                ]
             else:
                 # Page tenancies first; at most 50 explicit point grants per tenancy.
                 leases = tx.find(
@@ -155,7 +163,11 @@ class WalletService:
                             points.append(point)
             return {
                 "items": [
-                    self.ensure(tx, p, now, self.home_scope(tx, p, pt["id"])) for pt in points
+                    {
+                        **self.ensure(tx, p, now, self.home_scope(tx, p, pt["id"])),
+                        "property_name": self.management.property(tx, p, pt["property_id"])["name"],
+                    }
+                    for pt in points
                 ],
                 "next_cursor": next_cursor,
             }
@@ -163,7 +175,14 @@ class WalletService:
         return self.run(p, read)
 
     def detail(self, p: Principal, key: str) -> Record:
-        return self.run(p, lambda tx, now: self.authorized(tx, p, key))
+        def read(tx: UnitOfWork, now: str) -> Record:
+            wallet = self.historical_wallet(tx, p, key)
+            if wallet["wallet_type"] == "home":
+                prop = self.management.required(tx, "properties", wallet["property_id"])
+                return {**wallet, "property_name": prop["name"]}
+            return wallet
+
+        return self.run(p, read)
 
     def operation(
         self, tx: UnitOfWork, p: Principal, kind: str, body: Record, now: str
@@ -205,8 +224,11 @@ class WalletService:
         changes: list[tuple[Record, int]],
         now: str,
         counter: str | None = None,
+        *,
+        extra_entries: list[Record] | None = None,
     ) -> Record:
-        entries = []
+        entries = list(extra_entries or [])
+        settled = op.get("settled_sen", 0)
         for wallet, delta in changes:
             self.active(wallet)
             new_balance = wallet["available_sen"] + delta
@@ -214,6 +236,7 @@ class WalletService:
                 failed = {
                     **op,
                     "status": "failed",
+                    "settled_sen": 0,
                     "failure_code": "INSUFFICIENT_FUNDS",
                     "completed_at": now,
                 }
@@ -250,11 +273,17 @@ class WalletService:
             "entries": entries,
             "wallet_ids": [w["id"] for w, _ in changes],
             "reason": op["reason"],
+            "settled_sen": settled,
+            "property_id": op.get("property_id")
+            or next((w.get("property_id") for w, _ in changes if w["wallet_type"] == "home"), None),
             "source_type": next((w["wallet_type"] for w, delta in changes if delta < 0), counter),
             "destination_type": next(
-                (w["wallet_type"] for w, delta in changes if delta > 0), counter
+                (w["wallet_type"] for w, delta in changes if delta > 0),
+                op.get("destination_type", counter),
             ),
         }
+        prop = tx.get("properties", ledger["property_id"]) if ledger["property_id"] else None
+        ledger["property_name"] = prop["name"] if prop else None
         tx.create("ledgerTransactions", transaction_id, ledger)
         for wallet, delta in changes:
             tx.put(
@@ -265,8 +294,25 @@ class WalletService:
                     "available_sen": wallet["available_sen"] + delta,
                     "version": wallet["version"] + 1,
                     "updated_at": now,
+                    "adjustment_revision": wallet.get("adjustment_revision", 0)
+                    + int(op["operation_type"] == "adjustment"),
                 },
             )
+            if (
+                wallet["wallet_type"] == "home"
+                and (tx.get("properties", wallet["property_id"]) or {}).get("schema_version") == 2
+            ):
+                from eazy.notifications.credit import observe_credit
+
+                observe_credit(
+                    tx,
+                    {
+                        **wallet,
+                        "available_sen": wallet["available_sen"] + delta,
+                        "version": wallet["version"] + 1,
+                    },
+                    now,
+                )
             # Projection exposes no other contributor UID, Personal ID or balance.
             tx.create(
                 "walletTransactions",
@@ -284,11 +330,36 @@ class WalletService:
             "completed_at": now,
             "transaction_id": transaction_id,
             "receipt_id": transaction_id,
+            "settled_sen": settled,
         }
         tx.put("walletOperations", op["id"], op)
         self.audit(
             tx, digest("posted:" + op["id"]), actor, "POSTED_" + op["operation_type"], now, op["id"]
         )
+        from eazy.notifications.events import emit
+
+        if op["operation_type"] == "topup":
+            emit(
+                tx,
+                "topup:" + op["id"],
+                "TOPUP",
+                "Demo payment completed",
+                now,
+                recipient_uid=op["requester_uid"],
+                target="receipt:" + transaction_id,
+            )
+        elif ledger["property_id"] and op["operation_type"] != "transfer":
+            emit(
+                tx,
+                "financial:" + op["id"],
+                op["operation_type"].upper(),
+                "Electricity bill payment completed"
+                if op.get("bill_ids")
+                else "Home Wallet " + op["operation_type"].replace("_", " "),
+                now,
+                property_id=ledger["property_id"],
+                target="wallet",
+            )
         return op
 
     @staticmethod
@@ -303,11 +374,17 @@ class WalletService:
             "status": "posted",
             "posted_at": ledger["posted_at"],
             "reason": ledger["reason"],
+            "settled_sen": ledger.get("settled_sen", 0),
             "source_type": ledger["source_type"],
             "destination_type": ledger["destination_type"],
+            "property_name": ledger.get("property_name"),
         }
 
     def transfer(self, p: Principal, body: Record) -> Record:
+        self.guard()
+        if p.role != Role.TENANT:
+            fail("TENANT_REQUIRED", "Only Tenants can transfer Personal Wallet credit.", 403)
+
         def apply(tx: UnitOfWork, now: str) -> Record:
             destination = self.authorized(tx, p, body["destination_wallet_id"])
             if destination["wallet_type"] != "home":
@@ -333,6 +410,8 @@ class WalletService:
         def apply(tx: UnitOfWork, now: str) -> Record:
             wallet = self.authorized(tx, p, body["destination_wallet_id"])
             self.active(wallet)
+            if wallet["wallet_type"] == "personal" and p.role != Role.TENANT:
+                fail("TENANT_REQUIRED", "Legacy Owner Personal Wallets are read-only.", 403)
             op, replay = self.operation(tx, p, "topup", body, now)
             if replay:
                 return op
@@ -361,6 +440,9 @@ class WalletService:
             wallet = self.authorized(tx, p, key)
             if wallet["wallet_type"] != "home":
                 fail("FORBIDDEN", "Only Home Wallets support Owner adjustments.", 403)
+            prop = self.management.property(tx, p, wallet["property_id"])
+            if prop.get("schema_version") == 2:
+                fail("ADJUSTMENT_DISABLED", "Manual balance adjustment is unavailable in V2.", 403)
             op, replay = self.operation(
                 tx, p, "adjustment", {**body, "destination_wallet_id": key}, now
             )
@@ -444,6 +526,8 @@ class WalletService:
                     fail("ACCESS_REVOKED", "Requester is no longer eligible.", 403)
                 requester = Principal(op["requester_uid"], role)
                 wallet = self.authorized(tx, requester, op["destination_wallet_id"])
+                if wallet["wallet_type"] == "personal" and requester.role != Role.TENANT:
+                    fail("ACCESS_REVOKED", "Legacy Owner Personal Wallet is read-only.", 403)
                 self.active(wallet)
             except AppError as error:
                 if error.status not in {403, 404, 409}:
@@ -456,9 +540,25 @@ class WalletService:
 
         return self.run(p, apply)
 
+    def historical_wallet(self, tx: UnitOfWork, p: Principal, key: str) -> Record:
+        wallet = self.management.required(tx, "wallets", key)
+        if p.role == Role.OWNER and wallet["wallet_type"] == "home":
+            prop = self.management.required(tx, "properties", wallet["property_id"])
+            if prop["owner_uid"] == p.uid and prop.get("lifecycle") == "REMOVED":
+                point = self.management.required(
+                    tx, "monitoringPoints", wallet["monitoring_point_id"]
+                )
+                if (
+                    point["property_id"] == prop["id"]
+                    and prop.get("monitoring_point_id") == point["id"]
+                    and point["owner_uid"] == p.uid
+                ):
+                    return wallet
+        return self.authorized(tx, p, key)
+
     def history(self, p: Principal, key: str, limit: int, cursor: str | None) -> Record:
         def read(tx: UnitOfWork, now: str) -> Record:
-            self.authorized(tx, p, key)
+            wallet = self.historical_wallet(tx, p, key)
             position = None
             if cursor:
                 anchor = tx.get("walletTransactions", cursor)
@@ -466,9 +566,39 @@ class WalletService:
                     fail("INVALID_CURSOR", "History cursor is not valid for this wallet.", 422)
                 position = (anchor["posted_at"], cursor)
             values = tx.wallet_history(key, limit=limit + 1, after=position)
-            return self.management.page(values, limit)
+            page = self.management.page(values, limit)
+            if p.role == Role.TENANT and wallet["wallet_type"] == "home":
+                # Page the underlying rows first, retaining the cursor even when privacy hides rows.
+                page["items"] = [
+                    row
+                    for row in page["items"]
+                    if self.tenant_history_visible(
+                        p, self.management.required(tx, "ledgerTransactions", row["transaction_id"])
+                    )
+                ]
+                page["privacy_filtered"] = True
+            rows = []
+            for row in page["items"]:
+                ledger = self.management.required(tx, "ledgerTransactions", row["transaction_id"])
+                rows.append(
+                    {
+                        **{k: v for k, v in row.items() if k != "initiator_uid"},
+                        "property_name": self.receipt_property_name(tx, ledger),
+                    }
+                )
+            page["items"] = rows
+            return page
 
         return self.run(p, read)
+
+    @staticmethod
+    def tenant_history_visible(p: Principal, row: Record) -> bool:
+        return row.get("initiator_uid") == p.uid or row["transaction_type"] in {
+            "electricity_charge",
+            "settlement",
+            "refund",
+            "adjustment",
+        }
 
     def receipt(self, p: Principal, key: str) -> Record:
         def read(tx: UnitOfWork, now: str) -> Record:
@@ -476,13 +606,25 @@ class WalletService:
             visible = False
             for wallet_id in ledger["wallet_ids"]:
                 try:
-                    self.authorized(tx, p, wallet_id)
+                    self.historical_wallet(tx, p, wallet_id)
                     visible = True
                 except AppError as error:
                     if error.status not in {403, 404, 409}:
                         raise
-            if not visible:
+            if not visible or (
+                p.role == Role.TENANT and not self.tenant_history_visible(p, ledger)
+            ):
                 fail("NOT_FOUND", "Receipt was not found.", 404)
-            return self.public_transaction(ledger)
+            return {
+                **self.public_transaction(ledger),
+                "property_name": self.receipt_property_name(tx, ledger),
+            }
 
         return self.run(p, read)
+
+    @staticmethod
+    def receipt_property_name(tx: UnitOfWork, ledger: Record) -> str | None:
+        if ledger.get("property_name"):
+            return str(ledger["property_name"])
+        prop = tx.get("properties", ledger["property_id"]) if ledger.get("property_id") else None
+        return str(prop["name"]) if prop else None

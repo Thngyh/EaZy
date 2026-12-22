@@ -1,0 +1,11 @@
+.pio/
+build/
+config/private_config.hpp
+*.bin
+*.elf
+*.map
+*.pem
+*.key
+*.log
+*.csv
+private-*.json

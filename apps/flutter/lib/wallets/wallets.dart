@@ -1,10 +1,15 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:file_saver/file_saver.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
 
 import '../core/api_client.dart';
 import '../auth/identity_gateway.dart';
 import '../design/states.dart';
+import '../design/components.dart';
 
 typedef WalletData = Map<String, Object?>;
 const receiptFields = <String, String>{
@@ -20,11 +25,34 @@ String accountLabel(Object? type) => switch (type) {
   'home' => 'Home Wallet',
   'mock_clearing' => 'Simulated funding',
   'mock_adjustment' => 'Owner simulation adjustment',
+  'electricity_bill' => 'Electricity bills',
   _ => 'Unavailable',
 };
 
 String money(int sen) =>
     'RM${sen < 0 ? '-' : ''}${sen.abs() ~/ 100}.${(sen.abs() % 100).toString().padLeft(2, '0')}';
+String transactionTitle(WalletData row) => switch (row['transaction_type']) {
+  'transfer' =>
+    'Transfer ${row['property_name'] is String ? 'to ${row['property_name']}' : 'to Home Wallet'}',
+  'topup' => 'Top up',
+  'electricity_charge' => 'Electricity usage',
+  'settlement' => 'Bill payment',
+  'refund' => 'Refund',
+  'adjustment' => 'Balance adjustment',
+  'bill_payment' => 'Bill payment',
+  _ => 'Wallet transaction',
+};
+
+String signedMoney(int sen) => '${sen < 0 ? '-' : '+'}${money(sen.abs())}';
+
+String transactionSubtitle(WalletData row) => switch (row['transaction_type']) {
+  'transfer' => 'Personal Wallet to Home Wallet',
+  'topup' => 'Wallet top up',
+  'electricity_charge' => 'Home Wallet electricity charge',
+  'settlement' || 'bill_payment' => 'Electricity bill payment',
+  'refund' => 'Wallet credit refund',
+  _ => 'Wallet transaction',
+};
 String walletError(Object? error) {
   if (error is! ApiFailure) {
     return 'Transaction failed. Try again.';
@@ -122,11 +150,18 @@ class _WalletHomeState extends State<WalletHome> {
               subtitle: const Text('Simulated funds'),
             ),
             Card(
-              child: ListTile(
-                title: const Text('Personal Wallet'),
-                subtitle: Text(money(personal['available_sen'] as int)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => open(personal, homes),
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.account_balance_wallet_outlined,
+                    size: 32,
+                  ),
+                  title: const Text('Personal Wallet'),
+                  subtitle: Text(money(personal['available_sen'] as int)),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => open(personal, homes),
+                ),
               ),
             ),
             if (personal['available_sen'] == 0)
@@ -168,7 +203,7 @@ class _WalletHomeState extends State<WalletHome> {
               ListTile(
                 title: Text(money(request['amount_sen'] as int)),
                 subtitle: Text(
-                  '${request['status'] == 'pending' ? 'Pending verification' : request['status']} · ${request['created_at']}',
+                  '${request['status'] == 'pending' ? 'Pending verification' : request['status']} · ${formatMyt(request['created_at'])}',
                 ),
                 trailing: request['receipt_id'] == null
                     ? null
@@ -268,7 +303,10 @@ class _WalletDetailState extends State<WalletDetail> {
               money(row['available_sen'] as int),
               style: Theme.of(context).textTheme.displaySmall,
             ),
-            Text('FYP test credit · ${row['status']}'),
+            StatusPill(
+              'FYP test credit · ${row['status']}',
+              icon: Icons.science_outlined,
+            ),
             if (!personal)
               Text('Monitoring Point ${row['monitoring_point_id']}'),
             const SizedBox(height: 16),
@@ -280,11 +318,6 @@ class _WalletDetailState extends State<WalletDetail> {
               OutlinedButton(
                 onPressed: widget.homes.isEmpty ? null : () => form('transfer'),
                 child: const Text('Transfer to Home Wallet'),
-              ),
-            if (!personal && widget.profile.role == 'OWNER')
-              OutlinedButton(
-                onPressed: () => form('adjustment'),
-                child: const Text('Owner adjustment'),
               ),
             OutlinedButton(
               onPressed: () => Navigator.of(context).push(
@@ -314,12 +347,18 @@ class WalletOperationPage extends StatefulWidget {
     required this.walletId,
     required this.kind,
     this.homes = const [],
+    this.demoCheckout = false,
+    this.consumer = false,
+    this.availableSen,
     super.key,
   });
   final ApiClient api;
   final String walletId;
   final String kind;
   final List<WalletData> homes;
+  final bool demoCheckout;
+  final bool consumer;
+  final int? availableSen;
   @override
   State<WalletOperationPage> createState() => _WalletOperationPageState();
 }
@@ -336,6 +375,32 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
   bool busy = false;
   bool submitted = false;
   bool terminalFailure = false;
+
+  Future<void> refreshPending() async {
+    if (busy || result?['status'] != 'pending') return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      final requests = await widget.api.records('wallets/topup-requests');
+      final matches = requests.where((row) => row['id'] == result!['id']);
+      if (mounted && matches.isNotEmpty) {
+        setState(() {
+          result = matches.single;
+          terminalFailure = const {
+            'failed',
+            'rejected',
+          }.contains(result!['status']);
+        });
+      }
+    } on ApiFailure catch (failure) {
+      if (mounted) setState(() => error = walletError(failure));
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -417,7 +482,29 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
             ? destination
             : widget.walletId;
       }
-      final response = await widget.api.request('POST', path, body: body);
+      var response = await widget.api.request('POST', path, body: body);
+      if (widget.kind == 'topup' &&
+          widget.demoCheckout &&
+          response['status'] == 'pending') {
+        response = await widget.api.request(
+          'POST',
+          "wallets/topup-requests/${response['id']}/confirm-demo",
+          body: {},
+        );
+        // Confirmation is not approval. Only the independently authenticated
+        // local verifier can post; bounded polling never calls an admin route.
+        for (
+          var attempt = 0;
+          attempt < 15 && response['status'] == 'pending';
+          attempt++
+        ) {
+          await Future<void>.delayed(const Duration(seconds: 2));
+          if (!mounted) return;
+          final requests = await widget.api.records('wallets/topup-requests');
+          final matches = requests.where((row) => row['id'] == response['id']);
+          if (matches.isNotEmpty) response = matches.single;
+        }
+      }
       if (mounted) {
         setState(() {
           result = response;
@@ -458,6 +545,14 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (result?['status'] == 'posted' &&
+        result?['receipt_id'] is String &&
+        widget.consumer) {
+      return ReceiptPage(
+        api: widget.api,
+        receiptId: result!['receipt_id'] as String,
+      );
+    }
     final identity = widget.api.identity;
     final needsPassword =
         identity is RecentIdentityGateway &&
@@ -475,6 +570,8 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
         children: [
           const Text('FYP test credit · Simulated funds'),
           if (result == null) ...[
+            if (widget.kind == 'transfer' && widget.availableSen != null)
+              Text('Available Personal Wallet: ${money(widget.availableSen!)}'),
             if (widget.kind == 'transfer')
               DropdownButtonFormField<String>(
                 key: ValueKey('destination-$operationKey'),
@@ -485,7 +582,10 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
                     DropdownMenuItem(
                       value: home['id'] as String,
                       child: Text(
-                        'Point ${(home['monitoring_point_id'] as String).substring(0, 8)}',
+                        widget.consumer
+                            ? (home['property_name'] as String? ??
+                                  'Home Wallet')
+                            : 'Point ${(home['monitoring_point_id'] as String).substring(0, 8)}',
                       ),
                     ),
                 ],
@@ -547,7 +647,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
               Text(
                 terminalFailure
                     ? 'This transaction was declined. Start a new transaction to change the details.'
-                    : 'Request details are locked. Retry submits the same operation. Check history before starting another request.',
+                    : 'Pending',
               ),
             const SizedBox(height: 16),
             if (!terminalFailure)
@@ -558,6 +658,8 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
                       ? 'Submitting…'
                       : submitted
                       ? 'Retry same request'
+                      : widget.demoCheckout && widget.kind == 'topup'
+                      ? 'Confirm Demo Payment'
                       : 'Confirm simulated operation',
                 ),
               ),
@@ -571,6 +673,16 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
               style: Theme.of(context).textTheme.titleLarge,
             ),
             Text('Reference: ${result!['id']}'),
+            if ((result!['settled_sen'] as int? ?? 0) > 0)
+              Text(
+                'Applied to outstanding electricity bills: ${money(result!['settled_sen'] as int)}',
+              ),
+            if (result!['status'] == 'pending')
+              OutlinedButton(
+                onPressed: busy ? null : refreshPending,
+                child: const Text('Check payment status'),
+              ),
+            if (error != null) Text(error!),
             if (result!['receipt_id'] != null)
               FilledButton(
                 onPressed: () => Navigator.of(context).push(
@@ -599,10 +711,12 @@ class WalletHistoryPage extends StatefulWidget {
   const WalletHistoryPage({
     required this.api,
     required this.walletId,
+    this.consumer = false,
     super.key,
   });
   final ApiClient api;
   final String walletId;
+  final bool consumer;
   @override
   State<WalletHistoryPage> createState() => _WalletHistoryPageState();
 }
@@ -676,24 +790,88 @@ class _WalletHistoryPageState extends State<WalletHistoryPage> {
         const Text('FYP test credit · Simulated funds'),
         if (rows.isEmpty && done) const Text('No posted transactions yet.'),
         for (final row in rows)
-          Card(
-            child: ListTile(
-              title: Text(
-                '${money(row['delta_sen'] as int)} · ${row['transaction_type']}',
+          if (widget.consumer)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Card(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(16),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ReceiptPage(
+                        api: widget.api,
+                        receiptId: row['receipt_id'] as String,
+                      ),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          formatTransactionTime(row['posted_at']),
+                          style: const TextStyle(
+                            color: Color(0xFF6C7480),
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                transactionTitle(row),
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Text(
+                              signedMoney(row['delta_sen'] as int),
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          transactionSubtitle(row),
+                          style: const TextStyle(
+                            color: Color(0xFF6C7480),
+                            fontSize: 13,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
-              subtitle: Text(
-                '${row['status']} · ${row['posted_at']}\n${row['transaction_id']}\n${row['reason']}',
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => ReceiptPage(
-                    api: widget.api,
-                    receiptId: row['receipt_id'] as String,
+            )
+          else
+            Card(
+              child: ListTile(
+                title: Text(
+                  '${money(row['delta_sen'] as int)} · ${row['transaction_type']}',
+                ),
+                subtitle: Text(
+                  '${row['status']} · ${formatMyt(row['posted_at'])}\n${row['transaction_id']}\n${row['reason']}',
+                ),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ReceiptPage(
+                      api: widget.api,
+                      receiptId: row['receipt_id'] as String,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         if (error != null) Text(error!),
         if (busy) const LoadingView(),
         if (authorizationLost && !busy)
@@ -717,7 +895,7 @@ class ReceiptPage extends StatelessWidget {
   final String receiptId;
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Simulated receipt')),
+    appBar: AppBar(title: const Text('Receipt')),
     body: _ReceiptBody(api: api, receiptId: receiptId),
   );
 }
@@ -758,20 +936,219 @@ class _ReceiptBodyState extends State<_ReceiptBody> {
       }
       final row = snapshot.data!;
       return ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         children: [
-          Text(
-            'FYP test credit · Simulated receipt',
-            style: Theme.of(context).textTheme.titleLarge,
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(
+                        child: CircleAvatar(
+                          radius: 30,
+                          backgroundColor: Color(0xFF18794E),
+                          child: Icon(
+                            Icons.check,
+                            size: 36,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: Text(
+                          row['transaction_type'] == 'transfer'
+                              ? 'Transfer successful'
+                              : 'Transaction successful',
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF18794E),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: Text(
+                          money(row['amount_sen'] as int),
+                          style: const TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Center(child: Text(formatMyt(row['posted_at']))),
+                      const SizedBox(height: 20),
+                      const Divider(),
+                      for (final entry in receiptDetails(row).entries)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  entry.key,
+                                  style: const TextStyle(
+                                    color: Color(0xFF6C7480),
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                flex: 2,
+                                child: SelectableText(
+                                  entry.value,
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const Divider(),
+                      const Text(
+                        'EaZy local test receipt · Simulated funds',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        icon: const Icon(Icons.download_outlined),
+                        label: const Text('Download receipt PDF'),
+                        onPressed: () async {
+                          try {
+                            await downloadReceipt(row);
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    'Could not save receipt. Try again.',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ),
-          Text(money(row['amount_sen'] as int)),
-          for (final field in receiptFields.entries)
-            SelectableText('${field.key}: ${row[field.value]}'),
-          Text('From: ${accountLabel(row['source_type'])}'),
-          Text('To: ${accountLabel(row['destination_type'])}'),
         ],
       );
     },
+  );
+}
+
+Map<String, String> receiptDetails(WalletData row) => {
+  'Reference number': '${row['transaction_id']}',
+  'Date and time': formatMyt(row['posted_at']),
+  'Transaction': transactionTitle(row),
+  'From': accountLabel(row['source_type']),
+  'To': row['destination_type'] == 'home' && row['property_name'] is String
+      ? '${row['property_name']} · Home Wallet'
+      : accountLabel(row['destination_type']),
+  'Amount': money(row['amount_sen'] as int),
+  'Status': 'Successful',
+  if ((row['settled_sen'] as int? ?? 0) > 0)
+    'Applied to bills': money(row['settled_sen'] as int),
+};
+
+Future<Uint8List> receiptPdf(WalletData row) async {
+  final font = pw.Font.ttf(
+    await rootBundle.load('assets/NotoSansSC-Regular.ttf'),
+  );
+  final doc = pw.Document(
+    theme: pw.ThemeData.withFont(
+      base: font,
+      bold: pw.Font.helveticaBold(),
+      fontFallback: [font],
+    ),
+  );
+  const green = PdfColor.fromInt(0x18794E);
+  doc.addPage(
+    pw.MultiPage(
+      pageFormat: PdfPageFormat.a4,
+      margin: const pw.EdgeInsets.symmetric(horizontal: 64, vertical: 48),
+      build: (_) => [
+        pw.Text(
+          'EaZy',
+          style: pw.TextStyle(fontSize: 28, fontWeight: pw.FontWeight.bold),
+        ),
+        pw.SizedBox(height: 16),
+        pw.Divider(color: PdfColors.grey300),
+        pw.Center(
+          child: pw.Text(
+            'Successful',
+            style: pw.TextStyle(
+              fontSize: 23,
+              fontWeight: pw.FontWeight.bold,
+              color: green,
+            ),
+          ),
+        ),
+        pw.SizedBox(height: 10),
+        pw.Center(
+          child: pw.Text(
+            money(row['amount_sen'] as int),
+            style: pw.TextStyle(fontSize: 32, fontWeight: pw.FontWeight.bold),
+          ),
+        ),
+        pw.SizedBox(height: 24),
+        for (final detail in receiptDetails(row).entries)
+          pw.Padding(
+            padding: const pw.EdgeInsets.symmetric(vertical: 10),
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Expanded(
+                  child: pw.Text(
+                    detail.key,
+                    style: const pw.TextStyle(color: PdfColors.grey700),
+                  ),
+                ),
+                pw.SizedBox(width: 20),
+                pw.Expanded(
+                  flex: 2,
+                  child: pw.Text(
+                    detail.value.replaceAll('·', '-'),
+                    textAlign: pw.TextAlign.right,
+                    style: pw.TextStyle(fontWeight: pw.FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        pw.SizedBox(height: 14),
+        pw.Divider(color: PdfColors.grey300),
+        pw.Text(
+          'This computer-generated EaZy receipt records a local simulated transaction. No signature is required.',
+          style: const pw.TextStyle(fontSize: 10, color: PdfColors.grey700),
+        ),
+      ],
+    ),
+  );
+  return doc.save();
+}
+
+Future<void> downloadReceipt(WalletData row) async {
+  final bytes = await receiptPdf(row);
+  final ref = row['receipt_id'] as String;
+  await FileSaver.instance.saveFile(
+    name: 'EaZy-Receipt-$ref',
+    bytes: bytes,
+    fileExtension: 'pdf',
+    mimeType: MimeType.pdf,
   );
 }
 
@@ -875,7 +1252,7 @@ class _TestAdminPageState extends State<TestAdminPage> {
                         '${money(row['amount_sen'] as int)} · Pending verification',
                       ),
                       SelectableText(
-                        'Request ${row['id']}\nRequester ${row['requester_uid']}\nDestination ${row['destination_wallet_id']}\n${row['created_at']}',
+                        'Request ${row['id']}\nRequester ${row['requester_uid']}\nDestination ${row['destination_wallet_id']}\n${formatMyt(row['created_at'])}',
                       ),
                       Wrap(
                         spacing: 8,

@@ -1,0 +1,2 @@
+# Separate build toolchain; does not modify application dependency locks.
+platformio==6.2.0

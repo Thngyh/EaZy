@@ -1,0 +1,40 @@
+{
+  "head": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+  "original_failed_attempt": 1,
+  "controlled_recheck_attempt": 2,
+  "run": 46690804848,
+  "controlled_foundation_conclusion": "success",
+  "runner_labels": [
+    "ubuntu-24.04"
+  ],
+  "actual_annotations": {
+    "ANDROID_APK_BUILT": {
+      "bytes": 157365293,
+      "checkout_head": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "sha256": "6dc42b7b450c3faccbb39c1513a73f291b50fb8b90575531a6a1b3b2604d4cc6"
+    },
+    "FIREBASE_EMULATORS": {
+      "bytes": 6356,
+      "checkout_head": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "errors": 0,
+      "failures": 0,
+      "sha256": "657a9821afb07dae497a2ee8bc75601a1a09a01b2d79a910d8da021518e1a938",
+      "skipped": 0,
+      "tests": 43
+    },
+    "LINUX_BACKEND": {
+      "bytes": 131627,
+      "checkout_head": "17002aeffab82e2da15d7cd4b027f7d4f5b43f30",
+      "errors": 0,
+      "failures": 0,
+      "sha256": "4b7a8ab872ffe793eeb827640f876ada26bd88760f9ec49009b7cbbda2946058",
+      "skipped": 0,
+      "tests": 937
+    }
+  },
+  "original_failure_preserved": true,
+  "recheck_count": 1,
+  "ci_or_dependency_changes": false,
+  "classification": "External supplied NDK ZipFile installation error is consistent with transient archive/download corruption. Controlled same-head recheck and original PR build succeeded; exact failed archive bytes/digest unavailable, so transport/disk/root cause is NOT conclusively established.",
+  "original_complete_log_retrieval": "Forbidden/0 bytes; external supplied error explicitly distinguished"
+}

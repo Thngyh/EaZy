@@ -271,7 +271,8 @@ def test_history_pagination_privacy_and_immutability(finance):
 
 def test_simulation_explicitly_required_and_self_approval_denied(finance):
     s, repo, _, owner, tenant, admin, home, _ = finance
-    op = s.topup(admin, body(s.personal(admin)))
+    verifier_as_tenant = Principal(admin.uid, Role.TENANT)
+    op = s.topup(verifier_as_tenant, body(s.personal(verifier_as_tenant)))
     with pytest.raises(AppError, match="SELF_APPROVAL_FORBIDDEN"):
         s.decide(
             admin, op["id"], True, {"idempotency_key": "verify_000000001"}, lambda uid: admin.role
@@ -318,7 +319,9 @@ def test_api_contracts_and_auth_claim_propagation(finance):
     ) as client:
         assert client.get("/api/v1/wallets/personal").status_code == 401
         headers = {"Authorization": "Bearer owner-a"}
-        wallet = client.get("/api/v1/wallets/personal", headers=headers).json()
+        assert client.get("/api/v1/wallets/personal", headers=headers).status_code == 403
+        tenant_headers = {"Authorization": "Bearer tenant-a"}
+        wallet = client.get("/api/v1/wallets/personal", headers=tenant_headers).json()
         assert wallet["wallet_type"] == "personal"
         for data in [
             {"amount": 1.2},
@@ -326,7 +329,9 @@ def test_api_contracts_and_auth_claim_propagation(finance):
             {"amount": "1", "user_uid": "owner-b"},
         ]:
             result = client.post(
-                "/api/v1/wallets/topup-requests", headers=headers, json={**body(wallet), **data}
+                "/api/v1/wallets/topup-requests",
+                headers=tenant_headers,
+                json={**body(wallet), **data},
             )
             assert result.status_code == 422
         result = client.post(

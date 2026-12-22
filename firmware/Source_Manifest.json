@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-30 Asia/Kuala_Lumpur",
+  "parent_commit": "d1fa9328788d97d8d5540cb5128162d308cc9b22",
+  "classification": "49 HOST TESTS AND PORTABLE CONTRACT VERIFIED; PRIOR DEFAULT TARGET COMPILED; CURRENT TARGET/LINKCHECK CI PENDING; HARDWARE PENDING",
+  "manifest_rule": "SHA256 of json.dumps(files, sort_keys=True), UTF-8; manifest excluded",
+  "source_manifest_sha256": "90b1729154491911bcae25f497a9c861bbf1bd13d10edeee15c07ebc0ca128c1",
+  "files": {
+    "firmware/.gitignore": "11745395cd830814771df781bb8d2a208ee7804dc64a6d53a43180c4dd237eb5",
+    "firmware/README.md": "491abe9e987502f1a23e96435fd504c3df8abf07b7a337a1d8614d1f23ddc9b7",
+    "firmware/config/config.example.hpp": "96f2db11c1212b29ccc8c58a76f8b691c93942022f3d51e6e5778a3dd4b5364d",
+    "firmware/config/hardware_assumptions.hpp": "ee17ad2bb188ec53ce36ecdbb74b7bbc6ced9d249693f5ddc7bd093aa1dd2700",
+    "firmware/include/eazy/arduino_adapters.hpp": "67586583beebdf6f97146286a2ac542cf3cb3b058b97d889c59ce29677ad3ce9",
+    "firmware/include/eazy/queue.hpp": "f615ac1091d75b537da689892bfc4e5fa621bf75703a59cfd8c1f7335be57f60",
+    "firmware/include/eazy/telemetry.hpp": "b342e2f8e9381cb43ea8d2be7df2c135b6e11e6f1ffa231cc35f41d083898a8d",
+    "firmware/platformio.ini": "90a0289e6ff2f2d76452377ddbb63e11622ecff945f456b35bfe2b62df980b3c",
+    "firmware/requirements-build.txt": "fd47db944bec6eda548d970d869601cea7ce48baa25dd60e7ef380e46d256d98",
+    "firmware/src/hardware.cpp": "c1447d6b42c6cae0b47e0342ba5a5c67bab7714814121f1ed3de3c5dad895022",
+    "firmware/src/https_transport.cpp": "958fb3175a5ccf7fb88dda56af8596fc945169c6c8db0205bd411847c3c075f6",
+    "firmware/src/linkcheck.cpp": "11a47206e78e7ad445bb87c2942d12e19d570ab6541dc7d6698452c9098dfe54",
+    "firmware/src/main.cpp": "86495538894e3f8aab74a4f046cdb63d70d364e6f0a2a26a42797cacd43aa5e0",
+    "firmware/src/queue.cpp": "73968b1cbdf584431060858cea40117be45b2904c330a3d09b10e9d4837d682e",
+    "firmware/src/sd_store.cpp": "99ff82b6aee46e28aca372ef82ac30802c5d8c5810b6f63dd943988f4ad3b140",
+    "firmware/src/telemetry.cpp": "b093c1c457c74fbfb017fabbad324a412ab832bc38c79704ba883daeb71a0f7e",
+    "firmware/tests/host.cpp": "ccaa2cbd00000470c4fbdc4cf36a52f5bd27174b1a9401076beb17fb2edc4af3",
+    "firmware/tools/build_evidence.py": "519db82ad6d1f909c463612d4caabb5e73fa69b0b3f3b306113de4fd66380d44",
+    "firmware/tools/run_host_tests.py": "fb9f9c957a4a72e81c31cc4486e12ad5b889cbb66cbd6d4f9c9aebe51b0731be"
+  },
+  "supersedes_manifest_sha256": "ec99ca88f64c7b42ada00b671032e8cbfa127d32ab65b8ec8e63a35c8859ce42"
+}

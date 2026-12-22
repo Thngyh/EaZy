@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../core/api_client.dart';
 import '../design/states.dart';
+import '../design/components.dart';
+import 'provenance.dart';
 
 // Per-point backend reads only. No Firebase database subscriptions or local cache.
 class MonitoringPage extends StatefulWidget {
@@ -65,6 +67,8 @@ class _MonitoringPageState extends State<MonitoringPage>
     final previous = more
         ? List<Map<String, Object?>>.of(rows)
         : <Map<String, Object?>>[];
+    final previousBinding = live?['active_binding_id'];
+    final previousSource = live?['provenance'];
     final next = more ? cursor : null;
     setState(() {
       busy = true;
@@ -103,13 +107,26 @@ class _MonitoringPageState extends State<MonitoringPage>
       if (!mounted) {
         return;
       }
+      if (more &&
+          (values[0]['active_binding_id'] != previousBinding ||
+              values[0]['provenance'] != previousSource)) {
+        // An assignment change cannot combine old history with a new stream.
+        setState(() => busy = false);
+        unawaited(load());
+        return;
+      }
       final items = values[1]['items'] as List;
       setState(() {
         live = values[0];
         usage = values[1];
         rows = [
           ...previous,
-          ...items.map((row) => Map<String, Object?>.from(row as Map)),
+          ...items.map((row) {
+            final value = Map<String, Object?>.from(row as Map);
+            return value['delta_count'] == 0
+                ? {...value, 'observed_kwh': null}
+                : value;
+          }),
         ];
         cursor = values[1]['next_cursor'] as String?;
         busy = false;
@@ -131,14 +148,7 @@ class _MonitoringPageState extends State<MonitoringPage>
     }
   }
 
-  String time(Object? value) {
-    final at = DateTime.tryParse(value?.toString() ?? '');
-    if (at == null) {
-      return 'Unknown';
-    }
-    final local = at.toUtc().add(const Duration(hours: 8));
-    return '${local.toIso8601String().substring(0, 19).replaceFirst('T', ' ')} MYT';
-  }
+  String time(Object? value) => formatMyt(value);
 
   Widget metric(String label, Object? value, String unit, double width) =>
       SizedBox(
@@ -186,6 +196,10 @@ class _MonitoringPageState extends State<MonitoringPage>
     final reading = latest is Map
         ? Map<String, Object?>.from(latest)
         : <String, Object?>{};
+    final rawEvent = live!['latest_event'];
+    final event = rawEvent is Map
+        ? Map<String, Object?>.from(rawEvent)
+        : <String, Object?>{};
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -193,11 +207,45 @@ class _MonitoringPageState extends State<MonitoringPage>
           live!['name']?.toString() ?? 'Monitoring point',
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        const Text(
-          'SIMULATION · Test data, not verified physical measurements',
+        Text(
+          widget.api.environment.isStaging &&
+                  live!['data_origin'] == null &&
+                  live!['provenance'] != 'PZEM_PILOT' &&
+                  reading['provenance'] != 'LOCAL_SIMULATOR'
+              ? reading.isEmpty
+                    ? 'STAGING · No sensor readings available'
+                    : 'STAGING · Unverified data source; physical measurement not confirmed'
+              : telemetryOriginLabel({
+                  ...reading,
+                  ...live!,
+                  if (live!['provenance'] == null &&
+                      !widget.api.environment.isStaging)
+                    'provenance': 'LOCAL_SIMULATOR',
+                }),
         ),
-        Text('Reporting: ${live!['freshness']} · Quality: ${live!['quality']}'),
+        Text(
+          'Reporting: ${statusLabel(live!['freshness'])} · Quality: ${statusLabel(live!['quality'])}',
+        ),
         Text('Device: ${live!['device_label'] ?? 'No assigned device'}'),
+        const Text(
+          'Connection: Unknown · Reporting does not confirm electrical supply.',
+        ),
+        if (event.isNotEmpty) ...[
+          Text(
+            'Sensor: ${statusLabel(event['sensor_status'])} · Clock: ${statusLabel(event['clock_status'])}',
+          ),
+          Text('Latest event: ${time(event['measured_at'])}'),
+          if (event['sensor_status'] != 'VALID' ||
+              event['clock_status'] != 'RTC_OK' ||
+              event['quality'] != 'ACCEPTED')
+            const Text(
+              'Latest event has no usable measurement. Values below are the last accepted readings, not current measurements.',
+            ),
+        ],
+        if (live!['freshness'] == 'STALE')
+          const Text(
+            'Values below are old accepted measurements; current consumption is unknown.',
+          ),
         Text('Last observation: ${time(reading['measured_at'])}'),
         Text('Server received: ${time(reading['received_at'])}'),
         Text('Live projection: ${live!['projection_status']}'),
@@ -223,6 +271,10 @@ class _MonitoringPageState extends State<MonitoringPage>
                 metric('Voltage', reading['voltage_v'], 'V', width),
                 metric('Current', reading['current_a'], 'A', width),
                 metric('Active power', reading['power_w'], 'W', width),
+                if (live!['provenance'] == 'PZEM_PILOT') ...[
+                  metric('Frequency', reading['frequency_hz'], 'Hz', width),
+                  metric('Power factor', reading['power_factor'], '', width),
+                ],
                 metric(
                   'Raw cumulative energy',
                   reading['cumulative_kwh'],
@@ -234,7 +286,7 @@ class _MonitoringPageState extends State<MonitoringPage>
           },
         ),
         const Text(
-          'Cumulative counter includes its installation baseline. Zero watts and stale reporting do not establish supply state. Supply: UNKNOWN.',
+          'Cumulative counter includes its installation baseline. Zero watts and stale reporting do not establish supply state. Supply: Unknown.',
         ),
         const SizedBox(height: 24),
         Text(
@@ -242,7 +294,7 @@ class _MonitoringPageState extends State<MonitoringPage>
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const Text(
-          'Asia/Kuala_Lumpur · Partial observed kWh only. Missing periods are unknown, not zero. Coverage is unverified; points cannot safely be added into a property total.',
+          'Partial observed kWh only. Missing periods are unknown, not zero. Coverage is unverified; points cannot safely be added into a property total.',
         ),
         if (usage?['has_quarantined_epochs'] == true)
           const Text(
@@ -264,8 +316,15 @@ class _MonitoringPageState extends State<MonitoringPage>
         const SizedBox(height: 12),
         if (rows.isEmpty)
           const Text(
-            'No observed usage in these intervals. Coverage: UNKNOWN.',
+            'No observed usage in these intervals. Coverage: Unknown.',
           ),
+        if (rows.isNotEmpty) ...[
+          SectionCard(
+            title: 'Observed usage chart',
+            child: ObservedUsageChart(rows: rows),
+          ),
+          const SizedBox(height: 16),
+        ],
         if (rows.isNotEmpty)
           Card(
             child: Padding(
@@ -274,7 +333,7 @@ class _MonitoringPageState extends State<MonitoringPage>
                 children: [
                   const TableRow(
                     children: [
-                      Text('Period (MYT)'),
+                      Text('Period'),
                       Text('Observed kWh'),
                       Text('Data quality'),
                     ],
@@ -282,8 +341,8 @@ class _MonitoringPageState extends State<MonitoringPage>
                   ...rows.map(
                     (row) => TableRow(
                       children: [
-                        Text('${row['local_label']}'),
-                        Text('${row['observed_kwh']} kWh'),
+                        Text(formatPeriodLabel(row['local_label'])),
+                        Text('${row['observed_kwh'] ?? 'Unknown'} kWh'),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [

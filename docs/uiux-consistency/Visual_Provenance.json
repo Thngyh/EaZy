@@ -1,0 +1,36 @@
+{
+  "observed_date_myt": "2026-12-07",
+  "before_date_myt": "2026-12-02",
+  "before_base": "3deb6295b8d5ecfc0240938e16d64f792b6a2971",
+  "comparison_limit": "Historical exact-base before and current after use different run dates and fixture revisions; not a controlled pixel comparison. Original image bytes unchanged.",
+  "images": [
+    {
+      "file": "images/before_pr19_cost_2026-12-02.png",
+      "source_artifact": "/tmp/eazy-software-stabilization-20261202/integrated-reports/screenshots/fyp-tenant-reports-actual-cost.png",
+      "sha256": "cfb4a0c1b35b83b97a11381ec56e849b3e386ed46df2f279319dc87660315a2f",
+      "bytes": 81134,
+      "review": "Visually inspected original pixels: synthetic property/pricing only, no account email, UID, credentials, token or real data."
+    },
+    {
+      "file": "images/after_tenant_cost_390.png",
+      "source_artifact": "/tmp/eazy-uiux-20261207/uiux-layout-verified/screenshots/uiux-tenant-390-report-cost-date-presentation-partial-cost-after-short-date-policy.png",
+      "sha256": "ae3b52a465aba18802933cb47dbcf5a8209b6c568cdc6c1871a409242d548e51",
+      "bytes": 68879,
+      "review": "Visually inspected original pixels: synthetic property/pricing only, no account email, UID, credentials, token or real data."
+    },
+    {
+      "file": "images/after_owner_menu_320.png",
+      "source_artifact": "/tmp/eazy-uiux-20261207/uiux-layout-verified/screenshots/uiux-owner-320-menu-ink-touch-mouse-keyboard-scrolling-ink-separated-from-fixed-footer.png",
+      "sha256": "1a65af35a9d6cf4dbce4c54e695f14d1311f8038a13f122bf12d18611f63c93b",
+      "bytes": 35455,
+      "review": "Visually inspected original pixels: synthetic property/pricing only, no account email, UID, credentials, token or real data."
+    },
+    {
+      "file": "images/after_owner_deletion_review_320.png",
+      "source_artifact": "/tmp/eazy-uiux-20261207/uiux-layout-verified/screenshots/uiux-owner-320-property-deletion-review-owner-retention-blocked-no-cascade.png",
+      "sha256": "26c84acf6750776683c5f556c7132b1d3d5f49ea3c3f0abd8da5e02eec6a4a93",
+      "bytes": 59046,
+      "review": "Visually inspected original pixels: synthetic property/pricing only, no account email, UID, credentials, token or real data."
+    }
+  ]
+}

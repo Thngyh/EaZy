@@ -2,6 +2,42 @@
 
 ## Scope and authority
 
+### Current local V2 authorization — 13 December 2026
+
+[Master Specification](docs/v2/MASTER_SPECIFICATION.md) and
+[explicit implementation authorization](docs/v2/IMPLEMENTATION_AUTHORIZATION.md)
+supersede conflicting historical product and branch instructions. Implement locally
+on `feat/eazy-v2-implementation` from `ef62585bfbb4d84764c513372b72e8bbcdf121ad`.
+Local source changes, tests, builds and commits are authorized. No push, PR mutation,
+merge, cloud writes, live migration, real payment, firmware upload or physical control.
+Preserve original worktrees, Wallet P1 five-attempt retries, CORS, Auth/claims, rules,
+security hardening and ledger conservation. Gate only unsupported operations; never
+claim synthetic acceptance is real hardware, cloud or native platform acceptance.
+
+### Current user authorization — 30 November 2026
+
+The user supplied [autonomous development authorization v2.0](docs/fyp-continuation/AUTHORIZATION_2026-11-30.md).
+It supersedes historical workflow-only branch/stage stopping rules below for the
+software activities it explicitly authorizes. Work on the new canonical
+`integration/fyp2-completion` branch and suitable new isolated work packages;
+preserve historical PR #9–#17, their branches, all original worktrees and the
+separate Static Preview. The historical text is retained as the record of its date.
+
+This records user-granted authority; it grants no new financial, security or
+physical authority. All substantive safeguards below remain. Preserve the five
+transaction attempts, wallet/ledger invariants, current-tenancy scope and pilot
+financial isolation. Unresolved Stage 5B P01–P11 remain proposals. Routine fixes
+may restore explicitly approved behavior, but policy/contract changes require
+separate approval. No main merge, auto-merge, real Firebase data access, cloud
+write/deployment, real notification/payment or physical firmware upload/switching.
+Use genuine demo-project emulators and synthetic identities; never cloud fallback.
+Classify the inherited PR #17 baseline as **UNVERIFIED DEVELOPMENT BASELINE —
+NOT MERGE READY** until applicable evidence is satisfied. Passing CI alone does
+not close Wallet or Device Binding risks. Maintain a durable execution checkpoint;
+continue safe independent work at a gated dependency and never promise unsupported
+background execution. Keep at most two major implementation packages active.
+
+
 This is a new FYP2 project. The authoritative initial product baseline is the
 Stage 0 user brief, recorded in [requirements](docs/PRODUCT_REQUIREMENTS.md) and
 the [decision register](docs/DECISION_LOG.md). Historical FYP1 material never

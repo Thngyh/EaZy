@@ -88,7 +88,7 @@ void main() {
   );
 
   testWidgets(
-    'shell keeps the approved theme and labels unimplemented features',
+    'consumer shell keeps the approved theme without obsolete planned tabs',
     (tester) async {
       final api = ApiClient(
         LocalEnvironment(),
@@ -106,13 +106,12 @@ void main() {
       );
       await tester.pumpWidget(EaZyApp(identity: TestIdentity(), api: api));
       await tester.pumpAndSettle();
-      expect(find.text('Stage 1 · local foundation'), findsOneWidget);
+      expect(find.text('Emulator sign-in'), findsOneWidget);
       final context = tester.element(find.byType(Scaffold).first);
       expect(Theme.of(context).useMaterial3, isTrue);
       expect(Theme.of(context).scaffoldBackgroundColor, EaZyColors.warm);
-      await tester.tap(find.text('Planned'));
-      await tester.pumpAndSettle();
-      expect(find.text('Not yet implemented'), findsOneWidget);
+      expect(find.text('Planned'), findsNothing);
+      expect(find.text('Stage 1 · local foundation'), findsNothing);
       expect(find.text('Transfer'), findsNothing);
       api.close();
     },
@@ -140,8 +139,6 @@ void main() {
       ),
     );
     await tester.pumpWidget(EaZyApp(identity: TestIdentity(), api: api));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Identity'));
     await tester.pumpAndSettle();
     expect(find.text('Emulator sign-in'), findsOneWidget);
     expect(find.text('Both'), findsNothing);

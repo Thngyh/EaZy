@@ -92,3 +92,38 @@ Before implementation release, review unresolved financial rules, demonstrate
 authorization and idempotency under concurrency, and collect tariff/hardware
 evidence. Repository privacy must be verified directly after any authorized
 creation or push; never change it from Private.
+
+## 2 December2026 — APPROVED software-only stabilization phase
+
+Source: the user's [Software-Only Stabilization and Completion instruction](software-stabilization/AUTHORIZATION_2026-12-02.md),
+with [uploaded-source provenance](software-stabilization/AUTHORIZATION_PROVENANCE.json).
+Continue existing PR18 software under v2.0; physical ESP32/PZEM integration is
+expressly deferred to a future stage. Use the existing architecture and genuine
+local emulators/Flutter, correct reproducible software defects without changing
+approved financial/security/binding semantics, and preserve historical evidence,
+refs/worktrees and firmware. Authorized reviewed development commits/pushes/Draft
+PRs do not authorize merge, real cloud/accounts/Billing/IAM/deployment, real payments
+or physical actions. This is a workflow/scope update, not approval of P01–P11,
+financial policy, FCM, actual wiring or deployment. No earlier decision is rewritten.
+
+The [reserved decision register](software-stabilization/DECISIONS_REQUIRED.md)
+keeps genuine policy/resource requirements separate from routine already-authorized
+software checks. [Software acceptance](software-stabilization/SOFTWARE_INTERNAL_ACCEPTANCE_REPORT.md)
+and [future hardware interface handoff](software-stabilization/HARDWARE_INTERFACE_HANDOFF.md)
+record evidence and limits without promoting assumptions into approved policy.
+
+## 7 December 2026 — approved UI consistency, separate lifecycle/redesign gates
+
+The user authorized seven bounded Flutter UI corrections and one separate Draft
+stacked on PR19: [request](uiux-consistency/AUTHORIZATION_2026-12-07.md).
+Current display language is English only. Malaysian presentation uses24-hour
+HH:mm DD/MM/YYYY, calendar dates DD/MM/YYYY, without changing UTC storage, API
+period keys or financial timing. Existing branding and business modules remain.
+
+Property removal has no approved lifecycle/retention contract. A named Owner-only
+confirmation and read-only dependency review may explain restrictions; it cannot
+invent deletion/archive policy or remove tenant/device/financial/audit evidence.
+See [lifecycle gap](uiux-consistency/PROPERTY_DELETION_POLICY_GAP.md).
+The separate [clutter assessment](uiux-consistency/CLUTTER_ASSESSMENT_PROPOSAL.md)
+is proposal only. No broad redesign, merge, real cloud or physical operation is
+approved by the UI task. Original Wallet/Binding risks remain OPEN.

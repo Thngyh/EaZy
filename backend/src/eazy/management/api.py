@@ -6,6 +6,7 @@ from eazy.api import current_principal
 from eazy.domain import Principal
 from eazy.management.models import (
     ApproveJoin,
+    ArchivedPropertyView,
     AssignDevice,
     BindingView,
     DeviceEdit,
@@ -22,8 +23,9 @@ from eazy.management.models import (
     PointCreate,
     PointEdit,
     PointView,
-    PropertyCreate,
+    PropertyDeletionStatus,
     PropertyEdit,
+    PropertyRegistration,
     PropertyView,
     TenancyView,
     UnitCreate,
@@ -31,8 +33,9 @@ from eazy.management.models import (
     UnitView,
     VersionInput,
 )
-from eazy.management.ports import Record
-from eazy.management.service import ManagementService
+from eazy.management.ports import Record, UnitOfWork
+from eazy.management.service import ManagementService, digest
+from eazy.wallets.service import WalletService
 
 router = APIRouter()
 Actor = Annotated[Principal, Depends(current_principal)]
@@ -52,13 +55,35 @@ def properties(p: Actor, s: Service, limit: Limit = 20, cursor: EntityId | None 
 
 
 @router.post("/properties", response_model=PropertyView, status_code=201)
-def create_property(body: PropertyCreate, p: Actor, s: Service) -> Record:
+def create_property(body: PropertyRegistration, p: Actor, s: Service) -> Record:
     return s.create_property(p, body.model_dump())
+
+
+@router.get("/properties/archived", response_model=Page[ArchivedPropertyView])
+def archived_properties(
+    p: Actor, s: Service, request: Request, limit: Limit = 20, cursor: EntityId | None = None
+) -> Record:
+    settings = request.app.state.settings
+    if settings.financial_simulation:
+        WalletService(s.repository, settings).guard()
+    return s.list_archived_properties(
+        p, limit, cursor, include_financial=settings.financial_simulation
+    )
+
+
+@router.get("/properties/{key}/point", response_model=PointView)
+def property_point(key: EntityId, p: Actor, s: Service) -> Record:
+    return s.run(p, None, lambda tx, now, op: s.effective_point(tx, p, key))
 
 
 @router.get("/properties/{key}", response_model=PropertyView)
 def property_detail(key: EntityId, p: Actor, s: Service) -> Record:
     return s.read(p, "property", key)
+
+
+@router.get("/properties/{key}/deletion-status", response_model=PropertyDeletionStatus)
+def property_deletion_status(key: EntityId, p: Actor, s: Service) -> Record:
+    return s.property_deletion_status(p, key)
 
 
 @router.patch("/properties/{key}", response_model=PropertyView)
@@ -81,7 +106,7 @@ def units(
 
 @router.post("/properties/{key}/units", response_model=UnitView, status_code=201)
 def create_unit(key: EntityId, body: UnitCreate, p: Actor, s: Service) -> Record:
-    return s.create_child(p, key, "unit", body.model_dump())
+    return s.reject_legacy_creation(p, key)
 
 
 @router.get("/units/{key}", response_model=UnitView)
@@ -109,7 +134,7 @@ def points(
 
 @router.post("/properties/{key}/monitoring-points", response_model=PointView, status_code=201)
 def create_point(key: EntityId, body: PointCreate, p: Actor, s: Service) -> Record:
-    return s.create_child(p, key, "monitoring_point", body.model_dump())
+    return s.reject_legacy_creation(p, key)
 
 
 @router.get("/monitoring-points/{key}", response_model=PointView)
@@ -238,3 +263,36 @@ def unit_tenancies(
     key: EntityId, p: Actor, s: Service, limit: Limit = 20, cursor: EntityId | None = None
 ) -> Record:
     return s.list_unit_tenancies(p, key, limit, cursor)
+
+
+@router.post("/properties/{key}/remove", response_model=PropertyView)
+def remove_property(key: EntityId, body: VersionInput, p: Actor, s: Service) -> Record:
+    return s.remove_property(p, key, body.expected_version)
+
+
+@router.get("/properties/{key}/tenant-summary")
+def tenant_summary(
+    key: EntityId, p: Actor, s: Service, limit: Limit = 20, cursor: EntityId | None = None
+) -> Record:
+    s.owner(p)
+
+    def read(tx: UnitOfWork) -> Record:
+        s.property(tx, p, key)
+        page = s.page(
+            tx.find("tenancies", {"property_id": key}, limit=limit + 1, after=cursor), limit
+        )
+        page["items"] = [
+            {
+                **row,
+                "username": (tx.get("accountProfiles", digest(row["tenant_uid"])) or {}).get(
+                    "username"
+                ),
+                "avatar": (tx.get("accountProfiles", digest(row["tenant_uid"])) or {}).get("avatar")
+                if row.get("status") == "ACTIVE"
+                else None,
+            }
+            for row in page["items"]
+        ]
+        return page
+
+    return s.repository.run(read)

@@ -1,0 +1,63 @@
+{
+  "actual_emulators": true,
+  "controlled_history_not_physical": true,
+  "outcomes": {
+    "all_feature_flags_enabled_same_app": true,
+    "manual_wallet_sen": 10000,
+    "independent_fictional_credit_sen": 15000,
+    "new_manual_ledger_count": 1,
+    "advisory_control_inbox_financial_fingerprint_unchanged": true,
+    "same_token_revoked_scopes": [
+      404,
+      404,
+      404
+    ]
+  },
+  "precleanup_auth": {
+    "owner": {
+      "uid_digest": "356c97ef7dc755d55541fabd80b6f7570e4f869d71e1dca120e5d318cd6b5ea7",
+      "disabled": false,
+      "verified": true,
+      "role": "OWNER"
+    },
+    "other": {
+      "uid_digest": "2bf2a8a58da3823aaa50ff1bfe60b5a29c891ec6698a1ae4ec804b4cf630c877",
+      "disabled": false,
+      "verified": true,
+      "role": "OWNER"
+    },
+    "tenant": {
+      "uid_digest": "f78355abed9e403362707ed5faae58dd164f3ed1335f8dc3252f30609ec6a2d4",
+      "disabled": false,
+      "verified": true,
+      "role": "TENANT"
+    }
+  },
+  "precleanup_financial": {
+    "wallets": {
+      "count": 1,
+      "digest": "5f326bc8cc92e12f42ae9d356bd436f3f7f2b997691c88f8a77f99a4506b38d2"
+    },
+    "walletOperations": {
+      "count": 1,
+      "digest": "80b4b383f2cd0240ae5fc7bef9b1b970cdc4209f54929c7b9127f9de5387c01c"
+    },
+    "ledgerTransactions": {
+      "count": 1,
+      "digest": "a6e2bb23cfa648ec774903d024e7659c60cd6f6258a314a3674af631821a062e"
+    },
+    "walletTransactions": {
+      "count": 1,
+      "digest": "0b6cb2a5a92bd19983383c4e6b78c636e149c508c99a24a2a4a7f47a27b52c6e"
+    },
+    "financialDecisions": {
+      "count": 1,
+      "digest": "9e5270b45211f12a0474946c0a3d69a0dce75d4f63c7b81d5cd172b6274f5084"
+    },
+    "financialAuditEvents": {
+      "count": 3,
+      "digest": "f4cb64251f6755e337befc9fde0919d1e5deb5adfe174a7f0019292035a37ff6"
+    }
+  },
+  "source_scope_digest": "fe4534b83d1544ab69af540c17baefea2f07974ad1e38a8dcfbc1c8298365fd7"
+}

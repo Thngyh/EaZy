@@ -11,10 +11,18 @@ class JsonFormatter(logging.Formatter):
             "time": datetime.now(UTC).isoformat(),
             "level": record.levelname,
             "event": record.msg
-            if record.msg in {"request_completed", "internal_error"}
+            if record.msg in {"request_completed", "internal_error", "request_summary"}
             else "event",
         }
-        for key in ("request_id", "method", "route", "status"):
+        for key in (
+            "request_id",
+            "method",
+            "route",
+            "status",
+            "status_counts",
+            "sampled",
+            "suppressed",
+        ):
             if hasattr(record, key):
                 payload[key] = getattr(record, key)
         return json.dumps(payload)

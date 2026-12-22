@@ -169,7 +169,7 @@ def test_unavailable_and_zero_observed_evidence(setup):
     assert financial(repo) == before
 
 
-def test_tnb_unknown_and_denied_scopes_cannot_post(setup):
+def test_verified_tnb_preview_and_denied_scopes_cannot_post(setup):
     repo, s, point, owner, tenant, now = setup
     s.configure(
         owner,
@@ -182,8 +182,13 @@ def test_tnb_unknown_and_denied_scopes_cannot_post(setup):
         },
     )
     month_aggregate(repo, point)
-    assert s.preview(tenant, point["id"], "2026-11")["calculation_availability"] == "TNB_UNVERIFIED"
-    assert s.preview(tenant, point["id"], "2026-11")["rounded_preview_sen"] is None
+    result = s.preview(tenant, point["id"], "2026-11")
+    assert result["calculation_availability"] == "AVAILABLE"
+    assert result["rounded_preview_sen"] == 112
+    assert sum(result["components"].values()) == 112
+    assert result["non_posting"]
+    month_aggregate(repo, point, month="2028-01")
+    assert s.preview(tenant, point["id"], "2028-01")["calculation_availability"] == "TNB_UNVERIFIED"
     before = financial(repo)
     with pytest.raises(AppError):
         s.configure(

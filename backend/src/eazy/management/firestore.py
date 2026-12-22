@@ -4,6 +4,7 @@ import os
 from collections.abc import Callable
 from typing import Any, cast
 
+from google.api_core.exceptions import Aborted
 from google.auth.credentials import AnonymousCredentials
 from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
@@ -73,6 +74,9 @@ class FirestoreUnitOfWork:
             "walletTransactions",
             "financialAuditEvents",
             "financialDecisions",
+            "billingAssessments",
+            "billClosures",
+            "billingSettlements",
         }:
             raise AppError("IMMUTABLE_RECORD", "Financial evidence is create-only.", 409)
         self.pending[collection, key] = dict(value)
@@ -87,9 +91,11 @@ class FirestoreUnitOfWork:
 
 
 class FirestoreManagementRepository:
+    unavailable_message = "Local data service is unavailable."
+
     def __init__(self, settings: Settings) -> None:
-        os.environ["FIRESTORE_EMULATOR_HOST"] = settings.firestore_host
-        self.host = settings.firestore_host
+        self.host = settings.local_hosts[1]
+        os.environ["FIRESTORE_EMULATOR_HOST"] = self.host
         self.client = firestore.Client(
             project=settings.project_id,
             credentials=AnonymousCredentials(),  # type: ignore[no-untyped-call]
@@ -98,29 +104,51 @@ class FirestoreManagementRepository:
     def close(self) -> None:
         self.client.close()  # type: ignore[no-untyped-call]  # Vendor SDK boundary.
 
-    def run(self, operation: Callable[[UnitOfWork], R]) -> R:
+    def _assert_configuration(self) -> None:
         if os.environ.get("FIRESTORE_EMULATOR_HOST") != self.host:
             raise AppError(
                 "EMULATOR_CONFIGURATION_CHANGED", "Local database settings changed.", 503
             )
 
-        def execute(transaction: Any) -> R:
-            unit = FirestoreUnitOfWork(self.client, transaction)
-            result = operation(unit)
-            unit.flush()
-            return result
+    def run(self, operation: Callable[[UnitOfWork], R]) -> R:
+        self._assert_configuration()
+        attempts = 0
 
-        try:
-            # Flush only after the callback: Firestore prohibits reads after queued writes.
-            return cast(
-                R, firestore.transactional(execute)(self.client.transaction(max_attempts=5))
-            )
-        except AppError:
-            raise
-        except Exception:
-            raise AppError(
-                "DATABASE_UNAVAILABLE", "Local data service is unavailable.", 503, True
-            ) from None
+        while attempts < 5:
+            callback_abort: Aborted | None = None
+
+            def execute(transaction: Any) -> R:
+                nonlocal attempts, callback_abort
+                attempts += 1
+                unit = FirestoreUnitOfWork(self.client, transaction)
+                try:
+                    result = operation(unit)
+                    unit.flush()
+                    return result
+                except Aborted as error:
+                    # The SDK retries commit aborts, but not callback/read aborts.
+                    callback_abort = error
+                    raise
+
+            try:
+                # Share one five-attempt budget with the SDK's commit retry loop.
+                return cast(
+                    R,
+                    firestore.transactional(execute)(
+                        self.client.transaction(max_attempts=5 - attempts)
+                    ),
+                )
+            except AppError:
+                raise
+            except Aborted as error:
+                # Do not replay begin/rollback errors or uncertain commit failures.
+                if error is not callback_abort or attempts >= 5:
+                    break
+            except Exception:
+                break
+            self._assert_configuration()
+
+        raise AppError("DATABASE_UNAVAILABLE", self.unavailable_message, 503, True) from None
 
 
 class FirestoreScopeRepository:
