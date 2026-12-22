@@ -121,7 +121,7 @@ void main() {
         }
         reads++;
         if (reads == 1) throw http.ClientException('Connection lost');
-        return jsonResponse({'items': [], 'next_cursor': null});
+        return jsonResponse({'items': <Object?>[], 'next_cursor': null});
       }),
     );
     expect(await api.records('properties'), isEmpty);
