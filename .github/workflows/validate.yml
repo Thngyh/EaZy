@@ -2,8 +2,8 @@ name: EaZy validation
 
 on:
   push:
-    # Authorized canonical development only; no deployment or historical-branch writes.
-    branches: ['integration/fyp2-completion']
+    # Validate the integrated development branch and the canonical main branch.
+    branches: ['integration/fyp2-completion', 'main']
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
