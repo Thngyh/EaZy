@@ -1,5 +1,13 @@
 # Electricity pricing and monthly billing
 
+**V2.0 policy precedence:** [V2 Master Specification amendments](v2/MASTER_SPECIFICATION.md#approved-billing-and-ui-amendments--21-december-2026)
+and the [implemented billing continuation](v2/BILLING_WALLET_CONTINUATION.md)
+supersede older arrears, adjustment and rate-activation proposals below.
+The first rate can activate from an eligible current-month baseline; only
+verified assigned usage is charged. Closing a month creates remaining
+outstanding debt without another automatic debit. The user explicitly selects
+closed bills and pays the total atomically.
+
 ## APPROVED REQUIREMENTS
 
 Bill each prepaid Monitoring Point independently in Malaysian calendar months

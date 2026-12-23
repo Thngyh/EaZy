@@ -1,5 +1,16 @@
 # EaZy FYP2 contributor instructions
 
+## Current V2 release context — 23 December 2026
+
+The user explicitly authorized GitHub publication of the Spark presentation
+branch and V2 documentation, PR validation, history-preserving merge into main,
+and the V2 source release. See [current V2 status](docs/v2/CURRENT_STATUS.md)
+and [release notes](docs/v2/RELEASE_NOTES.md). This supersedes historical
+publication gates for those approved changes. The repository remains private;
+exclude operator credentials, private staging files, filming artifacts and
+physical control from Git. Preserve the existing safety, data and financial
+boundaries. The dated authority records below preserve their original context.
+
 ## Scope and authority
 
 ### Current local V2 authorization — 13 December 2026

@@ -82,7 +82,7 @@ class _ReportsPageState extends State<ReportsPage> {
         try {
           return await read();
         } on ApiFailure catch (error) {
-          if (!widget.api.environment.sparkLocal ||
+          if (!widget.api.environment.sparkDemo ||
               !{0, 429, 500, 502, 503, 504}.contains(error.status)) {
             rethrow;
           }

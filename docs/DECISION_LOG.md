@@ -1,5 +1,11 @@
 # Decision register and source reconciliation
 
+**V2.0 decision precedence:** the
+[Master Specification and approved amendments](v2/MASTER_SPECIFICATION.md)
+record the later user decisions for multiple Property memberships, selected
+manual outstanding-bill payment, pricing, archiving and consumer navigation.
+The original register below remains historical.
+
 ## APPROVED REQUIREMENTS
 
 Source of authority: the user's Stage 0 FYP2 brief, recorded on 25 October 2026

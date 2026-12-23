@@ -15,6 +15,12 @@ Future<void> main() async {
       initialize: () async {
         // Validate all destinations before any Firebase app/client is initialized.
         final config = AppEnvironment.fromDefines();
+        if (config.sparkTunnel &&
+            (!kIsWeb || Uri.base.origin != config.apiBase.origin)) {
+          throw ArgumentError(
+            'Open EaZy from its configured HTTPS presentation origin.',
+          );
+        }
         final identity = await bootstrapFirebase(
           config,
           SdkFirebaseBootstrap(),

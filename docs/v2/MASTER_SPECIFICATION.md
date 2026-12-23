@@ -6,6 +6,17 @@
 **Status:** Consolidated product requirements and approved implementation direction; start with a read-only implementation plan. Not permission to edit, publish, deploy, migrate live data or operate physical hardware.  
 **Authority:** User-confirmed decisions Q01–Q29, C01–C16, R01–R08, P01–P04, U01–U08 and F01–F04, interpreted in chronological order. This document supersedes conflicting earlier EaZy requirements. Preserve nonconflicting security and correctness constraints. Do not revive superseded features from old documents.
 
+**V2.0 release update — 23 December 2026:** the approved V2 implementation,
+multi-Property access, simulated TNB billing and manual outstanding payment are
+integrated. The user subsequently approved dedicated Spark Staging with real
+Firebase, email verification, Android push and PC-hosted services, followed by
+a temporary scoped HTTPS Web presentation. Consult the
+[current implementation status](CURRENT_STATUS.md),
+[Spark runbook](SPARK_PRESENTATION_RUNBOOK.md), and the amendments below for the
+current working requirements. The initial plan and dated evidence remain
+historical; production deployment, live money and unqualified physical switching
+remain outside this release.
+
 ## Approved billing and UI amendments — 21 December 2026
 
 The user confirmed the following decisions during the subsequent implementation.

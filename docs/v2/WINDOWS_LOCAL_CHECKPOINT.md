@@ -1,5 +1,10 @@
 # V2 Windows local continuation checkpoint
 
+**V2.0 follow-up:** this checkpoint records the 21 December worktree.
+Later Windows CI, physical Android sessions, Spark Staging and the public
+Web rehearsal are summarized in [current status](CURRENT_STATUS.md).
+See the [Spark presentation runbook](SPARK_PRESENTATION_RUNBOOK.md).
+
 21 December 2026 (Malaysia). **PARTIAL — local development candidate.**
 Official branch `feat/eazy-v2-implementation`, PR #21, based on remote head
 `883691daa7f67672bdd9cfd33f0abec71f8d0c4d`. The fresh Windows checkout used

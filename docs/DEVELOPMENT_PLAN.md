@@ -1,5 +1,11 @@
 # Approval-gated development plan
 
+**V2.0 current milestone:** the integrated V2 source release, Spark Staging
+and temporary scoped presentation are documented in
+[current status](v2/CURRENT_STATUS.md) and [release notes](v2/RELEASE_NOTES.md).
+Earlier stage approval gates and prospective milestones below describe the
+historical development plan.
+
 > Stage 4 S4.1–S4.5 was explicitly authorized on 27 October 2026 (Asia/Kuala_Lumpur). See [current implementation and validation](STAGE_4_REPORT.md). Earlier approval gates below remain historical planning context; merge and deployment are still separately gated.
 
 ## APPROVED REQUIREMENTS

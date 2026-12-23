@@ -1,5 +1,13 @@
 # Billing, wallets and consumer UI continuation
 
+**V2.0 update (23 December 2026):** the subsequent Spark Staging integration
+and month rollover/concurrent bill payment regressions were merged in PR #22
+and PR #23. Native Android FCM registration and bounded Spark jobs are now
+implemented for the dedicated project; Local inbox simulation remains separate.
+See [current status and evidence](CURRENT_STATUS.md) and the
+[Spark presentation runbook](SPARK_PRESENTATION_RUNBOOK.md). The dated checks
+below are retained as their original evidence.
+
 21 December 2026 (Malaysia). Official `feat/eazy-v2-implementation`, PR #21.
 The user-confirmed decisions are recorded in the
 [Master Specification amendment](MASTER_SPECIFICATION.md#approved-billing-and-ui-amendments--21-december-2026).

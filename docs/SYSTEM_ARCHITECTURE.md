@@ -1,5 +1,12 @@
 # System architecture
 
+**V2.0 current architecture:** Flutter, FastAPI, Firebase Auth/Firestore/RTDB,
+server-authoritative ledger and independent billing/onboarding workers are
+integrated. See [V2 status](v2/CURRENT_STATUS.md) and
+[Spark Staging and presentation](v2/SPARK_PRESENTATION_RUNBOOK.md) for the
+PC-hosted HTTPS API and scoped gateway. The stage-specific architecture below
+records the original baseline and proposals.
+
 Stage 3 adds `backend/src/eazy/telemetry/`: strict models/API, independent
 continuity validation, transactional ingestion/aggregation service, projection
 port and RTDB emulator adapter. The operator-only `simulator/` invokes real

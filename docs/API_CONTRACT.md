@@ -1,5 +1,15 @@
 # Versioned REST API contract
 
+**V2.0 current contract:** use the approved
+[Master Specification](v2/MASTER_SPECIFICATION.md), current
+[billing and wallet contract](v2/BILLING_WALLET_CONTINUATION.md),
+and FastAPI route definitions in [backend](../backend/src/eazy/main.py).
+V2 adds Property-scoped onboarding, billing, simulated supply, notifications,
+and `POST /api/v1/properties/{id}/bills/pay` with selected bill IDs, expected
+total and idempotency key. The [Spark gateway](v2/SPARK_PRESENTATION_RUNBOOK.md)
+forwards eligible authenticated routes only. The earlier stage contracts
+below remain historical where superseded.
+
 > Stage 4 now implements the authenticated [wallet, receipt and verifier API](STAGE_4_WALLETS.md#api). Those endpoint contracts supersede the older future financial proposals below.
 
 Stage 3 now implements scoped `GET /api/v1/monitoring-points/{id}/live` and

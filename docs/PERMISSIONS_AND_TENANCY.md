@@ -1,5 +1,13 @@
 # Permissions, tenancy and protected operations
 
+**V2.0 current access:** a Tenant may have multiple properties, including
+across Owners, with at most one active tenancy per Tenant per Property.
+Current access and revocation are checked by the backend for each resource;
+private wallet details are actor-scoped. The Owner can archive a Property with
+retained credit after dependency checks. Read-only history remains protected.
+See [approved V2 requirements](v2/MASTER_SPECIFICATION.md) and
+[current status](v2/CURRENT_STATUS.md); earlier scope proposals follow.
+
 Stage 3 live and usage APIs reuse Stage 2 transactional current point grants.
 No client RTDB/Firestore subscription is enabled. Local simulator ingestion is an
 emulator operator process with administrative access, never an Owner/Tenant token

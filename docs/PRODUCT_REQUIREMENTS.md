@@ -1,5 +1,10 @@
 # Product requirements
 
+**V2.0 current requirements:** see the
+[approved Master Specification and amendments](v2/MASTER_SPECIFICATION.md) and
+[current implementation status](v2/CURRENT_STATUS.md). This document preserves
+the original Stage 0 baseline; conflicting earlier decisions are superseded.
+
 Stages 0–2 are approved and merged; Stage 3 telemetry/simulation/aggregation is
 explicitly authorized. Approved D01–D24 remain unchanged. The original Stage 0
 statements below are historical context, not current authorization limits.

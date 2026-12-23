@@ -1,5 +1,10 @@
 # EaZy V2 implementation and validation review
 
+**V2.0 follow-up:** this review records the 13 December snapshot. The
+subsequent V2 financial/UI changes, merged Staging and regression PRs, and
+Spark presentation are indexed in [current status](CURRENT_STATUS.md).
+The original counts, limitations and manifest below remain dated evidence.
+
 13/12/2026, Malaysia. **Overall determination: PARTIAL.** This is a locally
 implemented, emulator-only software candidate. It is not Staging, Production,
 native Android or physical-hardware acceptance. No remote branch, PR, deployment,
