@@ -1,7 +1,7 @@
 name: eazy
-description: EaZy FYP2 local project foundation
+description: EaZy V2 smart electricity monitoring and prepaid management
 publish_to: none
-version: 0.1.0+1
+version: 2.0.0+12
 environment:
   sdk: '>=3.13.7 <4.0.0'
   flutter: '>=3.47.8'
