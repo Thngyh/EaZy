@@ -142,7 +142,7 @@ class _EaZyAppState extends State<EaZyApp> {
                       if (api.environment.isStaging)
                         Expanded(
                           child: Text(
-                            api.environment.sparkLocal
+                            api.environment.sparkDemo
                                 ? 'EaZy · STAGING · Simulated funds'
                                 : 'EaZy · STAGING · Finance disabled',
                             style: const TextStyle(fontSize: 12),

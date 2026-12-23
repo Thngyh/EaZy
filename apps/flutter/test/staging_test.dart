@@ -91,6 +91,59 @@ class FakeBootstrap implements FirebaseBootstrap {
 }
 
 void main() {
+  test(
+    'Spark presentation permits only the explicit web tunnel profile',
+    () async {
+      final values = {
+        ...stagingValues(),
+        'FIREBASE_PROJECT_ID': 'eazy-staging-4aca4',
+        'EAZY_STAGING_PROJECT_ID': 'eazy-staging-4aca4',
+        'FIREBASE_AUTH_DOMAIN': 'eazy-staging-4aca4.firebaseapp.com',
+        'EAZY_API_BASE_URL':
+            'https://example-presentation.trycloudflare.com/api/v1',
+        'EAZY_SPARK_TUNNEL': 'true',
+        'EAZY_CONTROL_DEMO_ENABLED': 'true',
+        'EAZY_ANALYSIS_ENABLED': 'true',
+      };
+      final config = StagingEnvironment(values);
+      expect(config.sparkTunnel, isTrue);
+      expect(config.sparkLocal, isFalse);
+      expect(config.simulationEnabled, isTrue);
+      expect(config.accountRegistrationEnabled, isFalse);
+      final sdk = FakeBootstrap();
+      await bootstrapFirebase(config, sdk, isWeb: true, isAndroid: false);
+      expect(sdk.calls, ['initialize', 'session']);
+      await expectLater(
+        bootstrapFirebase(
+          config,
+          FakeBootstrap(),
+          isWeb: false,
+          isAndroid: true,
+        ),
+        throwsArgumentError,
+      );
+      for (final invalid in [
+        {'EAZY_API_BASE_URL': 'https://another.example/api/v1'},
+        {
+          'EAZY_API_BASE_URL':
+              'https://example.trycloudflare.com.evil.test/api/v1',
+        },
+        {'EAZY_API_BASE_URL': 'http://example.trycloudflare.com/api/v1'},
+        {'EAZY_API_BASE_URL': 'https://example.trycloudflare.com:444/api/v1'},
+        {'EAZY_ACCOUNT_REGISTRATION_ENABLED': 'true'},
+        {'EAZY_SPARK_LOCAL': 'true'},
+        {'EAZY_SPARK_CA_CERTIFICATE': 'YQ=='},
+        {'FIREBASE_PROJECT_ID': 'eazy-1d9af'},
+        {'FIREBASE_APP_ID': '1:123456789012:android:0123456789abcdef'},
+      ]) {
+        expect(
+          () => StagingEnvironment({...values, ...invalid}),
+          throwsArgumentError,
+        );
+      }
+    },
+  );
+
   test('Spark retries a transient read but never replays a mutation', () async {
     final spark = StagingEnvironment({
       ...stagingValues(android: true),

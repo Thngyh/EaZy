@@ -26,6 +26,9 @@ Future<IdentityGateway> bootstrapFirebase(
   required bool isAndroid,
 }) async {
   if (config is StagingEnvironment) {
+    if (config.sparkTunnel && !isWeb) {
+      throw ArgumentError('The presentation tunnel is limited to Web.');
+    }
     final platform = isWeb
         ? 'web'
         : isAndroid

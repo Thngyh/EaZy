@@ -44,7 +44,7 @@ class ApiClient {
         authenticated: authenticated,
       );
     } on ApiFailure catch (error) {
-      if (!environment.sparkLocal ||
+      if (!environment.sparkDemo ||
           method != 'GET' ||
           !{0, 502, 503, 504}.contains(error.status)) {
         rethrow;
@@ -101,7 +101,7 @@ class ApiClient {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
-    final timeout = Duration(seconds: environment.sparkLocal ? 30 : 10);
+    final timeout = Duration(seconds: environment.sparkDemo ? 30 : 10);
     try {
       final response = await http.Response.fromStream(
         await _client.send(request).timeout(timeout),
