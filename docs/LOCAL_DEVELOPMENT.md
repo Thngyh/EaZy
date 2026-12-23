@@ -1,5 +1,12 @@
 # EaZy local development
 
+**V2.0 local development:** the locked toolchain below remains applicable.
+Use the [V2 demo runbook](v2/DEMO_RUNBOOK.md) for genuine emulators, simulated
+financial posting and current Flutter workflows. Use the separate
+[Spark runbook](v2/SPARK_PRESENTATION_RUNBOOK.md) for the configured real
+Firebase Staging profile. Earlier stage-specific statements below are historical;
+see [current validation](v2/CURRENT_STATUS.md) for Windows, Android and CI.
+
 Stage 3 telemetry/simulation/aggregation is authorized; financial, physical hardware,
 AI and cloud deployment remain outside scope. All commands below run from the repository root unless a `cd` is shown.
 The project stays PRIVATE. Node.js runs Firebase CLI tooling only.

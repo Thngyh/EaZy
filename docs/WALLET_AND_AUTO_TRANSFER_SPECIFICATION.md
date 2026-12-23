@@ -1,5 +1,13 @@
 # Wallets, ledger and credit transfers
 
+**V2.0 policy precedence:** Auto Transfer and manual V2 balance adjustment
+were removed by approved decisions. Funding a Personal or Home Wallet and
+transferring Personal-to-Home add available credit; they do not settle closed
+debt. The user selects bills for full atomic repayment (Tenant Personal Wallet,
+Owner Home Wallet). See the [current wallet specification and implementation](v2/BILLING_WALLET_CONTINUATION.md)
+and [approved amendments](v2/MASTER_SPECIFICATION.md#approved-billing-and-ui-amendments--21-december-2026).
+The following original requirements are retained as historical context.
+
 ## APPROVED REQUIREMENTS
 
 A Personal Wallet belongs to a Tenant; a Home Wallet is the Electricity Account

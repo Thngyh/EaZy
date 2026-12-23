@@ -1,5 +1,15 @@
 # Frontend screen and interaction flows
 
+**V2.0 current navigation:** Owner uses Home, Properties, Wallet, Tenants and
+Account; Tenant uses Home, Property, Wallet and Account. Mobile uses the bottom
+navigation; wider screens use the header menu. Property detail contains usage,
+pricing/setting and Join Code/management actions as appropriate. Personal Wallet
+transfers select a named Home Wallet, and successful transfers expose a PDF
+receipt. Notifications include property attention notices. See
+[approved V2 specification](v2/MASTER_SPECIFICATION.md) and
+[billing/consumer UI continuation](v2/BILLING_WALLET_CONTINUATION.md).
+Earlier stage flow diagrams below are retained for historical reference.
+
 > Stage 4 adds [authenticated wallet screens and an isolated verifier route](STAGE_4_WALLETS.md#flutter-and-original-asset-provenance) to the existing Owner/Tenant workspace. Financial responses are backend-sourced and all credit is explicitly simulated.
 
 Stage 3 extends the existing Property → Monitoring Point detail flow with

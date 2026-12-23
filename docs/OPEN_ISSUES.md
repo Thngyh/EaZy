@@ -1,5 +1,13 @@
 # Open issues and validation register
 
+**V2.0 remaining work (23 December 2026):** current FYP software features
+and financial regressions are integrated. Remaining qualification includes full
+native Android acceptance, real calibrated ESP32/PZEM telemetry and safe
+actuator feedback, production payments/signing/deployment, and event-day remote
+mobile verification. See the [current status register](v2/CURRENT_STATUS.md).
+The original numbered issues below are retained as historical proposals;
+Auto Transfer and arrears-first funding were superseded, not pending features.
+
 Stage 3 is explicitly authorized following merged Stages 0–2. Local simulator
 telemetry, durable evidence, RTDB recovery and per-point observed usage are
 implemented; production credentials/calibration, reset reconciliation, complete

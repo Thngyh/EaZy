@@ -1,5 +1,11 @@
 # C2/C3 Staging code preparation
 
+**V2.0 update:** the approved dedicated Firebase Spark Staging and PC-hosted
+HTTPS Web presentation have a separate
+[current Spark runbook](v2/SPARK_PRESENTATION_RUNBOOK.md).
+This document is the earlier C2/C3 Cloud Run/Hosting preparation record and
+does not prescribe the Spark architecture. See [V2 status](v2/CURRENT_STATUS.md).
+
 22 November 2026 · Asia/Kuala_Lumpur.
 
 **APPROVED REQUIREMENTS:** local code preparation only. **FUTURE DEPLOYMENT

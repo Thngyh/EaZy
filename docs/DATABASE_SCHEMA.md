@@ -1,5 +1,14 @@
 # Logical database schema
 
+**V2.0 current data ownership:** Firestore holds durable property, tenancy,
+binding, accepted telemetry, pricing, monthly assessment, immutable wallet
+ledger, outstanding and notification records; RTDB holds the recoverable live
+projection. The one-to-one Property/internal-point rule and current membership
+guard apply. Archived Property credit, bills and postings remain readable under
+Owner access; no new charges or funding post to the archive. See
+[V2 status](v2/CURRENT_STATUS.md) and [billing and wallets](v2/BILLING_WALLET_CONTINUATION.md);
+the earlier stage schemas and candidate fields below retain their dated context.
+
 > Stage 4 now implements the financial collections described in [wallet schema and invariants](STAGE_4_WALLETS.md). Those snake_case records supersede the older financial collection proposals below; existing Stage 2–3 collections are preserved.
 
 Stage 3 implements acceptedReadings, energyCheckpoints, energyEpochs,

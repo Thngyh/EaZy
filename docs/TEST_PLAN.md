@@ -1,5 +1,13 @@
 # Test and acceptance plan
 
+**V2.0 current acceptance:** CI covers backend, Windows, genuine Firebase
+emulators, Flutter tests/Web/Android builds and firmware host/build checks.
+Additional TNB rollover, manual outstanding payment and wallet-concurrency
+regressions are integrated. The temporary HTTPS gateway has account/origin/invite
+boundary tests. See [current evidence and residual work](v2/CURRENT_STATUS.md)
+and [Actions](https://github.com/Thngyh/EaZy/actions); the original matrix below
+is a historical plan.
+
 Stage 3 adds numeric/unit validation, baseline/replay/reset/epoch/order/gap tests,
 Decimal precision, hour/day/month boundaries, concurrency and retained-checkpoint
 replay. Real emulator tests cover Firestore/RTDB recovery and CAS, CLI ingestion,

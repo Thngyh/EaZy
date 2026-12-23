@@ -1,19 +1,16 @@
 # EaZy V2 local FYP demonstration
 
-**21 December 2026 update:** follow the approved amendments in the
-[Master Specification](MASTER_SPECIFICATION.md#approved-billing-and-ui-amendments--21-december-2026)
-for first-month pricing, verified TNB rates, manual outstanding-payment selection
-and removal of V2 adjustments. The earlier walkthrough below documents its
-original December 13 scope. The [billing continuation](BILLING_WALLET_CONTINUATION.md)
-describes the updated behavior and tariff evidence.
+**V2.0 update (23 December 2026):** the walkthrough below uses the current
+approved behavior. See the [current implementation status](CURRENT_STATUS.md)
+and [billing continuation](BILLING_WALLET_CONTINUATION.md). For the dedicated
+real Firebase Staging and public Web profile, use the
+[Spark presentation runbook](SPARK_PRESENTATION_RUNBOOK.md).
 
-13/12/2026, Malaysia. Local synthetic demonstration only. Follow the
-[Master Specification](MASTER_SPECIFICATION.md) and
-[implementation authorization](IMPLEMENTATION_AUTHORIZATION.md). No cloud,
-real payment, real user, firmware upload or electrical switching is authorized.
+This Local walkthrough uses synthetic identities, data, funds and supply
+simulation. See the [Master Specification](MASTER_SPECIFICATION.md) and original
+[implementation authorization](IMPLEMENTATION_AUTHORIZATION.md).
 
-Use `/workspace/EaZy-v2`, branch `feat/eazy-v2-implementation`, based on
-`ef62585bfbb4d84764c513372b72e8bbcdf121ad`. Leave all historical worktrees intact.
+Use a checkout of the current V2 release or main, and leave historical worktrees intact.
 The normal application remains `apps/flutter/lib/main.dart`; this is not the
 standalone Static Preview and does not substitute a Firebase SDK fixture.
 
@@ -24,7 +21,8 @@ Java21 and the official cached RTDB4.11.2 emulator. Normal verified HTTPS to
 `www.gstatic.com` is needed by the genuine Firebase Web SDK. Preserve TLS, proxies,
 trust stores and deny-all Firebase rules. Never load cloud credentials or `.env`.
 
-On this cloud machine, select the already installed pinned Flutter SDK first:
+Select the pinned Flutter SDK and, if needed, your environment's installed cache.
+The following are the original Linux rehearsal paths; substitute your own paths:
 
 ```sh
 export PATH="/tmp/eazy-flutter-3478-toolchain/flutter/bin:$PATH"
@@ -69,13 +67,14 @@ Restart a fresh session rather than introducing a verification bypass.
    acknowledge the draft terms, refresh once, and verify that the initial role
    remains fixed. Complete the local Auth emulator's verification-mail action,
    then confirm account setup. No real mail or real Firebase account is used.
-2. Owner Home summarizes all Properties. Add a Property by name, optional address,
+2. Owner Home lists all active Properties and Add Property. Add a Property by name, optional address,
    usage and billing mode. Self-use is always Monitoring Only. Rental may be
    Monitoring Only or Prepaid. Creation atomically provisions one internal point;
    ordinary users do not create Rooms, Units or Points.
-3. Open Property Settings → Pricing. Schedule a Custom RM/kWh rate for a future
-   Malaysian calendar-month start. Do not backdate it. TNB numerical calculation
-   stays unavailable until official component and applicability evidence is reviewed.
+3. Open Property Settings → Pricing. Choose Custom RM/kWh or the applicable TNB
+   Domestic General rate. The first eligible rate can activate in the current
+   Malaysian month from the first eligible reading; later changes start at a
+   future month boundary. Historical unassigned electricity is excluded.
 4. Connect only a securely provisioned synthetic Local meter belonging to this
    Owner. An entered ID does not prove ownership. A Property without a meter shows
    Unknown, not zero. Meter assignment is not connectivity or supply confirmation.
@@ -83,7 +82,7 @@ Restart a fresh session rather than introducing a verification bypass.
    Virtual Meter ingestion boundary, actual Firestore transactions and RTDB
    projection to produce explicitly simulated600W and0.02kWh. It never injects a
    browser response, accelerates actual measurements or accesses physical hardware.
-6. For Rental, create a private Join Code in Tenants. Register a fresh Tenant,
+6. For Rental, create a private Join Code in Property Detail → Join Code. Register a fresh Tenant,
    verify email and finish secure TENANT onboarding. Enter the code, observe
    Waiting for Approval, then approve from the Owner's Property. No scope picker
    is involved. A Tenant can have multiple active Properties across Owners;
@@ -93,9 +92,10 @@ Restart a fresh session rather than introducing a verification bypass.
    ordinary confirmation only records intent. The independent authenticated worker
    posts exactly once through the existing verifier/ledger boundary. Pending,
    rejected and failed operations must not be described as credited.
-8. Tenant Account → My Wallet is the sole Personal Wallet location and remains
-   available without a tenancy. Top Up uses the same verified Demo flow. Transfer
-   is manual, atomic and restricted to a currently authorized Prepaid Home Wallet.
+8. Tenant Wallet → Personal Wallet remains available without a tenancy. Top Up
+   uses the same verified Demo flow. Transfer is manual, atomic and restricted to
+   a currently authorized named Prepaid Home Wallet. The success page displays
+   the posted receipt, including its PDF download action.
    No automatic Personal Wallet debit or Auto Transfer exists.
 9. Electricity Usage presents Today/Week/Month, recorded usage, fresh power,
    available estimates, history and Advanced Details. Missing intervals remain
@@ -107,34 +107,29 @@ Restart a fresh session rather than introducing a verification bypass.
     is mock-only, not FCM. Tenant private contributions and other Tenant identities
     must not appear in shared history or notifications.
 11. Home Wallet shows recorded assessments and Outstanding. Bills expose the
-    actual applied rate, amounts paid and authorized payment/refund evidence.
-    Confirmed surplus credit is distinct from unpaid obligations. Funding settles
-    the one supported Outstanding bill first; complex multi-bill allocation is
-    blocked for policy review.
+    applied rate, amounts paid and authorized payment/refund evidence. Confirmed
+    funding only increases available credit. Select closed outstanding monthly
+    bills and confirm the displayed total. Tenant pays from their Personal
+    Wallet, Owner pays from the Property Home Wallet; all selected bills settle
+    atomically when sufficient funds and current access are verified.
 12. Simulated supply uses that same Home Wallet balance. Owner Stop persists
     after funding. Safety/overdue/zero-credit restrictions dominate. Restore needs
     positive credit, safe fresh evidence and no other restriction; noRM10 minimum
     is introduced. Requested command, pending/expired state and last simulated
     acknowledgement remain distinct. Physical supply is always Unknown.
-13. Delete Property only after ending tenancies, disconnecting its meter,
-    resolving funds/Outstanding and pending operations. The server rechecks
-    dependencies atomically. Successful soft deletion removes it from normal lists
-    while retaining history/audit. The Owner's retained wallet history/receipts
-    remain read-only; normal operational access and postings stay denied.
+13. Archive Property after ending active tenancies, disconnecting its meter,
+    resolving Outstanding and pending operations. Remaining Home Wallet credit
+    is preserved with read-only billing/transaction history in Archived Properties;
+    the Owner handles refunds independently. The backend rechecks dependencies
+    atomically and excludes the archive from active posting and charging.
 
-## Current-month billing limitation
+## Current-month billing and rollover
 
-A Property created today cannot obtain an already-effective Custom rate through
-backdating. Fresh current-month usage can be displayed, but unsupported cost and
-charges stay unavailable. The complete billing/close/arrears demonstration is
-separately exercised using an explicitly future synthetic clock: schedule in
-December2026 for January2027, ingest synthetic January readings, assess once,
-settle or close, and advance only that isolated test clock to the due boundary.
-This is test evidence, not a claim that physical measurements occurred in2027.
-
-Do not adjust real timestamps, weaken rate restrictions or insert fictional
-prices to make the current UI show a cost. Supporting immediate/intra-month rates
-requires a separately reviewed allocation policy.
+The first effective price captures an immutable eligible-reading baseline.
+Subsequent verified and allocated electricity is billable. Month rollover and
+manual outstanding settlement are covered by the regression suite, including
+concurrent payments and replay. A separate synthetic clock may exercise month
+boundaries without modifying real timestamps or historical meter data.
 
 ## Repeat validation
 
@@ -174,13 +169,12 @@ must never be staged or published.
 
 ## Remaining platform and hardware acceptance
 
-No genuine Windows or Android resources were present in the selected Linux cloud
-machine. See the existing
+Windows and native Android checks were performed subsequently; see the
+[current status](CURRENT_STATUS.md) and the existing
 [Windows/Android validation instructions](../software-stabilization/WINDOWS_ANDROID_VALIDATION.md)
 and [native acceptance checklist](../uiux-consistency/NATIVE_ANDROID_VALIDATION.md).
-Execute them against this exact V2 source when a separately authorized local
-Windows/Android environment is available. Historical APK or Windows CI is not
-current V2 acceptance. Use Local demo configuration only, preserving signing.
+Use the checklists to complete further platform acceptance on the exact release.
+Keep Local and Spark test configuration separate and preserve signing.
 
 Before any physical operation, independently verify ESP32/PZEM board and wiring,
 OLED/RTC/SD behavior, real authenticated telemetry and binding provenance, clock,

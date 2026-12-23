@@ -1,5 +1,14 @@
 # Power control and device command evidence
 
+**V2.0 policy precedence:** the approved
+[Master Specification](v2/MASTER_SPECIFICATION.md#9-low-balance-and-supply-control)
+removes Auto Transfer and the RM10 restoration minimum. Only Rental Prepaid
+supports cutoff or owner control in the simulated profile. Zero credit,
+overdue debt, safety locks and explicit Owner Stop govern restoration; credit
+must be positive and applicable restrictions cleared. Requested and simulated
+acknowledged states remain distinct from physical confirmation.
+See [current status](v2/CURRENT_STATUS.md). Earlier control proposals follow.
+
 ## APPROVED REQUIREMENTS
 
 Automatic cutoff follows exhausted available credit after eligible Auto Transfers
