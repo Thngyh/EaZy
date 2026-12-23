@@ -62,6 +62,17 @@ financial, authorization and control invariants.
 
 ## IMPLEMENTATION PROPOSALS
 
+28 October 2026: Stage 5A PR #8 merged at
+`15037f05be3bf746e841bfebe6fafb9a3f7cad0f`. The user subsequently authorized
+continuing the Stage 5B specification/readiness documentation after reviewing the
+implementation prerequisites. This authorizes documents and a Draft PR only;
+it does not approve a financial implementation or any new business policy.
+The [Stage 5B proposal](STAGE_5B_SPECIFICATION.md) labels decisions S5B-P01–P11
+explicitly, with their unresolved status in [open issues](OPEN_ISSUES.md).
+In particular, synthetic-evidence eligibility, oldest-first debt allocation,
+refund netting across periods, zero-reference funding cycles, restricted effective
+dates and operator capability remain proposals until separately approved.
+
 25 October 2026: user approved Stage 0 and explicitly authorized Stage 1 Foundation
 on `feat/stage-1-foundation`, based on `253dafd847d948024a9d169af6db7769354cd920`.
 This authorizes engineering bootstrap only, with no Stage 2 work, merge or cloud

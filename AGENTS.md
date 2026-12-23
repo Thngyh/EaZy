@@ -1,5 +1,19 @@
 # EaZy FYP2 contributor instructions
 
+## Current authorized slice — Stage 5B documentation only
+
+Stage 4 and Stage 5A are merged. Stage 5A PR #8 merged on 28 October 2026 at
+`15037f05be3bf746e841bfebe6fafb9a3f7cad0f`. The user then authorized continuing
+with Stage 5B specification/readiness documentation, following a pre-implementation
+review. Work on `docs/stage-5b-specification` from that verified `main` and deliver
+a Draft PR with documentation only. See [scope](docs/STAGE_5B_SPECIFICATION.md) and
+[readiness](docs/STAGE_5B_READINESS.md). Financial design decisions P01–P11 remain
+proposals; no Stage 5B implementation approval has been issued. Do not change
+application code, tests, dependency files, workflows or Firebase rules in this slice.
+No merge, auto-merge, deployment, Stage 5C, actual deductions or hardware work.
+Earlier stage-specific branch/authorization text below is historical scope; these
+current instructions govern this documentation slice.
+
 ## Scope and authority
 
 ### Current local V2 authorization — 13 December 2026
@@ -77,8 +91,9 @@ never fabricate native files, lockfiles or results. No deployment or auto-merge.
 - Repository `Thngyh/EaZy` must remain PRIVATE. Never change visibility, enable
   public deployment or commit credentials. An inaccessible repository is not proof
   of absence; inspect an existing repository before any write.
-- Keep `main` stable. Use the authorized isolated feature branch
-  `feat/stage-4-wallet-ledger` and await explicit user approval before merging.
+- Keep `main` stable. Use the branch authorized for the current slice above and
+  await explicit user approval before merging. The earlier Stage 4 branch was
+  `feat/stage-4-wallet-ledger`.
 - Flutter/Dart; Python/FastAPI/Pydantic; modular monolith with Service and
   Repository layers; `/api/v1`; Firebase Auth, Firestore, RTDB, Emulators and FCM.
   Use Firebase Hosting and Cloud Run only at an authorized deployment stage.
