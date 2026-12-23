@@ -19,6 +19,7 @@ from test_management_emulators import live  # noqa: F401
 from eazy.domain import Principal, Role
 from eazy.main import create_app
 from eazy.management.service import ManagementService
+from eazy.pricing.api import billing as billing_dependency
 from eazy.pricing.billing import DemoBilling
 from eazy.pricing.service import PricingService
 from eazy.telemetry.models import Observation
@@ -698,3 +699,182 @@ def test_real_pending_payment_and_removal_race(live):  # noqa: F811
             client.get(f"/api/v1/wallets/{home['id']}", headers=owner).json()["available_sen"]
             == 500
         )
+
+
+@pytest.mark.parametrize("trial", range(3))
+def test_real_tnb_year_rollover_and_competing_outstanding_payments(live, trial):  # noqa: F811
+    original, repo, actors = live
+    auth = original.app.state.authentication
+    settings = original.app.state.settings.model_copy(
+        update={"financial_simulation": True, "test_verifier_uids": actors["other"][0]}
+    )
+    owner = Principal(actors["owner"][0], Role.OWNER)
+    oh, th, vh = (actors[name][1] for name in ("owner", "tenant", "other"))
+    at = datetime(2026, 12, 31, 15, 58, tzinfo=UTC)
+
+    def clock():
+        return at
+
+    with TestClient(
+        create_app(
+            settings,
+            verifier=auth.verifier,
+            identities=auth.identities,
+            management_repository=repo,
+            telemetry_projection=original.app.state.telemetry_projection,
+        )
+    ) as client:
+
+        def post(path, headers, body):
+            response = client.post("/api/v1/" + path, headers=headers, json=body)
+            assert response.status_code in {200, 201}, response.text
+            return response.json()
+
+        prop = post(
+            "properties",
+            oh,
+            {
+                "name": f"Synthetic TNB year rollover {trial}",
+                "usage": "RENTAL",
+                "billing_mode": "PREPAID",
+                "idempotency_key": uuid4().hex,
+            },
+        )
+        pid = prop["id"]
+        management = ManagementService(repo, clock=clock)
+        point = repo.run(lambda tx: management.effective_point(tx, owner, pid))
+        meter = management.provision_local_device(owner, "Synthetic rollover meter", uuid4().hex)
+        point = management.bind_device(owner, point["id"], meter["id"], 1)
+        PricingService(repo, clock).configure(
+            owner,
+            point["id"],
+            {
+                "mode": "TNB_DOMESTIC_GENERAL",
+                "rate_rm_per_kwh": None,
+                "effective_month": "2026-12",
+                "expected_version": 0,
+            },
+        )
+        invite = post(f"properties/{pid}/join-codes", oh, {})
+        request = post("join-requests", th, {"code": invite["code"]})
+        post(f"join-requests/{request['id']}/approve", oh, {})
+        home = client.get("/api/v1/wallets/home", headers=oh).json()["items"][0]
+        personal = client.get("/api/v1/wallets/personal", headers=th).json()
+
+        telemetry = TelemetryService(repo, original.app.state.telemetry_projection, clock)
+        billing = DemoBilling(repo, settings, clock)
+        client.app.dependency_overrides[billing_dependency] = lambda: billing
+
+        def reading(sequence, energy):
+            receipt = telemetry.ingest_local(
+                owner,
+                Observation.model_validate(
+                    {
+                        "device_id": meter["id"],
+                        "monitoring_point_id": point["id"],
+                        "binding_id": point["active_binding_id"],
+                        "energy_epoch": point["active_binding_id"],
+                        "sequence": sequence,
+                        "measured_at": at.isoformat(),
+                        "voltage_v": "300",
+                        "current_a": "200",
+                        "power_w": "60000",
+                        "cumulative_kwh": energy,
+                    }
+                ),
+            )
+            assert receipt["quality"] == "ACCEPTED"
+
+        reading(0, "100")
+        at += timedelta(minutes=1)
+        reading(1, "101")
+        at += timedelta(minutes=2)  # This 2 kWh interval spans the MYT year boundary.
+        reading(2, "103")
+        at += timedelta(minutes=1)
+        reading(3, "104")
+        december = billing.evaluate(owner, pid, "2026-12", close=True)
+        january_open = billing.evaluate(owner, pid)
+        assert december["observed_kwh"] == january_open["observed_kwh"] == "1"
+        assert december["billing_coverage"]["has_unallocated"]
+        assert january_open["billing_coverage"]["has_unallocated"]
+        at = datetime(2027, 2, 1, tzinfo=UTC)
+        january = billing.evaluate(owner, pid, "2027-01", close=True)
+        for month in (december, january):
+            assert (month["assessed_sen"], month["collected_sen"], month["outstanding_sen"]) == (
+                19,
+                0,
+                19,
+            )
+            assert sum(month["components"].values()) == 19
+            assert billing.evaluate(owner, pid, month["period_key"], close=True) == month
+
+        def balance(wallet, headers):
+            return client.get(f"/api/v1/wallets/{wallet['id']}", headers=headers).json()[
+                "available_sen"
+            ]
+
+        def fund(wallet, headers, amount):
+            funding = post(
+                "wallets/topup-requests",
+                headers,
+                {
+                    "destination_wallet_id": wallet["id"],
+                    "amount": amount,
+                    "idempotency_key": uuid4().hex,
+                },
+            )
+            post(f"wallets/topup-requests/{funding['id']}/confirm-demo", headers, {})
+            approved = post(
+                f"admin/topup-requests/{funding['id']}/approve",
+                vh,
+                {"idempotency_key": uuid4().hex},
+            )
+            assert approved["status"] == "posted" and approved["settled_sen"] == 0
+
+        bill_ids = [december["id"], january["id"]]
+        payment = {"bill_ids": bill_ids, "expected_total_sen": 38}
+        fund(home, oh, "0.20")
+        fund(personal, th, "1.00")
+        failed = post(
+            f"properties/{pid}/bills/pay", oh, {**payment, "idempotency_key": uuid4().hex}
+        )
+        assert failed["status"] == "failed" and failed["settled_sen"] == 0
+        assert balance(home, oh) == 20 and balance(personal, th) == 100
+        assert all(billing.bill(owner, pid, bid)["outstanding_sen"] == 19 for bid in bill_ids)
+
+        fund(home, oh, "0.80")
+        assert balance(home, oh) == 100 and balance(personal, th) == 100
+        assert all(billing.bill(owner, pid, bid)["outstanding_sen"] == 19 for bid in bill_ids)
+
+        requests = [(headers, {**payment, "idempotency_key": uuid4().hex}) for headers in (oh, th)]
+
+        def pay(selection):
+            headers, body = selection
+            return client.post(f"/api/v1/properties/{pid}/bills/pay", headers=headers, json=body)
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            responses = list(pool.map(pay, requests))
+        assert sorted(response.status_code for response in responses) == [200, 409], [
+            response.json() for response in responses
+        ]
+        winner = next(
+            index for index, response in enumerate(responses) if response.status_code == 200
+        )
+        posted = responses[winner].json()
+        assert posted["status"] == "posted" and posted["settled_sen"] == 38
+        assert responses[1 - winner].json()["error"]["code"] == "BILL_NOT_PAYABLE"
+        assert pay(requests[winner]).json() == posted
+        assert (balance(home, oh), balance(personal, th)) == (
+            (62, 100) if winner == 0 else (100, 62)
+        )
+
+        for bid in bill_ids:
+            detail = billing.bill(owner, pid, bid)
+            assert detail["outstanding_sen"] == 0 and detail["collected_sen"] == 19
+            assert len(detail["settlements"]) == 1
+            assert detail["settlements"][0]["amount_sen"] == 19
+        entries = repo.run(lambda tx: tx.get("ledgerTransactions", posted["transaction_id"]))[
+            "entries"
+        ]
+        assert sum(entry["delta_sen"] for entry in entries) == 0
+        assert sorted(entry["delta_sen"] for entry in entries) == [-38, 19, 19]

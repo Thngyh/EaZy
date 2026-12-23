@@ -533,3 +533,53 @@ def test_bill_payment_evidence_is_scoped_and_immutable(billing_rig):
     row = next(v for (c, _), v in r.repo.records.items() if c == "billingSettlements")
     with pytest.raises(AppError, match="IMMUTABLE_RECORD"):
         r.repo.run(lambda tx: tx.put("billingSettlements", row["id"], row))
+
+
+def test_missing_afa_keeps_prior_month_open_without_duplicate_debits():
+    r = BillingRig(mode="TNB_DOMESTIC_GENERAL")
+    r.fund("1000.00")
+    r.reading("102", 120)
+    r.evaluate()
+    r.at = datetime(2027, 1, 1, tzinfo=UTC)
+    december = r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True)
+    assert december["assessed_sen"] == december["collected_sen"] == 39
+
+    r.reading("102")
+    r.reading("104", 120)
+    # A trusted synthetic aggregate exercises the first month with no verified AFA.
+    aggregate = next(
+        row
+        for (collection, _), row in r.repo.records.items()
+        if collection == "usageAggregates"
+        and row["interval"] == "month"
+        and row["local_label"] == "2027-01"
+    )
+    aggregate.update(observed_kwh="900", billable_kwh="900", revision=aggregate["revision"] + 1)
+    january = r.evaluate()
+    assert january["assessed_sen"] == january["collected_sen"] == 39087
+    assert january["outstanding_sen"] == 0
+    r.at = datetime(2027, 2, 1, tzinfo=UTC)
+
+    before_wallet = r.wallets.detail(OWNER, r.home["id"])
+    before_ledger = deepcopy(r.ledger())
+    before_period = deepcopy(r.repo.records["billingPeriods", january["id"]])
+    for _ in range(2):
+        with pytest.raises(AppError, match="TNB_AFA_UNVERIFIED"):
+            r.billing.evaluate(OWNER, r.property["id"], "2027-01", close=True)
+        assert r.wallets.detail(OWNER, r.home["id"]) == before_wallet
+        assert r.ledger() == before_ledger
+        assert r.repo.records["billingPeriods", january["id"]] == before_period
+        assert ("billClosures", january["id"]) not in r.repo.records
+
+    # A blocked prior close must not prevent valid February usage from being assessed.
+    r.reading("104")
+    r.reading("106", 120)
+    february = r.evaluate()
+    assert february["period_key"] == "2027-02"
+    assert february["assessed_sen"] == february["collected_sen"] == 39
+    assert r.wallets.detail(OWNER, r.home["id"])["available_sen"] == (
+        before_wallet["available_sen"] - 39
+    )
+    assert r.repo.records["billingPeriods", january["id"]] == before_period
+    assert r.billing.evaluate(OWNER, r.property["id"], "2026-12", close=True) == december
+    r.ledger()
