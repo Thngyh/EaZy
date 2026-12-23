@@ -10,6 +10,9 @@ abstract class AppEnvironment {
   String get projectId;
   Uri get apiBase;
   bool get isStaging => name == 'staging';
+  bool get sparkLocal => false;
+  bool get simulationEnabled => !isStaging || sparkLocal;
+  String get sparkCaCertificate => '';
   bool get accountRegistrationEnabled => !isStaging;
   bool get controlDemoEnabled => false;
   bool get analysisEnabled => false;
@@ -17,6 +20,9 @@ abstract class AppEnvironment {
   factory AppEnvironment.fromValues(Map<String, String> values) {
     if (values['EAZY_ENV'] == 'staging') {
       return StagingEnvironment(values);
+    }
+    if (values['EAZY_SPARK_LOCAL'] == 'true') {
+      throw ArgumentError('The Spark profile requires staging.');
     }
     return LocalEnvironment(
       name: values['EAZY_ENV'] ?? 'development',
@@ -66,6 +72,12 @@ abstract class AppEnvironment {
     'EAZY_STAGING_PROJECT_ID': const String.fromEnvironment(
       'EAZY_STAGING_PROJECT_ID',
     ),
+    if (const bool.hasEnvironment('EAZY_SPARK_LOCAL'))
+      'EAZY_SPARK_LOCAL': const String.fromEnvironment('EAZY_SPARK_LOCAL'),
+    if (const bool.hasEnvironment('EAZY_SPARK_CA_CERTIFICATE'))
+      'EAZY_SPARK_CA_CERTIFICATE': const String.fromEnvironment(
+        'EAZY_SPARK_CA_CERTIFICATE',
+      ),
     if (const bool.hasEnvironment('EAZY_CONTROL_DEMO_ENABLED'))
       'EAZY_CONTROL_DEMO_ENABLED': const String.fromEnvironment(
         'EAZY_CONTROL_DEMO_ENABLED',
@@ -168,16 +180,41 @@ class StagingEnvironment extends AppEnvironment {
       appId = values['FIREBASE_APP_ID'] ?? '',
       messagingSenderId = values['FIREBASE_MESSAGING_SENDER_ID'] ?? '',
       authDomain = values['FIREBASE_AUTH_DOMAIN'] ?? '',
+      sparkLocal = values['EAZY_SPARK_LOCAL'] == 'true',
+      sparkCaCertificate = values['EAZY_SPARK_CA_CERTIFICATE'] ?? '',
+      controlDemoEnabled = values['EAZY_CONTROL_DEMO_ENABLED'] == 'true',
+      analysisEnabled = values['EAZY_ANALYSIS_ENABLED'] == 'true',
       accountRegistrationEnabled =
           values['EAZY_ACCOUNT_REGISTRATION_ENABLED'] == 'true' {
     final apiUrl = values['EAZY_API_BASE_URL'] ?? '';
     final dns = RegExp(
       r'^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$',
     );
-    if ((values['EAZY_CONTROL_DEMO_ENABLED'] != null &&
+    final localApi =
+        sparkLocal &&
+        projectId == 'eazy-staging-4aca4' &&
+        _privateHost(apiBase.host) &&
+        apiBase.hasPort &&
+        apiBase.port >= 1024 &&
+        sparkCaCertificate.length <= 8192 &&
+        RegExp(r'^[A-Za-z0-9+/]+={0,2}$').hasMatch(sparkCaCertificate);
+    if ((!sparkLocal &&
+            values['EAZY_CONTROL_DEMO_ENABLED'] != null &&
             values['EAZY_CONTROL_DEMO_ENABLED'] != 'false') ||
-        (values['EAZY_ANALYSIS_ENABLED'] != null &&
+        (!sparkLocal &&
+            values['EAZY_ANALYSIS_ENABLED'] != null &&
             values['EAZY_ANALYSIS_ENABLED'] != 'false') ||
+        !{'true', 'false'}.contains(values['EAZY_SPARK_LOCAL'] ?? 'false') ||
+        (sparkLocal && !localApi) ||
+        (!sparkLocal && sparkCaCertificate.isNotEmpty) ||
+        !{
+          'true',
+          'false',
+        }.contains(values['EAZY_CONTROL_DEMO_ENABLED'] ?? 'false') ||
+        !{
+          'true',
+          'false',
+        }.contains(values['EAZY_ANALYSIS_ENABLED'] ?? 'false') ||
         !{
           'true',
           'false',
@@ -198,16 +235,18 @@ class StagingEnvironment extends AppEnvironment {
               key.endsWith('_EMULATOR_HOST'),
         ) ||
         apiBase.scheme != 'https' ||
-        !RegExp(r'^https://[a-z0-9.-]+(?::443)?/api/v1$').hasMatch(apiUrl) ||
-        !dns.hasMatch(apiBase.host) ||
-        RegExp(r'^[0-9.]+$').hasMatch(apiBase.host) ||
-        apiBase.host.endsWith('.localhost') ||
-        apiBase.host.endsWith('.local') ||
+        (!localApi &&
+            (!RegExp(r'^https://[a-z0-9.-]+(?::443)?/api/v1$')
+                    .hasMatch(apiUrl) ||
+                !dns.hasMatch(apiBase.host) ||
+                RegExp(r'^[0-9.]+$').hasMatch(apiBase.host) ||
+                apiBase.host.endsWith('.localhost') ||
+                apiBase.host.endsWith('.local') ||
+                (apiBase.hasPort && apiBase.port != 443))) ||
         apiBase.userInfo.isNotEmpty ||
         apiBase.hasQuery ||
         apiBase.hasFragment ||
         apiBase.path != '/api/v1' ||
-        (apiBase.hasPort && apiBase.port != 443) ||
         apiBase.authority.endsWith(':') ||
         RegExp(r'[\x00-\x20\x7f\\]').hasMatch(apiUrl) ||
         !RegExp(r'^AIza[0-9A-Za-z_-]{35}$').hasMatch(apiKey) ||
@@ -232,5 +271,26 @@ class StagingEnvironment extends AppEnvironment {
   final String messagingSenderId;
   final String authDomain;
   @override
+  final bool sparkLocal;
+  @override
+  final String sparkCaCertificate;
+  @override
+  final bool controlDemoEnabled;
+  @override
+  final bool analysisEnabled;
+  @override
   final bool accountRegistrationEnabled;
+}
+
+bool _privateHost(String host) {
+  if (host == 'localhost') return true;
+  final parts = host.split('.').map(int.tryParse).toList();
+  if (parts.length != 4 ||
+      parts.any((part) => part == null || part < 0 || part > 255)) {
+    return false;
+  }
+  return parts[0] == 127 ||
+      parts[0] == 10 ||
+      (parts[0] == 172 && parts[1]! >= 16 && parts[1]! <= 31) ||
+      (parts[0] == 192 && parts[1] == 168);
 }

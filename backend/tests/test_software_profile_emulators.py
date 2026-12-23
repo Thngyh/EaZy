@@ -28,7 +28,7 @@ def test_real_auth_combined_profile_keeps_advice_control_and_mock_delivery_non_p
     live,  # noqa: F811
     tmp_path,
 ):
-    _, repository, actors = live
+    original, repository, actors = live
     evidence = {"actual_emulators": True, "controlled_history_not_physical": True, "outcomes": {}}
     try:
         now = datetime.now(UTC)
@@ -156,7 +156,7 @@ def test_real_auth_combined_profile_keeps_advice_control_and_mock_delivery_non_p
                 "same_token_revoked_scopes": revoked,
             }
     finally:
-        evidence["precleanup_auth"] = capture_auth(actors)
+        evidence["precleanup_auth"] = capture_auth(actors, original.app.state.settings.auth_host)
         evidence["precleanup_financial"] = financial_fingerprint(repository)
         evidence["source_scope_digest"] = digest(evidence["outcomes"])
         (tmp_path / "combined-software-profile-evidence.json").write_text(

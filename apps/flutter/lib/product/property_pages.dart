@@ -12,20 +12,28 @@ import '../design/states.dart';
 import '../design/theme.dart';
 import '../management/management.dart'
     show Data, JoinPage, confirm, failure, perform;
+import '../notifications/push_client.dart';
 import '../pricing/pricing.dart';
 import '../alerts/alerts.dart';
 import '../reports/reports.dart';
 import '../wallets/wallets.dart';
 import 'support_page.dart';
 
-Future<T?> openV2<T>(BuildContext context, Widget page) =>
-    Navigator.of(context).push<T>(
+Future<T?> openV2<T>(BuildContext context, Widget page) async {
+  final parent = context.findAncestorStateOfType<_V2PageState>();
+  parent?.coveredByPage = true;
+  try {
+    return await Navigator.of(context).push<T>(
       PageRouteBuilder<T>(
         pageBuilder: (_, _, _) => page,
         transitionDuration: Duration.zero,
         reverseTransitionDuration: Duration.zero,
       ),
     );
+  } finally {
+    parent?.coveredByPage = false;
+  }
+}
 
 Future<void> openHomeTransfer(
   BuildContext context,
@@ -68,19 +76,30 @@ Future<Data> propertyOverview(
   ApiClient api,
   Data p, {
   required bool owner,
+  bool includeAnalysis = true,
 }) async {
   final id = p['id'] as String;
   final point = await api.request('GET', 'properties/$id/point');
   final base = "monitoring-points/${point['id']}";
   final live = await api.request('GET', '$base/live');
   final preview = await api.request('GET', '$base/billing/preview');
-  final analysis = api.environment.analysisEnabled
-      ? await api.request('GET', '$base/analysis')
-      : null;
-  final alerts = api.environment.isStaging
+  Data? analysis;
+  if (includeAnalysis &&
+      api.environment.analysisEnabled &&
+      point['active_binding_id'] != null) {
+    try {
+      analysis = await api.request('GET', '$base/analysis');
+    } on ApiFailure catch (error) {
+      // Optional analysis should not block a usable property overview on a
+      // temporary network or server failure. Access denials still propagate.
+      if (error.status != 0 && error.status < 500) rethrow;
+    }
+  }
+  final alerts = !api.environment.simulationEnabled
       ? <Data>[]
       : await api.records('$base/alerts');
-  final wallets = p['billing_mode'] == 'PREPAID' && !api.environment.isStaging
+  final wallets =
+      p['billing_mode'] == 'PREPAID' && api.environment.simulationEnabled
       ? (await api.records('wallets/home'))
             .where((w) => w['property_id'] == id)
             .toList()
@@ -129,6 +148,31 @@ String analysisStatus(Data? data) {
       : 'More usage history is needed';
 }
 
+Future<Data> archiveProperty(ApiClient api, String id, int version) async {
+  try {
+    return await api.request(
+      'POST',
+      'properties/$id/remove',
+      body: {'expected_version': version},
+    );
+  } on ApiFailure catch (error) {
+    if (error.status != 0 && error.status < 500) rethrow;
+    // The commit may have succeeded even when its response was lost. The
+    // archived collection can confirm it without fetching a revoked detail.
+    final archived = await api.records('properties/archived');
+    for (final property in archived) {
+      if (property['id'] == id) return property;
+    }
+    // The endpoint is idempotent for an already archived property and checks
+    // the original version if it is still active.
+    return api.request(
+      'POST',
+      'properties/$id/remove',
+      body: {'expected_version': version},
+    );
+  }
+}
+
 /// Shared existing loading/error/body components; never show retained data after
 /// a denied refresh. Poll beneath dialogs too so revocation clears protected routes.
 class V2Page extends StatefulWidget {
@@ -152,19 +196,40 @@ class V2Page extends StatefulWidget {
 class _V2PageState extends State<V2Page> {
   late Future<Data> pending;
   Timer? timer;
+  bool loading = false;
+  bool refreshRequested = false;
+  bool pollingPaused = false;
+  bool coveredByPage = false;
+
+  Future<Data> load() {
+    loading = true;
+    return Future.sync(widget.load).whenComplete(() {
+      loading = false;
+      if (refreshRequested) {
+        refreshRequested = false;
+        scheduleMicrotask(refresh);
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
-    pending = widget.load();
+    pending = load();
     pending.ignore();
     timer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) refresh();
+      if (mounted && !loading && !pollingPaused && !coveredByPage) {
+        refresh();
+      }
     });
   }
 
   void refresh() {
-    if (mounted) {
-      final next = widget.load();
+    if (!mounted || pollingPaused) return;
+    if (loading) {
+      refreshRequested = true;
+    } else {
+      final next = load();
       next.ignore(); // Revocation may dispose this page before FutureBuilder subscribes.
       setState(() {
         pending = next;
@@ -361,7 +426,7 @@ class V2ArchivedProperties extends StatelessWidget {
                     ),
                   ),
                 ),
-              if (!api.environment.isStaging &&
+              if (api.environment.simulationEnabled &&
                   (p['billing_mode'] == 'PREPAID' ||
                       p['home_wallet_id'] != null))
                 ListTile(
@@ -690,7 +755,7 @@ class V2PropertyDetail extends StatelessWidget {
             ),
           ),
         ),
-        if (!api.environment.isStaging)
+        if (api.environment.simulationEnabled)
           ListTile(
             title: Text(owner ? 'Usage Alerts and Rules' : 'Usage Alerts'),
             trailing: const Icon(Icons.chevron_right),
@@ -714,7 +779,8 @@ class V2PropertyDetail extends StatelessWidget {
               V2Tenants(api: api, propertyId: propertyId),
             ),
           ),
-        if (p['billing_mode'] == 'PREPAID' && !api.environment.isStaging) ...[
+        if (p['billing_mode'] == 'PREPAID' &&
+            api.environment.simulationEnabled) ...[
           ListTile(
             leading: const Icon(Icons.power_settings_new_outlined),
             title: const Text('Electricity Supply'),
@@ -824,15 +890,30 @@ class V2PropertySettings extends StatelessWidget {
             'The Property will move to Archived Properties. Its Home Wallet balance, bills and transaction history will be preserved. Any refund is arranged directly by you.',
           );
           if (accepted == null || !context.mounted) return;
+          final page = context.findAncestorStateOfType<_V2PageState>();
+          if (page != null) {
+            page.pollingPaused = true;
+            // Finish an already-started detail request before removing its scope.
+            try {
+              await page.pending;
+            } on Exception {
+              // The existing page error handler owns this result.
+            }
+          }
+          if (!context.mounted) return;
           final removed = await perform(
             context,
-            () => api.request(
-              'POST',
-              "properties/${p['id']}/remove",
-              body: {'expected_version': review['property_version']},
+            () => archiveProperty(
+              api,
+              p['id'] as String,
+              review['property_version'] as int,
             ),
           );
-          if (removed != null && context.mounted) Navigator.pop(context, true);
+          if (removed != null && context.mounted) {
+            Navigator.pop(context, true);
+          } else if (page != null) {
+            page.pollingPaused = false;
+          }
         },
       ),
     ],
@@ -942,6 +1023,28 @@ class V2Tenants extends StatefulWidget {
 
 class _V2TenantsState extends State<V2Tenants> {
   String? code;
+
+  ButtonStyle actionStyle({required bool positive}) =>
+      ElevatedButton.styleFrom(
+        backgroundColor: positive ? EaZyColors.success : EaZyColors.dangerSoft,
+        foregroundColor: positive ? Colors.white : EaZyColors.danger,
+        shadowColor: EaZyColors.ink.withValues(alpha: 0.28),
+        elevation: 1,
+        minimumSize: const Size(48, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+      ).copyWith(
+        elevation: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.disabled)) return 0;
+          if (states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.focused)) {
+            return 5;
+          }
+          return states.contains(WidgetState.pressed) ? 2 : 1;
+        }),
+      );
+
   @override
   Widget build(BuildContext context) => V2Page(
     title: 'Join Code',
@@ -997,40 +1100,60 @@ class _V2TenantsState extends State<V2Tenants> {
       const Text('Requests'),
       for (final request in data['requests'] as List)
         if (request['status'] == 'PENDING')
-          ListTile(
-            title: const Text('Tenant access request'),
-            subtitle: Text('User ID: ${request['tenant_uid']}'),
-            trailing: Wrap(
-              children: [
-                TextButton(
-                  onPressed: () async {
-                    await perform(
-                      context,
-                      () => widget.api.request(
-                        'POST',
-                        "join-requests/${request['id']}/approve",
-                        body: {},
-                      ),
-                    );
-                    refresh();
-                  },
-                  child: const Text('Approve'),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Tenant access request'),
+                      subtitle: Text('User ID: ${request['tenant_uid']}'),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 10,
+                      runSpacing: 8,
+                      children: [
+                        ElevatedButton(
+                          style: actionStyle(positive: true),
+                          onPressed: () async {
+                            await perform(
+                              context,
+                              () => widget.api.request(
+                                'POST',
+                                "join-requests/${request['id']}/approve",
+                                body: {},
+                              ),
+                            );
+                            refresh();
+                          },
+                          child: const Text('Approve'),
+                        ),
+                        ElevatedButton(
+                          style: actionStyle(positive: false),
+                          onPressed: () async {
+                            await perform(
+                              context,
+                              () => widget.api.request(
+                                'POST',
+                                "join-requests/${request['id']}/reject",
+                                body: {},
+                              ),
+                            );
+                            refresh();
+                          },
+                          child: const Text('Reject'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-                TextButton(
-                  onPressed: () async {
-                    await perform(
-                      context,
-                      () => widget.api.request(
-                        'POST',
-                        "join-requests/${request['id']}/reject",
-                        body: {},
-                      ),
-                    );
-                    refresh();
-                  },
-                  child: const Text('Reject'),
-                ),
-              ],
+              ),
             ),
           ),
       const Divider(),
@@ -1042,7 +1165,8 @@ class _V2TenantsState extends State<V2Tenants> {
             "User ID: ${tenant['tenant_uid']}\nJoined ${formatMyt(tenant['created_at'])} · ${tenant['status']}",
           ),
           trailing: tenant['status'] == 'ACTIVE'
-              ? TextButton(
+              ? ElevatedButton(
+                  style: actionStyle(positive: false),
                   onPressed: () async {
                     if (await confirm(
                               context,
@@ -1082,7 +1206,7 @@ class V2WalletDirectory extends StatelessWidget {
     title: 'Wallet',
     load: () async => {'items': await api.records('properties')},
     content: (context, data, refresh) => [
-      if (api.environment.isStaging)
+      if (!api.environment.simulationEnabled)
         const Notice('Wallet is unavailable in Staging.')
       else ...[
         if (!owner)
@@ -1208,7 +1332,7 @@ class V2Wallet extends StatelessWidget {
         List<Data> homes = [];
         var homeUnavailable = false;
         try {
-          if (!api.environment.isStaging) {
+          if (api.environment.simulationEnabled) {
             homes = await api.records('wallets/home');
           }
         } on ApiFailure {
@@ -1220,7 +1344,7 @@ class V2Wallet extends StatelessWidget {
           'home_unavailable': homeUnavailable,
         };
       }
-      final homes = api.environment.isStaging
+      final homes = !api.environment.simulationEnabled
           ? <Data>[]
           : await api.records('wallets/home');
       final matches = homes.where((w) => w['property_id'] == propertyId);
@@ -2086,7 +2210,7 @@ class V2Inbox extends StatelessWidget {
   final ApiClient api;
   final bool owner;
   @override
-  Widget build(BuildContext context) => api.environment.isStaging
+  Widget build(BuildContext context) => !api.environment.simulationEnabled
       ? Scaffold(
           appBar: AppBar(title: const Text('Notifications')),
           body: const Center(
@@ -2102,7 +2226,12 @@ class V2Inbox extends StatelessWidget {
             if (owner) {
               for (final p in await api.records('properties')) {
                 if (p['schema_version'] != 2) continue;
-                final overview = await propertyOverview(api, p, owner: true);
+                final overview = await propertyOverview(
+                  api,
+                  p,
+                  owner: true,
+                  includeAnalysis: false,
+                );
                 attention.addAll(
                   (overview['attention'] as List).cast<String>(),
                 );
@@ -2122,19 +2251,17 @@ class V2Inbox extends StatelessWidget {
             return [
               SwitchListTile(
                 title: const Text('Push notifications'),
-                subtitle: const Text(
-                  'Save your preference. Background delivery requires Firebase setup.',
+                subtitle: Text(
+                  api.environment.sparkLocal
+                      ? 'Receive updates when EaZy is in the background on Android.'
+                      : 'Save your preference. Background delivery requires Firebase setup.',
                 ),
                 value: (data['push'] as Data)['enabled'] == true,
                 onChanged: (enabled) async {
-                  await perform(
-                    context,
-                    () => api.request(
-                      'PATCH',
-                      'notifications/push-preference',
-                      body: {'enabled': enabled},
-                    ),
-                  );
+                  await perform(context, () async {
+                    await setPushPreference(api, enabled);
+                    return <String, Object?>{};
+                  });
                   refresh();
                 },
               ),
@@ -2294,7 +2421,10 @@ class V2Account extends StatelessWidget {
         const Divider(),
         ListTile(
           leading: const Icon(Icons.logout),
-          title: const Text('Log Out'),
+          title: const Text(
+            'Log Out',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
           onTap: () async {
             await perform(context, () async {
               await identity.signOut();

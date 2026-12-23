@@ -3,6 +3,7 @@
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Request
+from pydantic import Field
 
 from eazy.analysis.api import enabled
 from eazy.api import current_principal
@@ -10,6 +11,7 @@ from eazy.demonstrations.api import configured as control_demo
 from eazy.domain import AppError, Principal
 from eazy.management.models import EntityId, Input
 from eazy.management.ports import Record
+from eazy.notifications.push import register_device
 from eazy.notifications.service import Notifications
 
 router = APIRouter(include_in_schema=False)
@@ -22,6 +24,11 @@ class RefreshNotifications(Input):
 
 
 class PushPreference(Input):
+    enabled: bool
+
+
+class PushDevice(Input):
+    token: str = Field(min_length=20, max_length=4096)
     enabled: bool
 
 
@@ -76,7 +83,7 @@ def deliver_mock(
 
 def global_service(request: Request) -> Notifications:
     config = request.app.state.settings
-    if config.is_staging or not config.use_emulators or config.project_id != "demo-eazy-local":
+    if not config.simulation_profile:
         raise AppError("NOTIFICATIONS_DISABLED", "Local inbox unavailable.", 409)
     return Notifications(request.app.state.management_repository)
 
@@ -117,3 +124,12 @@ def push_preview(
     cursor: EntityId | None = None,
 ) -> Record:
     return s.push_preview(actor, limit, cursor)
+
+
+@router.patch("/notifications/push-device")
+def push_device(request: Request, body: PushDevice, actor: Actor) -> Record:
+    config = request.app.state.settings
+    if not config.spark_local or not config.simulation_profile:
+        raise AppError("PUSH_DISABLED", "External push is not enabled for this environment.", 409)
+    register_device(request.app.state.management_repository, actor, body.token, body.enabled)
+    return {"enabled": body.enabled}

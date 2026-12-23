@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 
 import '../auth/identity_gateway.dart';
 import 'environment.dart';
+import 'spark_http_client.dart'
+    if (dart.library.io) 'spark_http_client_io.dart';
 
 class ApiFailure implements Exception {
   const ApiFailure(this.message, {this.status = 0, this.code});
@@ -20,7 +22,7 @@ class IdentityProfile {
 
 class ApiClient {
   ApiClient(this.environment, this.identity, {http.Client? client})
-    : _client = client ?? http.Client();
+    : _client = client ?? createApiHttpClient(environment);
 
   final AppEnvironment environment;
   final IdentityGateway identity;
@@ -33,9 +35,44 @@ class ApiClient {
     Map<String, String>? query,
     bool authenticated = true,
   }) async {
+    try {
+      return await _requestOnce(
+        method,
+        path,
+        body: body,
+        query: query,
+        authenticated: authenticated,
+      );
+    } on ApiFailure catch (error) {
+      if (!environment.sparkLocal ||
+          method != 'GET' ||
+          !{0, 502, 503, 504}.contains(error.status)) {
+        rethrow;
+      }
+      // Only read-only Spark requests can be replayed automatically. Each
+      // attempt rechecks the pinned API and obtains the current ID token.
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+      return _requestOnce(
+        method,
+        path,
+        body: body,
+        query: query,
+        authenticated: authenticated,
+      );
+    }
+  }
+
+  Future<Map<String, Object?>> _requestOnce(
+    String method,
+    String path, {
+    Map<String, Object?>? body,
+    Map<String, String>? query,
+    required bool authenticated,
+  }) async {
     if (environment.isStaging && authenticated) {
-      if (RegExp(r'^(wallets|financial|admin/topup-requests)(/|$)')
-          .hasMatch(path)) {
+      if (!environment.simulationEnabled &&
+          RegExp(r'^(wallets|financial|admin/topup-requests)(/|$)')
+              .hasMatch(path)) {
         throw const ApiFailure(
           'Finance is unavailable in Staging.',
           status: 403,
@@ -64,10 +101,11 @@ class ApiClient {
       request.headers['Content-Type'] = 'application/json';
       request.body = jsonEncode(body);
     }
+    final timeout = Duration(seconds: environment.sparkLocal ? 30 : 10);
     try {
       final response = await http.Response.fromStream(
-        await _client.send(request).timeout(const Duration(seconds: 10)),
-      ).timeout(const Duration(seconds: 10));
+        await _client.send(request).timeout(timeout),
+      ).timeout(timeout);
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 && response.statusCode != 201) {
         final detail = decoded is Map ? decoded['error'] : null;

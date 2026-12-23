@@ -203,28 +203,36 @@ class SupplyPolicy:
                     target="bills",
                 )
             changed = desired != state["desired"]
+            binding_id = point["active_binding_id"]
+            command_available = binding_id is not None and desired != "UNKNOWN"
             retry = bool(
                 command
                 and desired != "UNKNOWN"
                 and (
-                    command["status"] in {"EXPIRED", "SUPERSEDED"}
+                    command["binding_id"] != binding_id
+                    or (not command_available and command["status"] == "QUEUED")
                     or (
-                        command["status"] == "QUEUED"
-                        and now >= datetime.fromisoformat(command["expires_at"])
+                        command_available
+                        and (
+                            command["status"] in {"EXPIRED", "SUPERSEDED", "UNAVAILABLE"}
+                            or (
+                                command["status"] == "QUEUED"
+                                and now >= datetime.fromisoformat(command["expires_at"])
+                            )
+                        )
                     )
-                    or command["binding_id"] != point["active_binding_id"]
                 )
             )
             if changed or retry:
                 command = {
                     "id": digest(f"supply-command:{key}:{version}:{desired}"),
                     "desired": desired,
-                    "binding_id": point["active_binding_id"],
+                    "binding_id": binding_id,
                     "issued_at": timestamp,
                     "expires_at": (now + timedelta(seconds=30)).isoformat(),
-                    "status": "QUEUED" if desired != "UNKNOWN" else "UNAVAILABLE",
+                    "status": "QUEUED" if command_available else "UNAVAILABLE",
                 }
-                if changed and desired != "UNKNOWN":
+                if changed and command_available:
                     emit(
                         tx,
                         command["id"],

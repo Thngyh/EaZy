@@ -109,7 +109,7 @@ def meter_events(repository, actor, property_id, clock):
 def tick(repository, settings, resolve_role, verifier, clock=lambda: datetime.now(UTC)):
     wallets = WalletService(repository, settings, clock)
     wallets.guard()
-    if settings.project_id != "demo-eazy-local" or settings.is_staging:
+    if not settings.simulation_profile:
         raise ValueError("Only the explicitly isolated Local Demo project is allowed")
     outcomes = []
     try:
@@ -129,7 +129,12 @@ def tick(repository, settings, resolve_role, verifier, clock=lambda: datetime.no
             )
         )
         for prop in props[:50]:
-            if resolve_role(prop["owner_uid"]) != Role.OWNER:
+            try:
+                owner_role = resolve_role(prop["owner_uid"])
+            except AppError as error:
+                outcomes.append({"component": "property", "blocked": error.code})
+                continue
+            if owner_role != Role.OWNER:
                 outcomes.append({"component": "property", "blocked": "OWNER_UNAVAILABLE"})
                 continue
             actor = Principal(prop["owner_uid"], Role.OWNER)

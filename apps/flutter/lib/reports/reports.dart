@@ -29,6 +29,7 @@ class _ReportsPageState extends State<ReportsPage> {
   String? error, cursor;
   Data? usage, preview, live;
   List<Data> rows = [], alerts = [];
+  Set<String> unavailableSections = {};
   late DateTime start, end;
 
   String get monthKey =>
@@ -70,31 +71,70 @@ class _ReportsPageState extends State<ReportsPage> {
       rows = [];
       alerts = [];
       cursor = null;
+      unavailableSections = {};
     });
     try {
+      final unavailable = <String>{};
+      Future<Data?> readSection(
+        String section,
+        Future<Data> Function() read,
+      ) async {
+        try {
+          return await read();
+        } on ApiFailure catch (error) {
+          if (!widget.api.environment.sparkLocal ||
+              !{0, 429, 500, 502, 503, 504}.contains(error.status)) {
+            rethrow;
+          }
+          unavailable.add(section);
+          return null;
+        }
+      }
+
       final results = await Future.wait([
-        widget.api.request(
-          'GET',
-          '$base/usage',
-          query: {
-            'interval': period == 'day' ? 'hour' : 'day',
-            'start': start.toIso8601String(),
-            'end': end.toIso8601String(),
-            'limit': '50',
-            'cursor': ?next,
-          },
+        readSection(
+          'usage',
+          () => widget.api.request(
+            'GET',
+            '$base/usage',
+            query: {
+              'interval': period == 'day' ? 'hour' : 'day',
+              'start': start.toIso8601String(),
+              'end': end.toIso8601String(),
+              'limit': '50',
+              'cursor': ?next,
+            },
+          ),
         ),
-        widget.api.request(
-          'GET',
-          '$base/billing/preview',
-          query: {'period': monthKey},
+        readSection(
+          'cost',
+          () => widget.api.request(
+            'GET',
+            '$base/billing/preview',
+            query: {'period': monthKey},
+          ),
         ),
-        if (!widget.api.environment.isStaging)
-          widget.api.request('GET', '$base/alerts', query: {'limit': '50'}),
-        if (widget.consumer) widget.api.request('GET', '$base/live'),
+        if (widget.api.environment.simulationEnabled)
+          readSection(
+            'alerts',
+            () => widget.api.request(
+              'GET',
+              '$base/alerts',
+              query: {'limit': '50'},
+            ),
+          ),
+        if (widget.consumer)
+          readSection('live', () => widget.api.request('GET', '$base/live')),
       ]);
       if (!mounted) return;
-      if (more && results[0]['provenance'] != previousSource) {
+      if (results.every((result) => result == null)) {
+        throw const ApiFailure(
+          'Electricity Usage is temporarily unavailable. Try again.',
+        );
+      }
+      if (more &&
+          results[0] != null &&
+          results[0]!['provenance'] != previousSource) {
         setState(() => busy = false);
         await load();
         return;
@@ -102,21 +142,24 @@ class _ReportsPageState extends State<ReportsPage> {
       setState(() {
         usage = results[0];
         preview = results[1];
-        rows = [
-          ...previous,
-          ...(results[0]['items'] as List).map((r) {
-            final row = Data.from(r as Map);
-            // A counter baseline establishes no consumption delta.
-            return row['delta_count'] == 0
-                ? {...row, 'observed_kwh': null}
-                : row;
-          }),
-        ];
-        cursor = results[0]['next_cursor'] as String?;
-        if (widget.consumer) live = results.last;
-        alerts = widget.api.environment.isStaging
+        unavailableSections = unavailable;
+        rows = results[0] == null
             ? []
-            : (results[2]['items'] as List)
+            : [
+                ...previous,
+                ...(results[0]!['items'] as List).map((r) {
+                  final row = Data.from(r as Map);
+                  // A counter baseline establishes no consumption delta.
+                  return row['delta_count'] == 0
+                      ? {...row, 'observed_kwh': null}
+                      : row;
+                }),
+              ];
+        cursor = results[0]?['next_cursor'] as String?;
+        if (widget.consumer) live = results.last;
+        alerts = !widget.api.environment.simulationEnabled
+            ? []
+            : (results[2]?['items'] as List? ?? [])
                   .map((r) => Data.from(r as Map))
                   .toList();
         alerts.sort((a, b) => '${b['event_at']}'.compareTo('${a['event_at']}'));
@@ -168,7 +211,9 @@ class _ReportsPageState extends State<ReportsPage> {
                           live?['latest'] is Map
                       ? "${(live!['latest'] as Map)['power_w']} W"
                       : 'Unknown',
-                  statusLabel(live?['freshness']),
+                  unavailableSections.contains('live')
+                      ? 'Temporarily unavailable · Refresh report'
+                      : statusLabel(live?['freshness']),
                   icon: Icons.bolt_outlined,
                 ),
                 const SizedBox(height: 20),
@@ -250,13 +295,14 @@ class _ReportsPageState extends State<ReportsPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text('${formatMyt(start)} to ${formatMyt(end)}'),
-                    Text(
-                      telemetryOriginLabel({
-                        ...?usage,
-                        if (usage?['provenance'] == null)
-                          'provenance': 'LOCAL_SIMULATOR',
-                      }),
-                    ),
+                    if (usage != null)
+                      Text(
+                        telemetryOriginLabel({
+                          ...?usage,
+                          if (usage?['provenance'] == null)
+                            'provenance': 'LOCAL_SIMULATOR',
+                        }),
+                      ),
                     if (!widget.consumer &&
                         usage?['provenance'] == 'PZEM_PILOT')
                       const Notice(
@@ -266,7 +312,11 @@ class _ReportsPageState extends State<ReportsPage> {
                       const Notice(
                         'Quarantined evidence exists; some consumption remains unknown.',
                       ),
-                    if (rows.isEmpty)
+                    if (unavailableSections.contains('usage'))
+                      const Text(
+                        'Usage history is temporarily unavailable. Refresh report to retry.',
+                      )
+                    else if (rows.isEmpty)
                       const Padding(
                         padding: EdgeInsets.all(16),
                         child: Text(
@@ -294,6 +344,13 @@ class _ReportsPageState extends State<ReportsPage> {
                   ],
                 ),
               ),
+              if (unavailableSections.contains('cost'))
+                const SectionCard(
+                  title: 'Monthly cost estimate',
+                  child: Text(
+                    'Cost estimate is temporarily unavailable. Refresh report to retry.',
+                  ),
+                ),
               const SizedBox(height: 20),
               if (preview != null)
                 SectionCard(
@@ -345,7 +402,11 @@ class _ReportsPageState extends State<ReportsPage> {
                     const Text(
                       'Historical events, not a claim of a currently active fault. First history page only; open Alert history for pagination.',
                     ),
-                    if (alerts.isEmpty)
+                    if (unavailableSections.contains('alerts'))
+                      const Text(
+                        'Alert history is temporarily unavailable. Refresh report to retry.',
+                      )
+                    else if (alerts.isEmpty)
                       const Text(
                         'No detections loaded. This does not prove normal electrical operation.',
                       ),

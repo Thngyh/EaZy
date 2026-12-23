@@ -45,7 +45,7 @@ class _NotificationsPageState extends State<NotificationsPage> {
   String get base => 'monitoring-points/${widget.pointId}/notifications';
   bool get local =>
       widget.api.environment.analysisEnabled &&
-      !widget.api.environment.isStaging;
+      widget.api.environment.simulationEnabled;
 
   @override
   void initState() {

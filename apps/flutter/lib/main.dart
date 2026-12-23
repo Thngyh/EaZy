@@ -5,6 +5,7 @@ import 'app.dart';
 import 'auth/firebase_bootstrap.dart';
 import 'core/api_client.dart';
 import 'core/environment.dart';
+import 'notifications/push_client.dart';
 import 'startup.dart';
 
 Future<void> main() async {
@@ -20,7 +21,9 @@ Future<void> main() async {
           isWeb: kIsWeb,
           isAndroid: !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
         );
-        return EaZyApp(identity: identity, api: ApiClient(config, identity));
+        final api = ApiClient(config, identity);
+        configureSparkPush(api, identity);
+        return EaZyApp(identity: identity, api: api);
       },
     ),
   );

@@ -91,6 +91,94 @@ class FakeBootstrap implements FirebaseBootstrap {
 }
 
 void main() {
+  test('Spark retries a transient read but never replays a mutation', () async {
+    final spark = StagingEnvironment({
+      ...stagingValues(android: true),
+      'FIREBASE_PROJECT_ID': 'eazy-staging-4aca4',
+      'EAZY_STAGING_PROJECT_ID': 'eazy-staging-4aca4',
+      'FIREBASE_AUTH_DOMAIN': 'eazy-staging-4aca4.firebaseapp.com',
+      'EAZY_API_BASE_URL': 'https://192.168.0.2:18443/api/v1',
+      'EAZY_SPARK_LOCAL': 'true',
+      'EAZY_SPARK_CA_CERTIFICATE': 'YQ==',
+    });
+    var reads = 0;
+    var writes = 0;
+    var healthChecks = 0;
+    final api = ApiClient(
+      spark,
+      FakeIdentity(),
+      client: MockClient((request) async {
+        if (request.url.path.endsWith('/health')) {
+          healthChecks++;
+          return jsonResponse({
+            ...healthValues(),
+            'project_id': spark.projectId,
+          });
+        }
+        if (request.method == 'POST') {
+          writes++;
+          throw http.ClientException('Connection lost');
+        }
+        reads++;
+        if (reads == 1) throw http.ClientException('Connection lost');
+        return jsonResponse({'items': <Object?>[], 'next_cursor': null});
+      }),
+    );
+    expect(await api.records('properties'), isEmpty);
+    expect(reads, 2);
+    expect(healthChecks, 2);
+    await expectLater(
+      api.request('POST', 'properties'),
+      throwsA(isA<ApiFailure>()),
+    );
+    expect(writes, 1);
+    api.close();
+  });
+
+  test('Spark staging is pinned to the test project and private TLS API', () {
+    final values = {
+      ...stagingValues(android: true),
+      'FIREBASE_PROJECT_ID': 'eazy-staging-4aca4',
+      'EAZY_STAGING_PROJECT_ID': 'eazy-staging-4aca4',
+      'FIREBASE_AUTH_DOMAIN': 'eazy-staging-4aca4.firebaseapp.com',
+      'EAZY_API_BASE_URL': 'https://192.168.0.2:18443/api/v1',
+      'EAZY_SPARK_LOCAL': 'true',
+      'EAZY_SPARK_CA_CERTIFICATE': 'YQ==',
+      'EAZY_CONTROL_DEMO_ENABLED': 'true',
+      'EAZY_ANALYSIS_ENABLED': 'true',
+    };
+    final spark = StagingEnvironment(values);
+    expect(spark.sparkLocal, isTrue);
+    expect(spark.simulationEnabled, isTrue);
+    expect(spark.controlDemoEnabled, isTrue);
+    expect(spark.analysisEnabled, isTrue);
+    expect(StagingEnvironment(stagingValues()).simulationEnabled, isFalse);
+    expect(
+      () => StagingEnvironment({
+        ...values,
+        'EAZY_API_BASE_URL': 'https://api.example.test/api/v1',
+      }),
+      throwsArgumentError,
+    );
+    expect(
+      () => StagingEnvironment({
+        ...values,
+        'EAZY_API_BASE_URL': 'http://192.168.0.2:18443/api/v1',
+      }),
+      throwsArgumentError,
+    );
+    expect(
+      () =>
+          StagingEnvironment({...values}..remove('EAZY_SPARK_CA_CERTIFICATE')),
+      throwsArgumentError,
+    );
+    expect(
+      () =>
+          StagingEnvironment({...values, 'FIREBASE_PROJECT_ID': 'eazy-1d9af'}),
+      throwsArgumentError,
+    );
+  });
+
   test('explicit profiles accept Staging and preserve Local defaults', () {
     final config = AppEnvironment.fromValues(stagingValues());
     expect(config, isA<StagingEnvironment>());

@@ -285,11 +285,7 @@ def create_app(
     app.include_router(wallet_router, prefix=config.api_prefix)
     app.include_router(pricing_router, prefix=config.api_prefix)
     app.include_router(alert_router, prefix=config.api_prefix)
-    if (
-        config.environment in {"development", "test"}
-        and config.use_emulators
-        and config.project_id == "demo-eazy-local"
-    ):
+    if config.simulation_profile:
         app.include_router(demonstration_capabilities_router, prefix=config.api_prefix)
         app.include_router(control_demo_router, prefix=config.api_prefix)
         app.include_router(analysis_router, prefix=config.api_prefix)

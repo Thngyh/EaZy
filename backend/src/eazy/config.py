@@ -2,6 +2,7 @@
 
 import os
 import re
+from ipaddress import IPv4Address, IPv4Network
 from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
@@ -11,6 +12,20 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[3]
 DNS_LABEL = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+SPARK_STAGING_PROJECT = "eazy-staging-4aca4"
+
+
+def private_local_host(value: str) -> bool:
+    if value == "localhost":
+        return True
+    try:
+        address = IPv4Address(value)
+    except ValueError:
+        return False
+    return address.is_loopback or any(
+        address in IPv4Network(network)
+        for network in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+    )
 
 
 class Settings(BaseSettings):
@@ -28,6 +43,7 @@ class Settings(BaseSettings):
     database_url: str | None = Field(None, alias="EAZY_RTDB_URL")
     database_project_id: str | None = Field(None, alias="EAZY_RTDB_PROJECT_ID")
     runtime_service_account: str | None = Field(None, alias="EAZY_RUNTIME_SERVICE_ACCOUNT")
+    spark_local: bool = Field(False, alias="EAZY_SPARK_LOCAL")
     device_telemetry_enabled: bool = Field(False, alias="EAZY_DEVICE_TELEMETRY_ENABLED")
     financial_simulation: bool = Field(False, alias="EAZY_FINANCIAL_SIMULATION")
     control_demo_enabled: bool = Field(False, alias="EAZY_CONTROL_DEMO_ENABLED")
@@ -61,21 +77,17 @@ class Settings(BaseSettings):
         return self.validate_profile()
 
     def validate_profile(self) -> Self:
+        if self.spark_local and (
+            not self.is_staging or self.project_id != SPARK_STAGING_PROJECT or self.use_emulators
+        ):
+            raise ValueError("Spark local staging requires the dedicated cloud test project")
         if type(self.analysis_enabled) is not bool:
             raise ValueError("Local analysis flag must be a validated boolean")
-        if self.analysis_enabled and (
-            self.environment not in {"development", "test"}
-            or not self.use_emulators
-            or self.project_id != "demo-eazy-local"
-        ):
+        if self.analysis_enabled and not self.simulation_profile:
             raise ValueError("Advisory analysis requires the explicit Local demo profile")
         if type(self.control_demo_enabled) is not bool:
             raise ValueError("Synthetic demonstration flag must be a validated boolean")
-        if self.control_demo_enabled and (
-            self.environment not in {"development", "test"}
-            or not self.use_emulators
-            or self.project_id != "demo-eazy-local"
-        ):
+        if self.control_demo_enabled and not self.simulation_profile:
             raise ValueError(
                 "Synthetic control demonstration requires the explicit Local demo profile"
             )
@@ -98,8 +110,7 @@ class Settings(BaseSettings):
                 or self.staging_project_id != self.project_id
                 or self.database_project_id != self.project_id
                 or any((self.auth_host, self.firestore_host, self.database_host))
-                or self.financial_simulation
-                or self.test_verifier_uids
+                or (not self.spark_local and (self.financial_simulation or self.test_verifier_uids))
             ):
                 raise ValueError(
                     "Staging requires one explicit non-demo project and no Local features"
@@ -160,6 +171,8 @@ class Settings(BaseSettings):
                 # urlsplit drops empty query/fragment delimiters and an empty port.
                 if "?" in origin or "#" in origin or parsed.netloc.endswith(":"):
                     raise ValueError("Staging origins cannot contain delimiters or an empty port")
+                if self.spark_local and private_local_host(parsed.hostname):
+                    continue
                 if not re.fullmatch(DNS_LABEL + r"(?:\." + DNS_LABEL + r")+", parsed.hostname) or (
                     parsed.hostname in {"localhost", "127.0.0.1"}
                     or parsed.hostname.endswith((".localhost", ".local"))
@@ -173,6 +186,19 @@ class Settings(BaseSettings):
     @property
     def is_staging(self) -> bool:
         return self.environment == "staging"
+
+    @property
+    def simulation_profile(self) -> bool:
+        return (
+            self.spark_local
+            and self.is_staging
+            and not self.use_emulators
+            and self.project_id == SPARK_STAGING_PROJECT
+        ) or (
+            self.environment in {"development", "test"}
+            and self.use_emulators
+            and self.project_id == "demo-eazy-local"
+        )
 
     def assert_staging_environment(self) -> None:
         """SDK emulator switches are process-global, including ones Settings does not consume."""

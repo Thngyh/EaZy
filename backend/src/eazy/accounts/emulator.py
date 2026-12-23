@@ -27,6 +27,11 @@ def local_configuration() -> tuple[Settings, str, str]:
     if config.is_staging or config.project_id != "demo-eazy-local" or not config.use_emulators:
         raise ValueError("Only the synthetic demo project and loopback emulators are permitted")
     _ = config.local_hosts  # Validate every emulator destination before constructing SDKs.
+    secret, url = loopback_configuration()
+    return config, secret, url
+
+
+def loopback_configuration() -> tuple[str, str]:
     secret = os.environ.get("EAZY_ONBOARDING_LOCAL_CALLER_TOKEN", "")
     if len(secret) < 32 or any(c.isspace() or ord(c) < 32 for c in secret):
         raise ValueError("Generate a local ephemeral caller token; never print or commit it")
@@ -44,7 +49,7 @@ def local_configuration() -> tuple[Settings, str, str]:
         or url != f"http://127.0.0.1:{parsed.port}"
     ):
         raise ValueError("Only an explicit loopback worker is permitted")
-    return config, secret, url
+    return secret, url
 
 
 class LocalCaller:
@@ -56,11 +61,14 @@ class LocalCaller:
             raise AppError("CALLER_DENIED", "Local caller denied.", 403)
 
 
-class LocalProxy:
+class LoopbackProxy:
     available = True
 
+    def __init__(self, secret: str, url: str) -> None:
+        self.secret, self.url = secret, url
+
     def submit(self, token: str, body: OnboardingRequest) -> AccountResponse:
-        _, secret, url = local_configuration()
+        secret, url = self.secret, self.url
         try:
             response = requests.post(
                 url + "/internal/onboarding",
@@ -88,6 +96,14 @@ class LocalProxy:
         except Exception:
             pass
         raise AppError("ONBOARDING_UNAVAILABLE", "Local worker is unavailable.", 503, True)
+
+
+class LocalProxy:
+    available = True
+
+    def submit(self, token: str, body: OnboardingRequest) -> AccountResponse:
+        _, secret, url = local_configuration()
+        return LoopbackProxy(secret, url).submit(token, body)
 
 
 def create_local_worker() -> FastAPI:

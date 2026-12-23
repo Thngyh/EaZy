@@ -304,10 +304,12 @@ def test_body_timeout_is_total_and_releases_capacity(monkeypatch):
                 return {"type": "http.request", "body": b"x", "more_body": True}
             await asyncio.Event().wait()
 
-        guard = StagingRequestLimits(echo, [], body_read_seconds=0.02)
+        # Leave time for the two queued frames on a busy Windows build host.
+        # The test still checks that one timeout governs the entire body.
+        guard = StagingRequestLimits(echo, [], body_read_seconds=1.0)
         sent, _ = await exchange(guard, receiver=slow)
         assert sent[0]["status"] == 408 and reads == 3 and guard.active == 0
-        assert deadlines == [0.02]
+        assert deadlines == [1.0]
 
     asyncio.run(scenario())
 

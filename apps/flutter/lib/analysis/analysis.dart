@@ -64,7 +64,7 @@ class _AnalysisPageState extends State<AnalysisPage> {
   String get base => 'monitoring-points/${widget.pointId}/analysis';
   bool get local =>
       widget.api.environment.analysisEnabled &&
-      !widget.api.environment.isStaging;
+      widget.api.environment.simulationEnabled;
 
   @override
   void initState() {

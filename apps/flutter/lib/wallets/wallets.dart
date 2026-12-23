@@ -643,7 +643,7 @@ class _WalletOperationPageState extends State<WalletOperationPage> {
             ],
             if (error != null)
               Padding(padding: const EdgeInsets.all(12), child: Text(error!)),
-            if (submitted)
+            if (submitted && (terminalFailure || widget.kind != 'transfer'))
               Text(
                 terminalFailure
                     ? 'This transaction was declined. Start a new transaction to change the details.'
@@ -910,6 +910,7 @@ class _ReceiptBody extends StatefulWidget {
 
 class _ReceiptBodyState extends State<_ReceiptBody> {
   late Future<WalletData> receipt;
+  bool saving = false;
   @override
   void initState() {
     super.initState();
@@ -921,6 +922,27 @@ class _ReceiptBodyState extends State<_ReceiptBody> {
       widget.api.request('GET', 'financial/receipts/${widget.receiptId}'),
     );
   });
+
+  Future<void> saveReceipt(WalletData row) async {
+    if (saving) return;
+    setState(() => saving = true);
+    try {
+      final saved = await downloadReceipt(row);
+      if (mounted && saved) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Receipt PDF saved.')));
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save receipt. Try again.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder<WalletData>(
     future: receipt,
@@ -1020,23 +1042,19 @@ class _ReceiptBodyState extends State<_ReceiptBody> {
                       ),
                       const SizedBox(height: 16),
                       FilledButton.icon(
-                        icon: const Icon(Icons.download_outlined),
-                        label: const Text('Download receipt PDF'),
-                        onPressed: () async {
-                          try {
-                            await downloadReceipt(row);
-                          } catch (_) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text(
-                                    'Could not save receipt. Try again.',
-                                  ),
+                        icon: saving
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
                                 ),
-                              );
-                            }
-                          }
-                        },
+                              )
+                            : const Icon(Icons.download_outlined),
+                        label: Text(
+                          saving ? 'Preparing PDF…' : 'Download receipt PDF',
+                        ),
+                        onPressed: saving ? null : () => saveReceipt(row),
                       ),
                     ],
                   ),
@@ -1141,15 +1159,16 @@ Future<Uint8List> receiptPdf(WalletData row) async {
   return doc.save();
 }
 
-Future<void> downloadReceipt(WalletData row) async {
+Future<bool> downloadReceipt(WalletData row) async {
   final bytes = await receiptPdf(row);
   final ref = row['receipt_id'] as String;
-  await FileSaver.instance.saveFile(
+  final saved = await FileSaver.instance.saveAs(
     name: 'EaZy-Receipt-$ref',
     bytes: bytes,
     fileExtension: 'pdf',
     mimeType: MimeType.pdf,
   );
+  return saved != null && saved.isNotEmpty;
 }
 
 // Available through the explicit /test-admin route; ordinary navigation has no link.

@@ -16,12 +16,7 @@ Actor = Annotated[Principal, Depends(current_principal)]
 
 def enabled(request: Request) -> bool:
     config = request.app.state.settings
-    if (
-        config.analysis_enabled is not True
-        or config.environment not in {"development", "test"}
-        or not config.use_emulators
-        or config.project_id != "demo-eazy-local"
-    ):
+    if config.analysis_enabled is not True or not config.simulation_profile:
         return False
     try:
         config.validate_profile()
